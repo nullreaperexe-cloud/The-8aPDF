@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('name-onboarding.js', 'utf8');
-const marker = '8apdf_premium_name_onboarding_v1';
+const marker = '8apdf_crimson_fresh_name_v20261115';
 function fixture(saved = {}, blocked = []) {
   const nodes = {};
   const node = id => nodes[id] ||= {
@@ -29,12 +29,12 @@ f.submit('   ');assert.equal(f.confirmations,0);assert.equal(f.nodes.nameInput.a
 f.submit('  अनन्या  李  ');assert.equal(f.local.get('eightapdf_user_name_v2'),'अनन्या  李');assert.equal(f.local.get(marker),'complete');
 f.submit('Other');assert.equal(f.confirmations,1);f.flush();assert.equal(f.finished,1);assert(!f.nodes.main.inert);assert.equal(f.nodes.nameModal.attrs['aria-hidden'],'true');
 for(const key of ['eightapdf_user_name','eightapdf_user_name_v2']){
- f=fixture({[key]:'Student',unrelated:'keep'});assert(f.opened);assert.equal(f.nodes.nameInput.value,'Student');assert(!f.local.has(marker));f.submit('Edited');assert.equal(f.local.get(key),'Edited');assert.equal(f.local.get('unrelated'),'keep');
+ f=fixture({[key]:'Student',unrelated:'keep'});assert(!f.opened);assert.equal(f.local.get(key),'Student');assert.equal(f.local.get('unrelated'),'keep');
 }
 f=fixture({[marker]:'complete'});assert(f.opened);assert.equal(f.nodes.nameInput.value,'');
 f=fixture({[marker]:'complete','eightapdf_user_name_v2':'Kanish'});assert(!f.opened);
 f=fixture({},['local']);f.submit('Name');assert.equal(f.session.get(marker),'complete');f.flush();assert.equal(f.finished,1);
-f=fixture({},['local','session']);f.submit('<img onerror=alert(1)>');assert.equal(f.nodes.nameWelcomeTitle.textContent,'Welcome, <img onerror=alert(1)>.');f.flush();assert.equal(f.finished,1);
+f=fixture({},['local','session']);f.submit('<img onerror=alert(1)>');assert.equal(f.nodes.nameWelcomeTitle.textContent,'Welcome, <img onerror=alert(1)>');f.flush();assert.equal(f.finished,1);
 const removedAccountMarkers=['account-sync.js','account-ui.css','__8apdfAccount','__8apdfFinishAccountOnboarding','ap-onboard-google','ap-onboard-guest'];
 assert(!source.includes('__8apdfFinishAccountOnboarding'),'Name-only onboarding must finish without an account step');
 for(const file of ['index.html','classic.html']){

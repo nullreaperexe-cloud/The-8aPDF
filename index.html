@@ -16,7 +16,7 @@ document.documentElement.dataset.crimsonUi='on';
 /* ULTRA LOW BOOT END */
 try{document.documentElement.dataset.uiMode=localStorage.getItem('8apdf_ui_mode_v1')==='classic'?'classic':'studio';document.documentElement.dataset.studioNav='closed'}catch{document.documentElement.dataset.uiMode='studio';document.documentElement.dataset.studioNav='closed'}
 /* Before first paint, pick the exact existing overlay; do not show the hero underneath. */
-try{const read=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch{return ''}};const n=(read('eightapdf_user_name_v2')||read('eightapdf_user_name')).trim();const known=read('8apdf_crimson_fresh_name_v20261115')==='complete'&&n;document.documentElement.dataset.entryPending=known?'welcome':'name'}catch{document.documentElement.dataset.entryPending='name'}
+try{const read=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch{return ''}};const n=(read('eightapdf_user_name_v2')||read('eightapdf_user_name')).trim();if(n)delete document.documentElement.dataset.entryPending;else document.documentElement.dataset.entryPending='name'}catch{document.documentElement.dataset.entryPending='name'}
 setTimeout(()=>{if(!document.documentElement.dataset.entryPending)return;document.getElementById('welcomeScreen')?.classList.remove('show');delete document.documentElement.dataset.entryPending},12000);
 </script>
 <style id="8apdf-ultra-low-first-paint">html[data-ultra-low="on"]{--duration:0ms!important;--fluid-speed:0ms!important;scroll-behavior:auto!important}
@@ -588,9 +588,9 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 
-<script src="/name-onboarding.js?v=crimson-name-20261115"></script>
+<script src="/name-onboarding.js?v=optional-20261204"></script>
 
-<script src="/music-choice.js?v=1"></script>
+<script src="/music-choice.js?v=optional-20261204"></script>
 
 <script src="/announcement-format.js?v=20261030"></script>
 <link rel="stylesheet" href="/site-unified-font.css?v=unified-20261030-v1">
@@ -858,7 +858,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 <div aria-live="polite" class="toast-area" id="toastArea"></div>
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
-<script defer src="/features/app-core.js?v=calendar-day1-20261104"></script>
+<script defer src="/features/app-core.js?v=optional-20261204"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=performance-20261030"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=performance-20261030"></script>

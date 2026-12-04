@@ -586,10 +586,8 @@ const premiumOnboardingOpen=window.initNameOnboarding({
   },
   onFinish(){
     scheduleFirstCatalogRender();
-    const showingMusicChoice=window.__8apdfMusicConsent?.request?.();
-    if(showingMusicChoice){
-      document.addEventListener('8apdf:music-choice',offerNotificationAfterWelcome,{once:true});
-    }else offerNotificationAfterWelcome();
+    window.__8apdfMusicConsent?.request?.();
+    offerNotificationAfterWelcome();
   }
 });
 // Same welcome animation on every reload and every new website open.
@@ -607,7 +605,7 @@ if(premiumOnboardingOpen){
   closeOriginalWelcome();
   originalNameModal.classList.remove('show');originalNameModal.setAttribute('aria-hidden','true');
   document.body.classList.remove('locked');
-}else if(previousName && previousName!=='Student')originalShowWelcome(previousName);
+}else if(previousName && previousName!=='Student')closeOriginalWelcome();
 else closeOriginalWelcome();
 
 renderTimetable();renderNotes();if(previewMode){renderMaterials();renderAnnouncements()};

@@ -28,7 +28,7 @@ function consentFixture(store=new Map(),nameVisible=false,welcomeVisible=false){
    isConnected:false,innerHTML:'',setAttribute(){},remove(){this.isConnected=false;overlay=null},
    querySelectorAll:k=>k==='[data-music-choice]'?Object.values(buttons):[],
    querySelector:()=>buttons.with,contains:t=>Object.values(buttons).includes(t),
-   focus(){}
+   focus(){},addEventListener(){},style:{}
   }},
   addEventListener(n,f){listeners[n]=f},removeEventListener(n){delete listeners[n]},
   dispatchEvent(e){activated=e.detail}
@@ -46,11 +46,11 @@ assert.equal(f.api.request(),false,'Name screen must precede music choice');
 f=consentFixture(store,false,true);
 assert.equal(f.api.request(),false,'Returning-user welcome must finish first');
 f=consentFixture(store,false,false);
-assert.equal(f.api.request(),true,'First-ever visitor must choose music');
-assert.ok(f.overlay,'Full-screen step must exist');
+assert.equal(f.api.request(),true,'First-ever visitor can choose optional music');
+assert.ok(f.overlay,'Non-modal choice must exist');
 assert.match(f.overlay.innerHTML,/With Music/);
 assert.match(f.overlay.innerHTML,/No Music/);
-assert.match(f.overlay.innerHTML,/Would you like to enable background music/);
+assert.match(f.overlay.innerHTML,/Optional background music/);
 f.buttons.with.handlers.click();
 assert.equal(store.get('8apdf_music_choice_v1'),'with');
 assert.equal(f.overlay,null);
@@ -120,10 +120,10 @@ assert.equal(store.get('8apdf_music_choice_v1'),'with');
 assert.equal(b.api.getState().enabled,true);
 for(const file of ['index.html','classic.html']){
  const html=fs.readFileSync(file,'utf8');
- assert.match(html,/src="\/music-choice\.js\?v=1"/);
+ assert.match(html,/src="\/music-choice\.js\?v=optional-20261204"/);
  assert(file==='classic.html' ? /href="\/music-choice\.css\?v=1"/.test(html) : (html.includes('performance-home.css') && fs.readFileSync('performance-home.css','utf8').includes('music-choice.css')), 'Music-choice stylesheet must remain available in both interfaces');
  assert.match(file==='index.html'?fs.readFileSync('features/app-core.js','utf8'):html,/window\.__8apdfMusicConsent\?\.request/);
 }
 const oldWidget=fs.readFileSync('music-player.html','utf8');
 assert.doesNotMatch(oldWidget,/elfsightcdn\.com|elfsight-app-|music-autostart/);
-console.log('PASS required one-time music choice, name-first order, silence persistence, settings override, and 3 local tracks');
+console.log('PASS optional one-time music choice, name-first order, silence persistence, settings override, and 3 local tracks');
