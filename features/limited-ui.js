@@ -39,6 +39,7 @@ nav?.addEventListener('click',e=>{const t=e.target.closest('[data-limited-click]
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const go=t.dataset.go;nav?.querySelectorAll('.limited-pill [data-go]').forEach(el=>{const selected=el.dataset.go===go;el.classList.toggle('active',selected);if(selected)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})});
 document.addEventListener('focusin',e=>{const el=e.target.closest('.limited-reveal');if(el)reveal(el)});
 new MutationObserver(()=>{update();syncMenu()}).observe(root,{attributes:true,attributeFilter:['data-tone','data-ui-mode','data-motion','data-ultra-low','data-studio-nav','data-studio-mobile-menu']});
-new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+// Avoid whole-page reveal scans for chat text, toasts, timers and unrelated mutations.
+new MutationObserver(records=>{if(records.some(record=>{const target=record.target;return target.nodeType===1&&(target.closest('#pdfGrid,#announcementGrid,#newSchoolPlanner,#experienceHub,.feature-strip,#crimsonLiveSummary,.footer-grid')||[...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&(node.matches(targetSelector)||node.querySelector(targetSelector))))}))schedule()}).observe(document.body,{childList:true,subtree:true});
 media.addEventListener?.('change',update);window.addEventListener('resize',syncMenu,{passive:true});syncMenu();update();
 })();
