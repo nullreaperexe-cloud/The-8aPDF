@@ -21,7 +21,7 @@ if(!base){
   base='http://127.0.0.1:'+server.address().port;
 }
 const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:process.platform==='win32'?{executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'}:{})});
-const marker='8apdf_premium_name_onboarding_v1';
+const marker='8apdf_crimson_fresh_name_v20261115';
 const errors=[];
 const artifacts=process.env.ONBOARDING_ARTIFACT_DIR;
 if(artifacts)await mkdir(artifacts,{recursive:true});
@@ -40,6 +40,7 @@ async function context(saved={},options={}){
 const visible=p=>p.locator('#nameModal.show').waitFor();
 const hidden=p=>p.waitForFunction(()=>!document.getElementById('nameModal').classList.contains('show'));
 const stored=(p,key)=>p.evaluate(key=>localStorage.getItem(key),key);
+async function assertSilent(page){await page.waitForLoadState('load');assert.equal(await page.locator('#eightapdfMusicChoice,[data-music-choice],#eightapdfBgmEngine,#dmAudio').count(),0);assert.equal(await page.evaluate(()=>typeof window.__8apdfBackgroundAudio),'undefined');}
 try{
   let {ctx,page}=await context();await visible(page);
   assert.equal(await stored(page,marker),null);
@@ -54,25 +55,26 @@ try{
   await page.locator('#nameInput').press('Tab');assert(await page.locator('#nameForm button').evaluate(e=>e===document.activeElement));
   await page.keyboard.press('Tab');assert(await page.locator('#nameInput').evaluate(e=>e===document.activeElement));
   await page.keyboard.press('Enter');
-  await page.locator('#nameWelcomeTitle').getByText('Welcome, अनन्या  李.',{exact:true}).waitFor();
+  assert.equal(await page.locator('#nameWelcomeTitle').textContent(),'Welcome, अनन्या  李');
   await page.locator('#nameForm').evaluate(form=>{form.requestSubmit();form.requestSubmit();});
   assert.equal(await stored(page,'eightapdf_user_name_v2'),'अनन्या  李');
   assert.equal(await stored(page,marker),'complete');
   await hidden(page);assert.equal(await page.locator('#welcomeScreen').getAttribute('aria-hidden'),'true');
-  await page.reload({waitUntil:'domcontentloaded'});await hidden(page);
+  assert.equal(await page.locator('main').evaluate(el=>el.inert),false);
+  await assertSilent(page);
+  await page.reload({waitUntil:'domcontentloaded'});await hidden(page);assert.equal(await page.locator('#eightapdfMusicChoice').count(),0);
   await page.evaluate(()=>location.hash='library');await hidden(page);await ctx.close();
   console.log('PASS new visitor, refresh before completion, whitespace, Unicode, keyboard, double submit, personalized welcome, reload and navigation');
 
   for(const key of ['eightapdf_user_name','eightapdf_user_name_v2']){
     ({ctx,page}=await context({[key]:'Kanish',keep_preference:'untouched','8apdf_skip_welcome':'1'}));
-    await visible(page);assert.equal(await page.locator('#nameInput').inputValue(),'Kanish');
-    await page.locator('#nameInput').fill('Edited Name');await page.locator('#nameForm button').click();await hidden(page);
-    assert.equal(await stored(page,'eightapdf_user_name'),'Edited Name');assert.equal(await stored(page,'eightapdf_user_name_v2'),'Edited Name');
-    assert.equal(await stored(page,'keep_preference'),'untouched');await page.goto(base+'/classic.html',{waitUntil:'domcontentloaded'});await hidden(page);await ctx.close();
+    await hidden(page);assert.equal(await stored(page,key),'Kanish');
+    await assertSilent(page);
+    assert.equal(await stored(page,'keep_preference'),'untouched');await page.goto(base+'/classic.html',{waitUntil:'domcontentloaded'});await hidden(page);await assertSilent(page);await ctx.close();
   }
-  console.log('PASS both legacy name keys, prefill/edit, skip-welcome migration, unrelated data and cross-page marker');
+  console.log('PASS both saved name keys skip onboarding, silent landing, unrelated data and cross-page name');
 
-  ({ctx,page}=await context({'eightapdf_user_name_v2':'Kanish'}));await page.close();page=await ctx.newPage();await page.goto(base,{waitUntil:'domcontentloaded'});await visible(page);assert.equal(await stored(page,marker),null);await ctx.close();
+  ({ctx,page}=await context({'eightapdf_user_name_v2':'Kanish','8apdf_music_choice_v1':'with','8apdf_background_music_v1':JSON.stringify({enabled:true})}));await hidden(page);await assertSilent(page);await page.close();page=await ctx.newPage();await page.goto(base,{waitUntil:'domcontentloaded'});await hidden(page);assert.equal(await stored(page,marker),null);await ctx.close();
   ({ctx,page}=await context({}, {reducedMotion:'reduce'}));await visible(page);
   assert.equal(await page.locator('.name-headline i').first().evaluate(e=>getComputedStyle(e).animationName),'none');
   for(const [width,height]of [[1440,1000],[820,1180],[390,844],[320,568],[390,360],[844,390]]){
@@ -94,7 +96,7 @@ try{
     },blocked);
     page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base,{waitUntil:'domcontentloaded'});await visible(page);
     await page.locator('#nameInput').fill('<img src=x onerror=alert(1)>');await page.locator('#nameForm button').click();
-    await page.locator('#nameWelcomeTitle').getByText('Welcome, <img src=x onerror=alert(1)>.',{exact:true}).waitFor();
+    assert.equal(await page.locator('#nameWelcomeTitle').textContent(),'Welcome, <img src=x onerror=alert(1)>');
     assert.equal(await page.locator('#nameWelcomeTitle img').count(),0);await hidden(page);
     if(blocked.length===1){await page.reload({waitUntil:'domcontentloaded'});await hidden(page);}
     await ctx.close();

@@ -5,7 +5,7 @@
   const read=key=>{for(const kind of ['localStorage','sessionStorage']){try{const v=window[kind].getItem(key);if(v)return v}catch{}}return ''};
   const write=(key,value)=>{try{localStorage.setItem(key,value);return true}catch{}try{sessionStorage.setItem(key,value)}catch{}return false};
   window.initNameOnboarding=({onConfirm,onFinish})=>{
-    const needsName=read(NAME_MARKER)!=='complete'||!nameKeys.some(key=>read(key).trim());
+    const needsName=!nameKeys.some(key=>read(key).trim());
     if(!needsName)return false;
     const modal=document.getElementById('nameModal');
     const form=document.getElementById('nameForm');
@@ -49,11 +49,11 @@
         siblings.forEach(node=>node.inert=false);
         const target=previousFocus&&previousFocus!==document.body?previousFocus:document.getElementById('profileBtn');
         target?.focus({preventScroll:true});onFinish();
-      },reduced()?0:280);
+      },0);
     }
     document.body.classList.add('locked');
     modal.classList.add('show');modal.setAttribute('aria-hidden','false');delete document.documentElement.dataset.entryPending;
-    input.value=''; // Require an actual fresh name entry once, but preserve all previous user data.
+    input.value=''; // Ask only when neither saved name key contains a name.
     const update=()=>{button.disabled=submitting||!input.value.trim();input.removeAttribute('aria-invalid');feedback.textContent='Just your name. Make yourself at home.'};
     input.addEventListener('input',update);update();input.focus({preventScroll:true});
     form.addEventListener('submit',e=>{
@@ -67,7 +67,7 @@
       document.getElementById('nameWelcomeTitle').textContent='Welcome, '+name;
       document.getElementById('nameWelcomeDetail').textContent='Opening your PDF study library...';
       modal.dataset.phase='welcome';form.inert=true;modal.focus({preventScroll:true});
-      setTimeout(finish,reduced()?160:1050);
+      finish();
     });
     return true;
   };

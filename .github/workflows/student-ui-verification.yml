@@ -1,0 +1,36 @@
+name: Student UI verification
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser-and-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Syntax check changed frontend modules
+        run: |
+          node --check features/app-core.js
+          node --check features/catalogue-ui.js
+          node --check features/student-polish.js
+          node --check drive-music.js
+          node --check music-library/enhance.js
+          node --check music-library/settings.js
+          node --check name-onboarding.js
+      - name: Catalogue regression
+        run: |
+          node tests/catalogue-ui.test.cjs
+          node tests/music-choice.test.cjs
+      - name: Existing admin build (only build script in repository)
+        run: npm run build:admin
+      - run: npx playwright install --with-deps chromium
+      - name: Student UI browser regression
+        run: node tests/student-ui-browser.mjs
+      - name: Name-only and silent landing browser regression
+        run: npm run test:onboarding:browser

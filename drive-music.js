@@ -14,7 +14,7 @@
    const styleReady=Promise.all(css.map(style));
    await import('/music-library/player-core.js?v=20261115-exclusive-audio-v8');
    await styleReady;
-   const module=await import('/music-library/enhance.js?v=20261101-layout2');
+   const module=await import('/music-library/enhance.js?v=manual-only-20261204');
    return module;
   })().catch(e=>{loading=null;throw e});
   return loading;

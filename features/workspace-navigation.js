@@ -29,11 +29,10 @@ if(panel&&body){
  glass:['Liquid Glass','Control glass depth, ambient light and fluid motion.'],
  interface:['Interface & Layout','Fine-tune typography, spacing, shape and animations.'],
  study:['Study Experience','Personal productivity tools and focus preferences.'],
- accessibility:['Accessibility','Comfortable reading, text sizes and motion controls.'],
- music:['Music','Select one song on loop or play three in order; adjust volume or pause.']};
+ accessibility:['Accessibility','Comfortable reading, text sizes and motion controls.']};
  const groups=[...body.children].filter(x=>x.classList?.contains('setting-group'));
  // Existing groups in original page order; never remove or recreate any input or listener.
- const categories=['general','general','glass','glass','appearance','appearance','general','interface','study','accessibility','interface','interface','music'];
+ const categories=['general','general','glass','glass','appearance','appearance','general','interface','study','accessibility','interface','interface' ];
  if(groups.length===categories.length){groups.forEach((g,i)=>{g.dataset.settingsCategory=categories[i]});
    function pick(page){if(!names[page])return;for(const g of groups)g.hidden=(g.dataset.settingsCategory!==page);
      panel.querySelectorAll('[data-settings-page]').forEach(b=>{const active=b.dataset.settingsPage===page;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});

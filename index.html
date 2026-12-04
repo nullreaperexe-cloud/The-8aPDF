@@ -16,7 +16,7 @@ document.documentElement.dataset.crimsonUi='on';
 /* ULTRA LOW BOOT END */
 try{document.documentElement.dataset.uiMode=localStorage.getItem('8apdf_ui_mode_v1')==='classic'?'classic':'studio';document.documentElement.dataset.studioNav='closed'}catch{document.documentElement.dataset.uiMode='studio';document.documentElement.dataset.studioNav='closed'}
 /* Before first paint, pick the exact existing overlay; do not show the hero underneath. */
-try{const read=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch{return ''}};const n=(read('eightapdf_user_name_v2')||read('eightapdf_user_name')).trim();const known=read('8apdf_crimson_fresh_name_v20261115')==='complete'&&n;document.documentElement.dataset.entryPending=known?'welcome':'name'}catch{document.documentElement.dataset.entryPending='name'}
+try{const read=k=>{for(const kind of ['localStorage','sessionStorage']){try{const value=window[kind].getItem(k)?.trim();if(value)return value}catch{}}return ''};const n=read('eightapdf_user_name_v2')||read('eightapdf_user_name');if(n)delete document.documentElement.dataset.entryPending;else document.documentElement.dataset.entryPending='name'}catch{document.documentElement.dataset.entryPending='name'}
 setTimeout(()=>{if(!document.documentElement.dataset.entryPending)return;document.getElementById('welcomeScreen')?.classList.remove('show');delete document.documentElement.dataset.entryPending},12000);
 </script>
 <style id="8apdf-ultra-low-first-paint">html[data-ultra-low="on"]{--duration:0ms!important;--fluid-speed:0ms!important;scroll-behavior:auto!important}
@@ -588,9 +588,8 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 
-<script src="/name-onboarding.js?v=crimson-name-20261115"></script>
+<script src="/name-onboarding.js?v=optional-20261204"></script>
 
-<script src="/music-choice.js?v=1"></script>
 
 <script src="/announcement-format.js?v=20261030"></script>
 <link rel="stylesheet" href="/site-unified-font.css?v=unified-20261030-v1">
@@ -713,7 +712,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 <button type="button" class="crimson-live-stat" data-go="library" aria-label="Browse all study PDFs"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-file"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatPdfs" class="crimson-live-count">—</strong><span class="crimson-live-label">Total PDFs</span></span></button>
 <button type="button" class="crimson-live-stat" data-go="announcements" aria-label="Browse all teacher announcements"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-megaphone"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatAnnouncements" class="crimson-live-count">—</strong><span class="crimson-live-label">Announcements</span></span></button>
 <button type="button" class="crimson-live-stat" data-go="tasks" aria-label="View upcoming school tests"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatTests" class="crimson-live-count">—</strong><span class="crimson-live-label">Upcoming Tests</span></span></button>
-<button type="button" class="crimson-live-stat" data-go="timetable" aria-label="Open next school day timetable"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatNextDay" class="crimson-live-count">NEXT DAY 1</strong><span class="crimson-live-label">Timetable</span></span></button>
+<button type="button" class="crimson-live-stat" data-go="timetable" aria-label="Open next school day timetable"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatNextDay" class="crimson-live-count">—</strong><span class="crimson-live-label">Timetable</span></span></button>
 </section>
 <section class="experience-hub shell" id="experienceHub" aria-label="Study experience hub">
  <div class="experience-heading"><div><span class="heading-kicker">YOUR PERSONAL STUDY SPACE</span><h2>Study smarter, stay in flow.</h2><p>Focus sessions, daily goals and quick access to your materials. Saved only on this device.</p></div><button type="button" class="experience-button experience-main-action" id="openFocusStudio">⏱ Open Focus Studio</button></div>
@@ -756,9 +755,9 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 </div>
 <div aria-label="Subject filters" class="filters" id="subjectFilters"><button class="chip active" data-subject="All Subjects">All Subjects</button></div>
 <div class="filter-foot"><span class="small-status" id="libraryStatus"><span class="dot"></span> Connecting to school library</span><button type="button" id="zipExport" class="solid" style="min-height:36px;padding:7px 12px;font-size:.72rem">↓ Download ZIP</button><select aria-label="Sort PDFs" class="sort-select" id="sortSelect"><option value="new" selected>Latest First</option><option value="default">Original Order</option><option value="old">Oldest First</option><option value="az">Title A–Z</option></select><div aria-label="Change view" class="mini-tabs"><button aria-label="Grid view" class="active" id="gridBtn" title="Grid view"><svg><use href="#i-grid"></use></svg></button><button aria-label="List view" id="listBtn" title="List view"><svg><use href="#i-list"></use></svg></button></div></div>
-<div aria-live="polite" class="pdf-grid" id="pdfGrid"></div><div class="view-more" id="moreWrap"><button class="solid" id="morePdf">Load More PDFs ↓</button></div>
+<div class="pdf-grid" id="pdfGrid" tabindex="-1" aria-label="PDF results"></div><nav class="view-more ap-pager" id="moreWrap" aria-label="PDF pages" hidden><button type="button" class="solid" id="prevPdf">Previous</button><span id="pdfPageStatus" role="status"></span><button type="button" class="solid" id="morePdf">Next</button></nav>
 </div></section>
-<section class="section" id="announcements" style="display:none"><div class="shell"><div class="section-heading"><div><div class="heading-kicker">LATEST SCHOOL UPDATES</div><h2>Teacher Messages &amp; Notices</h2><p>Stay informed about circulars, events, homework and school notices.</p></div><span class="count-text" id="announcementCount">Loading…</span></div><div class="filters" id="announcementFilters"></div><div class="notice-grid" id="announcementGrid"></div><div class="view-more" id="moreAnnouncementsWrap" style="display:none"><button class="solid" id="moreAnnouncements">Load More Announcements ↓</button></div></div></section>
+<section class="section" id="announcements" style="display:none"><div class="shell"><div class="section-heading"><div><div class="heading-kicker">LATEST SCHOOL UPDATES</div><h2>Teacher Messages &amp; Notices</h2><p>Stay informed about circulars, events, homework and school notices.</p></div><span class="count-text" id="announcementCount">Loading…</span></div><div class="filters" id="announcementFilters"></div><div class="notice-grid" id="announcementGrid" tabindex="-1" aria-label="Announcement results"></div><nav class="view-more ap-pager" id="moreAnnouncementsWrap" aria-label="Announcement pages" hidden><button type="button" class="solid" id="prevAnnouncements">Previous</button><span id="annPageStatus" role="status"></span><button type="button" class="solid" id="moreAnnouncements">Next</button></nav></div></section>
 <section class="studio-preview-links shell" id="studioPreviewLinks" aria-label="My Short Links preview">
  <div class="section-heading"><div><div class="heading-kicker">PERSONAL SHORT LINKS</div><h2>My Short Links</h2><p>Your created links will appear here when hosted on 8aPDF. This downloaded HTML is a layout preview.</p></div></div>
  <div class="studio-placeholder"><span>🔗</span><div><strong>Your public short links, in one place.</strong><p>On the live website you'll be able to open, copy, share and delete links. A local HTML file cannot access your live Vercel database.</p></div><button type="button" id="studioLinksBack">Back to library</button></div>
@@ -766,7 +765,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 </main>
 <footer class="footer" id="about"><div class="shell"><div class="footer-grid"><div><a class="brand" href="#home"><span class="anime-logo-mark anime-footer-logo" aria-hidden="true"></span>8aPDF</a><p>Your trusted source for school study materials, circulars and important announcements.</p></div><div><h4>Quick Links</h4><a class="footer-link" href="#home">Home</a><a class="footer-link" href="#library">Study Material</a><a class="footer-link" data-go="announcements" href="#announcements">Announcements</a><a class="footer-link" data-go="timetable" href="#">Timetable</a><a class="footer-link" data-go="about" href="#about">About</a></div><div><h4>Help &amp; Support</h4><a class="footer-link" href="#library">How to Download</a><a class="footer-link" href="#" id="supportLink">Report an Issue</a><a class="footer-link" href="/about">About 8aPDF</a><a class="footer-link" data-go="settings" href="#">Appearance Settings</a></div><div><h4>Stay Updated</h4><p>Turn on notifications for newly added PDFs while the website is open.</p><button class="solid" id="footerBell">Notification Settings</button></div></div><div class="footer-bottom"><span>© <span id="year"></span> 8aPDF. All rights reserved.</span><span>Made for Students · Full-Site Themes Preview</span></div></div></footer>
 <div class="drawer-mask" id="drawerMask"></div>
-<aside aria-hidden="true" aria-label="Customize Experience" class="settings" id="settingsPanel"><nav class="setting-nav" id="settingsNav" aria-label="Settings categories">
+<aside aria-hidden="true" aria-label="Customize Experience" role="dialog" aria-modal="true" class="settings" id="settingsPanel"><nav class="setting-nav" id="settingsNav" aria-label="Settings categories">
  <div class="setting-nav-brand"><span class="setting-nav-logo anime-logo-mark" aria-hidden="true"></span><span><strong>8aPDF</strong><small>Preferences</small></span></div>
  <button id="settingsBack" type="button" class="setting-nav-back">← Back to app</button>
  <p class="setting-nav-caption">PERSONAL</p>
@@ -776,7 +775,6 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
  <button class="setting-nav-item" type="button" data-settings-page="interface"><span>▦</span> Interface & Layout</button>
  <button class="setting-nav-item" type="button" data-settings-page="study"><span>◷</span> Study Experience</button>
  <button class="setting-nav-item" type="button" data-settings-page="accessibility"><span>◉</span> Accessibility</button>
- <button class="setting-nav-item" type="button" data-settings-page="music"><span>♫</span> Music</button>
  <p class="setting-nav-footnote">Changes apply to your entire 8aPDF interface and stay saved in this browser.</p>
 </nav>
 <div class="setting-page-main"><div class="setting-heading"><div class="settings-page-title"><small>8aPDF / Personal</small><strong id="settingsPageTitle">General</strong><p id="settingsPageSubtitle">Choose your preferred workspace and everyday layout.</p></div><button aria-label="Close settings" class="round-btn" id="closeSettings"><svg><use href="#i-x"></use></svg></button></div><div class="setting-body">
@@ -847,18 +845,18 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 <div class="experience-setting-actions"><button id="experienceExport" type="button" class="experience-outline">Export Activity</button><button id="experienceClear" type="button" class="experience-outline">Clear Study History</button></div>
 <p class="liquid-tip">Your timer, goal, streak and recent activity are private browser data. Clearing browser storage clears them too.</p>
 </div>
-<div class="setting-group"><span class="setting-label">Accessibility &amp; Motion</span><label class="setting-row"><span>Super Ultra Low Mode<small id="ultraLowModeStatus">Detecting device performance…</small></span><input class="toggle" id="ultraLowModeToggle" type="checkbox" aria-label="Super Ultra Low Mode"/></label><button type="button" class="experience-outline" id="ultraLowAutoButton" hidden>Restore Default (Off)</button><p class="setting-explainer">Animations off, lighter background refresh. Design and background music unchanged.</p><label class="setting-row"><span>Reduce Motion</span><input class="toggle" id="motionToggle" type="checkbox"/></label><label class="setting-row"><span>Larger Text</span><input class="toggle" id="largeTextToggle" type="checkbox"/></label><label class="setting-row"><span>High Contrast</span><input class="toggle" id="contrastToggle" type="checkbox"/></label></div>
+<div class="setting-group"><span class="setting-label">Accessibility &amp; Motion</span><label class="setting-row"><span>Super Ultra Low Mode<small id="ultraLowModeStatus">Detecting device performance…</small></span><input class="toggle" id="ultraLowModeToggle" type="checkbox" aria-label="Super Ultra Low Mode"/></label><button type="button" class="experience-outline" id="ultraLowAutoButton" hidden>Restore Default (Off)</button><p class="setting-explainer">Animations off, lighter background refresh. Design and Music Library unchanged.</p><label class="setting-row"><span>Reduce Motion</span><input class="toggle" id="motionToggle" type="checkbox"/></label><label class="setting-row"><span>Larger Text</span><input class="toggle" id="largeTextToggle" type="checkbox"/></label><label class="setting-row"><span>High Contrast</span><input class="toggle" id="contrastToggle" type="checkbox"/></label></div>
 <div class="setting-group"><span class="setting-label">Content Density</span><div class="segmented" id="densityGroup"><button class="active" data-density-choice="comfortable">Comfortable</button><button data-density-choice="compact">Compact</button><button data-density-choice="spacious">Spacious</button></div></div>
 <div class="setting-group"><span class="setting-label">Font Size</span><div class="font-row"><span>A</span><input aria-label="Font size" id="fontRange" max="120" min="90" step="5" type="range" value="100"/><span style="font-size:1.08rem">A</span></div></div>
-<div class="setting-group" id="eightapdfMusicGroup" data-settings-category="music"><div id="eightapdfSettingsMusic" class="eightapdf-settings-music"><span class="setting-label">Background Music</span></div></div>
 <div class="setting-foot"><button class="solid" id="resetSettings">Reset Default</button><button class="solid" id="saveSettings" style="background:var(--button);color:var(--button-text)">Done</button></div>
 </div></div></aside>
-<div aria-hidden="true" aria-modal="true" class="sheet" id="modal" role="dialog"><div class="dialog"><div class="dialog-head"><h2 id="modalTitle">Details</h2><button aria-label="Close dialog" class="round-btn" id="modalClose"><svg><use href="#i-x"></use></svg></button></div><div id="modalContent"></div><div class="dialog-actions" id="modalActions"></div></div></div>
+<div aria-hidden="true" aria-modal="true" aria-labelledby="modalTitle" class="sheet" id="modal" role="dialog"><div class="dialog"><div class="dialog-head"><h2 id="modalTitle">Details</h2><button aria-label="Close dialog" class="round-btn" id="modalClose"><svg><use href="#i-x"></use></svg></button></div><div id="modalContent"></div><div class="dialog-actions" id="modalActions"></div></div></div>
 <div aria-label="Quick search" aria-modal="true" class="command" id="command" role="dialog"><div class="command-card"><input aria-label="Command search" id="commandInput" placeholder="Search PDFs, subjects or actions..."/><div class="command-results" id="commandResults"></div><div class="command-hint">Enter to select · Esc to close · Search powered by your library</div></div></div>
 <div aria-live="polite" class="toast-area" id="toastArea"></div>
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
-<script defer src="/features/app-core.js?v=calendar-day1-20261104"></script>
+<script defer src="/features/catalogue-ui.js?v=20261204"></script>
+<script defer src="/features/app-core.js?v=manual-only-20261204"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=performance-20261030"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=performance-20261030"></script>
@@ -911,7 +909,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 })();
 </script>
 <script src="/short-links-ui.js" defer></script>
-<script id="8apdf-sidebar-toggle-controller" defer src="/features/sidebar-toggle.js?v=performance-20261030"></script>
+<script id="8apdf-sidebar-toggle-controller" defer src="/features/sidebar-toggle.js?v=manual-only-20261204"></script>
 <style id="8apdf-ai-and-overlap-fix">
 /* Layering: dialogs must always sit over a fixed left workspace sidebar. */
 .sheet.open{z-index:1700!important;inset:0!important;position:fixed!important;box-sizing:border-box;max-width:100vw;isolation:isolate}
@@ -977,7 +975,7 @@ body.pdf-ai-open{overflow:hidden!important}.pdf-ai-layer button:focus-visible{ou
 <script id="8apdf-chatbot-client" defer src="/features/ai-chat-client.js?v=thinking-20261125-v2"></script>
 <link rel="stylesheet" href="/features/study-chat.css?v=20261125-2">
 <script defer src="/features/study-chat.js?v=20261125-2"></script>
-<script id="8apdf-workspace-navigation" defer src="/features/workspace-navigation.js?v=performance-20261030"></script>
+<script id="8apdf-workspace-navigation" defer src="/features/workspace-navigation.js?v=manual-only-20261204"></script>
 
 <script id="8apdf-page-router" defer src="/features/page-router.js?v=performance-20261030"></script>
 
@@ -1276,7 +1274,7 @@ html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkb
   html[data-ui-mode="studio"] #newSchoolPlanner :is(.widget,.planner-task){transition:none!important}
 }
 </style>
-<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=crimson-theme-20261115"></script>
+<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=manual-only-20261204"></script>
 
 <script id="8apdf-friends-launch">document.addEventListener('click',function(event){if(event.target.closest('[data-open-friends-chat]'))location.assign('/chat')});</script>
 
@@ -1286,8 +1284,7 @@ html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkb
 <script defer src="/workspace-pages.js?v=20261017-chat-fullbleed"></script>
 <script defer src="/school-calendar-client.js?v=calendar-day1-20261104"></script>
 <!-- Native MP3 background player: saved song selection and ordered three-track playlist. -->
-<script defer src="/bgm-howler.js?v=20261115-exclusive-audio-v8"></script>
-<script defer src="/drive-music.js?v=20261115-exclusive-audio-v8"></script>
+<script defer src="/drive-music.js?v=manual-only-20261204"></script>
 <link rel="stylesheet" href="/music-launch.css?v=1">
 <script defer src="/music-launch.js?v=1"></script>
 <script defer src="/features/static-cache-register.js?v=perf-20261030"></script>
@@ -1295,5 +1292,7 @@ html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkb
 
 <link rel="stylesheet" href="/crimson-redesign.css?v=crimson-feature-preserve-20261115-2" id="crimson-ui-style"><link rel="stylesheet" href="/crimson-redesign-v3.css?v=20261115-superdesign-reference" id="crimson-ui-reference-style"><link rel="stylesheet" href="/crimson-v3-finishing.css?v=20261115-single-line-hero"><link rel="stylesheet" href="/crimson-v4-no-topbar.css?v=20261115-no-header"><link rel="stylesheet" href="/crimson-v5-hero-first.css?v=20261115-live-release"><link rel="stylesheet" href="/crimson-v6-polish.css?v=20261115-light-motion"><link rel="stylesheet" href="/crimson-v7-search.css?v=20261115-search-desktop"><link rel="stylesheet" href="/crimson-v8-home.css?v=20261115-v8-stats-widgets"><link rel="stylesheet" href="/crimson-v9-logo-motion.css?v=red-smooth-20261116"><link rel="stylesheet" href="/crimson-v10-onboarding.css?v=red-onboarding-20261116"><link rel="stylesheet" href="/crimson-v11-welcome.css?v=red-welcome-20261116">
 <script defer src="/crimson-v6-motion.js?v=red-smooth-20261116"></script><script defer src="/crimson-v8-overview.js?v=red-nextday-20261116"></script>
+<link rel="stylesheet" href="/features/student-polish.css?v=20261204-2">
+<script defer src="/features/student-polish.js?v=20261204-2"></script>
 </body>
 </html>
