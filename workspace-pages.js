@@ -1,4 +1,4 @@
-/* Keep one app/music document alive while independent HTML tools change. */
+/* Keep one app document alive while independent HTML tools change. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);let layer=null,frames=new Map(),current='',previous='/',firstFocus=null;
 const pageFor=path=>/^\/chat(?:\/|$)/.test(path)?'chat':path.startsWith('/pdf-explorer')?'pdf-explorer':path.startsWith('/tests')?'tests':path.startsWith('/school-calendar')?'school-calendar':/^\/html\/?$/.test(path)?'html':'';
@@ -27,12 +27,7 @@ function init(){
  window.addEventListener('popstate',()=>activate(location.pathname+location.search));
  window.addEventListener('message',event=>{if(event.origin!==location.origin)return;if(event.data?.type==='8apdf:home')openPage('/');if(event.data?.type==='8apdf:chat-route'&&current==='chat'){history.replaceState({...history.state,eightapdfTool:true},'',event.data.path);window.__8apdfActiveChatRoom=event.data.roomId;}});
  new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-tone']});
- activate(location.pathname+location.search);mountMusic();
-}
-function mountMusic(){
- let pending;
- const show=()=>{if(!pending)pending=import('/features/legacy-music-panel.js?v=1').then(m=>m.mountMusic()).catch(error=>{pending=null;console.warn('Optional music panel unavailable',error)});return pending.then(player=>player?.show?.())};
- window.__8apdfMusic={show,start:()=>{}};
+ activate(location.pathname+location.search);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
