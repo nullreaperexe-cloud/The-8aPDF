@@ -328,7 +328,7 @@ function sortedDocs(){
  let a=state.materials.filter(x=>(!state.savedOnly||state.saved.includes(x.id))&&(state.term==='all'||termOfPdf(x)===state.term)&&
  (state.filter==='All Subjects'||x.subject.toLowerCase()===state.filter.toLowerCase())&&
  (!state.query||keywords(x).includes(state.query.toLowerCase())));
- const chrono=comparePdfUploads;
+ const chrono=comparePdfDates;
  if(state.sort==='old')a.sort((x,y)=>-chrono(x,y));
  else if(state.sort==='az')a.sort((x,y)=>x.title.localeCompare(y.title));
  else if(state.sort==='default')a.sort((x,y)=>x.order-y.order||chrono(x,y));
@@ -336,7 +336,11 @@ function sortedDocs(){
  return a;
 }
 function dateMs(v){try{if(v==null||v==='')return 0;
-  if(typeof v==='number')return v>1e12?v:v>1e9?v*1000:0;
+  if(typeof v==='number')return Number.isFinite(v)?(v>1e12?v:v>1e9?v*1000:0):0;
+  if(typeof v==='string'){
+    const m=v.trim().match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+    if(m){const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]),ms=Date.UTC(year,month-1,day),d=new Date(ms);return d.getUTCFullYear()===year&&d.getUTCMonth()===month-1&&d.getUTCDate()===day?ms:0;}
+  }
   if(typeof v==='object'&&v!==null){
     const sec=v.seconds??v._seconds;
     if(sec!==undefined&&Number.isFinite(Number(sec)))
@@ -346,8 +350,9 @@ function dateMs(v){try{if(v==null||v==='')return 0;
   const ms=dt.getTime();return Number.isFinite(ms)?ms:0;
 }catch{return 0}}
 function pdfUploadMs(x){return dateMs(x.uploadedAt)||dateMs(x.createdAt)}
-function comparePdfUploads(x,y){return pdfUploadMs(y)-pdfUploadMs(x)||
- dateMs(y.createdAt)-dateMs(x.createdAt)||(x.order-y.order)||
+// Sort by the date printed on the card, rather than the sync/upload date.
+function comparePdfDates(x,y){return dateMs(y.createdAt)-dateMs(x.createdAt)||
+ pdfUploadMs(y)-pdfUploadMs(x)||(x.order-y.order)||
  x.title.localeCompare(y.title)||x.id.localeCompare(y.id)}
 function pdfDateYMD(v){
  try{
@@ -392,9 +397,10 @@ function renderMaterials(){
  catalogue.pager('pdf',page,ready,a.length);renderSubjectFilters();renderRecent();
 }
 function normalizeDoc(d){
- const schoolDate=d.source_date||d.date_iso||d.date_display||
-  d.raw?.source_date||d.raw?.date_iso||d.raw?.createdAt||d.raw?.date||
-  d.created_at||d.createdAt||d.uploaded_at||d.uploadDate||null;
+ const schoolDate=[d.source_date,d.date_iso,d.date_display,
+  d.raw?.source_date,d.raw?.date_iso,d.raw?.createdAt,d.raw?.date,
+  d.created_at,d.createdAt,d.uploaded_at,d.uploadDate,d.uploadedAt,d.inserted_at]
+  .find(value=>dateMs(value)>0)||null;
  const uploadedAt=[d.inserted_at,d.uploaded_at,d.uploadedAt,d.uploadDate,
   d.created_at,d.createdAt,d.raw?.uploadedAt,d.raw?.createdAt]
   .find(value=>dateMs(value)>0)||schoolDate;
@@ -485,7 +491,7 @@ $('#subjectFilters').onclick=e=>{let b=e.target.closest('[data-subject]');if(!b)
 function setLayout(l){settings.layout=l;setSettings()}$('#gridBtn').onclick=()=>setLayout('grid');$('#listBtn').onclick=()=>setLayout('list');
 $('#searchInput').oninput=e=>{state.savedOnly=false;state.query=e.target.value.trim();state.visible=12;state.annVisible=9;renderMaterials();if($('#announcements').style.display!=='none')renderAnnouncements()};$('#searchForm').onsubmit=e=>{e.preventDefault();showLibrary();scrollToSection('#library')};
 $$('[data-search]').forEach(el=>el.onclick=()=>{$('#searchInput').value=el.dataset.search;$('#searchInput').dispatchEvent(new Event('input'));showLibrary();scrollToSection('#library')});
-function renderRecent(){const list=termDocuments().slice().sort(comparePdfUploads).slice(0,4);$('#recentWidget').innerHTML=list.slice(0,4).map(x=>`<button class="list-row" data-openpdf="${safe(x.id)}"><span class="small-icon">${ico('file')}</span><span class="item-body"><strong>${safe(x.title)}</strong><span>${safe(x.subject)} · ${safe(fmtDate(x.createdAt))}</span></span></button>`).join('')||'<div class="load-state">No recent PDFs yet.</div>'}
+function renderRecent(){const list=termDocuments().slice().sort(comparePdfDates).slice(0,4);$('#recentWidget').innerHTML=list.slice(0,4).map(x=>`<button class="list-row" data-openpdf="${safe(x.id)}"><span class="small-icon">${ico('file')}</span><span class="item-body"><strong>${safe(x.title)}</strong><span>${safe(x.subject)} · ${safe(fmtDate(x.createdAt))}</span></span></button>`).join('')||'<div class="load-state">No recent PDFs yet.</div>'}
 $('#recentWidget').onclick=e=>{let b=e.target.closest('[data-openpdf]');if(!b)return;const x=state.materials.find(i=>i.id===b.dataset.openpdf);if(x)pdfAction(x,'preview')};
 function showLibrary(){ $('#library').style.display='';$('#announcements').style.display='none';$$('[data-go]').forEach(x=>{if(x.classList.contains('nav-link'))x.classList.toggle('active',x.dataset.go==='library')}) }
 function showAnnouncements(){ $('#announcements').style.display='';$('#library').style.display='none';renderAnnouncements();scrollToSection('#announcements');$$('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.go==='announcements')) }
@@ -524,23 +530,27 @@ function nav(go){closeSettings();if(go==='tasks'){window.__8apdfOpenTasks?.();re
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;e.preventDefault();nav(b.dataset.go)});
 // Published teacher announcements come from 8aPDF Supabase.
 const AFormat=window.__8aPDFAnnouncementFormat;
-function announcementTime(x){return dateMs(x.messageDate)||dateMs(x.eventDate)||dateMs(x.createdAt)||0}
+function announcementTime(x){return dateMs(x.messageDate)||dateMs(x.createdAt)||dateMs(x.eventDate)||0}
+function compareAnnouncementDates(x,y){return announcementTime(y)-announcementTime(x)||
+ dateMs(y.createdAt)-dateMs(x.createdAt)||
+ String(x.title||'').localeCompare(String(y.title||''))||
+ String(x.id||'').localeCompare(String(y.id||''))}
 function aText(x){return [x.title,x.description,x.category,x.subject,x.message,x.fullMessage].join(' ').toLowerCase()}
 function renderAnnouncementFilters(){$('#announcementFilters').innerHTML=cats.map(c=>`<button class="chip ${c===state.annCategory?'active':''}" aria-pressed="${String(c===state.annCategory)}" data-cat="${safe(c)}">${safe(c)}</button>`).join('')}
 function filteredAnnouncements(){return state.announcements.filter(x=>!AFormat.blocked(x)&&(state.annCategory==='All'||x.category===state.annCategory)&&(!state.query||aText(x).includes(state.query.toLowerCase())))}
 function renderAnnouncements(){
- if(state.annReady&&!state.annError&&state.announcements.length){try{localStorage.setItem('8a_cache_messages',JSON.stringify(state.announcements.filter(x=>!AFormat.blocked(x)).slice(0,150)))}catch{}}
+ if(state.annReady&&!state.annError&&state.announcements.length){try{localStorage.setItem('8a_cache_messages',JSON.stringify(state.announcements.filter(x=>!AFormat.blocked(x)).sort(compareAnnouncementDates).slice(0,150)))}catch{}}
  renderAnnouncementFilters();
- const a=catalogue.unique(filteredAnnouncements().sort((x,y)=>announcementTime(y)-announcementTime(x)||String(x.title||'').localeCompare(String(y.title||''))));
+ const a=catalogue.unique(filteredAnnouncements().sort(compareAnnouncementDates));
  const page=catalogue.page(a,state.annVisible,9);state.annVisible=page.end;
  $('#announcementCount').textContent=state.annError?'Connection issue · '+a.length+' cached matches':state.annReady?a.length+' announcements · '+state.annCategory:'Connecting…';
  const grid=$('#announcementGrid');grid.setAttribute('aria-busy',String(!state.annReady&&!state.annError));
  const warning=state.annError?catalogue.message('Could not refresh announcements',a.length?'Showing previously loaded messages.':'Check your connection and try again.','ann'):'';
- grid.innerHTML=warning+(page.items.length?page.items.map((x,i)=>`<article class="notice-card${page.number===1&&i===0?' ap-latest':''}"><div class="pdf-top"><span class="doc-tile">${ico('megaphone')}</span><span class="tag">${safe(x.category||'General')}</span>${page.number===1&&i===0?'<span class="ap-latest-label">Latest</span>':''}</div><h3>${safe(window.__8apdfTitleClarity?.display(x)||x.title||'School announcement')}</h3><p>${safe(AFormat.preview(x,165))}</p><div class="meta-line">${ico('calendar')} ${safe(fmtDate(x.messageDate||x.eventDate||x.createdAt))}</div><button class="action primary" data-ann="${safe(x.id)}">Read Announcement ${ico('arrow')}</button></article>`).join(''):state.annError?'':state.annReady?catalogue.message('No announcements found','Try another category or search.'):catalogue.skeleton(6));
+ grid.innerHTML=warning+(page.items.length?page.items.map((x,i)=>`<article class="notice-card${page.number===1&&i===0?' ap-latest':''}"><div class="pdf-top"><span class="doc-tile">${ico('megaphone')}</span><span class="tag">${safe(x.category||'General')}</span>${page.number===1&&i===0?'<span class="ap-latest-label">Latest</span>':''}</div><h3>${safe(window.__8apdfTitleClarity?.display(x)||x.title||'School announcement')}</h3><p>${safe(AFormat.preview(x,165))}</p><div class="meta-line">${ico('calendar')} ${safe(fmtDate(announcementTime(x))||'Date unavailable')}</div><button class="action primary" data-ann="${safe(x.id)}">Read Announcement ${ico('arrow')}</button></article>`).join(''):state.annError?'':state.annReady?catalogue.message('No announcements found','Try another category or search.'):catalogue.skeleton(6));
  catalogue.pager('ann',page,state.annReady,a.length);
  renderAnnouncementsWidget();document.dispatchEvent(new CustomEvent("8apdf:teacher-data",{detail:state.announcements}));
 }
-function renderAnnouncementsWidget(){const a=state.announcements.slice(0,5);$('#announcementsWidget').innerHTML=a.length?a.map(x=>`<button class="list-row" data-ann="${safe(x.id)}"><span class="small-icon">${ico('file')}</span><span class="item-body"><strong>${safe(x.title)}</strong><span>${safe(fmtDate(x.messageDate||x.createdAt))} · ${safe(x.category||'General')}</span></span></button>`).join(''):'<div class="list-row" style="color:var(--muted)">Latest announcements load from your existing Firestore library when connected.</div>'}
+function renderAnnouncementsWidget(){const a=state.announcements.slice().sort(compareAnnouncementDates).slice(0,5);$('#announcementsWidget').innerHTML=a.length?a.map(x=>`<button class="list-row" data-ann="${safe(x.id)}"><span class="small-icon">${ico('file')}</span><span class="item-body"><strong>${safe(x.title)}</strong><span>${safe(fmtDate(announcementTime(x))||'Date unavailable')} · ${safe(x.category||'General')}</span></span></button>`).join(''):'<div class="list-row" style="color:var(--muted)">Latest announcements load from your existing Firestore library when connected.</div>'}
 function openAnnouncement(x){if(AFormat.blocked(x))return;const share=AFormat.toWhatsApp(x),attachment=x.hasAttachment&&validURL(x.attachmentUrl);showModal(String(x.title||'Announcement'),AFormat.toHtml(x),`<button class="solid" id="copyAnnouncement">Copy for WhatsApp</button><button type="button" id="shareWhatsAppAnnouncement">Share on WhatsApp</button>${attachment?`<a class="solid" target="_blank" rel="noopener noreferrer" href="${safe(x.attachmentUrl)}" style="display:grid;place-items:center">Open Attachment</a>`:''}`);$('#copyAnnouncement').onclick=async()=>{try{await navigator.clipboard.writeText(share);toast('WhatsApp-ready announcement copied')}catch{window.prompt('Copy message:',share)}};$('#shareWhatsAppAnnouncement').onclick=()=>{const url='https://api.whatsapp.com/send?text='+encodeURIComponent(share);const w=window.open(url,'_blank','noopener,noreferrer');if(!w)window.location.assign(url)}}
 $('#announcementFilters').onclick=e=>{let b=e.target.closest('[data-cat]');if(!b)return;state.annCategory=b.dataset.cat;state.annVisible=9;renderAnnouncements()};$('#moreAnnouncements').onclick=()=>{state.annVisible+=9;renderAnnouncements();catalogue.focusGrid('ann')};$('#prevAnnouncements').onclick=()=>{state.annVisible=Math.max(9,state.annVisible-9);renderAnnouncements();catalogue.focusGrid('ann')};
 for(const target of ['#announcementGrid','#announcementsWidget'])$(target).onclick=e=>{let b=e.target.closest('[data-ann]');if(!b)return;const x=state.announcements.find(a=>a.id===b.dataset.ann);if(x)openAnnouncement(x)};
@@ -725,7 +735,7 @@ async function refreshSupabaseMaterials(){
   const {fetchAllStudyMaterials}=await import('/supabase-materials.js');
   const records=await fetchAllStudyMaterials();
   state.materials=records.filter(d=>d&&d.published!==false&&d.pdf_url).map(normalizeDoc)
-   .sort(comparePdfUploads);
+   .sort(comparePdfDates);
   state.live=true;state.error=false;
   try{localStorage.setItem('8a_cache_pdfs',JSON.stringify(state.materials.slice(0,150)))}catch{}
   $('#previewRibbon').classList.remove('show');
@@ -747,8 +757,7 @@ async function refreshSupabaseAnnouncements(){
   state.announcements=rows.filter(x=>x&&x.published===true)
    .map(normalizeSupabaseAnnouncement)
    .filter(x=>!AFormat.blocked(x))
-   .sort((a,b)=>announcementTime(b)-announcementTime(a)||
-     String(a.title||'').localeCompare(String(b.title||'')));
+   .sort(compareAnnouncementDates);
   state.annReady=true;state.annError=false;
   if(welcomeBlocksCatalogPaint())pendingFirstAnnouncementsRender=true;else renderAnnouncements();
  }catch(e){
@@ -757,7 +766,7 @@ async function refreshSupabaseAnnouncements(){
   if(!state.annReady){
    try{
     const cached=JSON.parse(localStorage.getItem('8a_cache_messages')||'[]');
-    if(Array.isArray(cached))state.announcements=cached.filter(x=>x?.published===true&&!AFormat.blocked(x));
+    if(Array.isArray(cached))state.announcements=cached.filter(x=>x?.published===true&&!AFormat.blocked(x)).sort(compareAnnouncementDates);
    }catch{}
    state.annReady=state.announcements.length>0;
   }
