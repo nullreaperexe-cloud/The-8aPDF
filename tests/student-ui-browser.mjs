@@ -51,8 +51,8 @@ try{
  await page.locator('[data-school-term="term1"]').click();await waitCards(page,'#pdfGrid .pdf-card',10);
  await page.locator('[data-school-term="term2"]').click();await waitCards(page,'#pdfGrid .pdf-card',12);
  await page.locator('[data-school-term="all"]').click();
- await page.locator('#subjectFilters [data-subject="Science"]').click();await waitCards(page,'#pdfGrid .pdf-card',12);
- await page.locator('#subjectFilters [data-subject="All Subjects"]').click();
+ await page.locator('#studioSubjects [data-sidebar-subject="Science"]').click();await waitCards(page,'#pdfGrid .pdf-card',12);
+ await page.locator('#studioSubjects [data-sidebar-subject="All Subjects"]').click();
  await page.locator('#searchInput').fill('Worksheet 03');await waitCards(page,'#pdfGrid .pdf-card',1);
  await page.locator('#pdfGrid [data-pdf="preview"]').click();
  await page.locator('#pdfGrid [data-pdf="download"]').click();

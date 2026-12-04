@@ -15,7 +15,7 @@ const modules=[
 ];
 let last=-1;
 for(const [id,path] of modules){
- const version=path==='features/ai-chat-client.js'?'thinking-20261125-v2':'performance-20261030';
+ const version=path==='features/ai-chat-client.js'?'thinking-20261125-v2':['features/sidebar-toggle.js','features/workspace-navigation.js'].includes(path)?'manual-only-20261204':'performance-20261030';
  const tag='<script id="'+id+'" defer src="/'+path+'?v='+version+'"></script>';
  const pos=html.indexOf(tag);
  assert(pos>last,'Feature order or defer tag changed: '+path);
@@ -81,7 +81,7 @@ const core=fs.readFileSync('features/app-core.js','utf8');
 assert(core.includes('pendingFirstPdfRender=true;else renderMaterials()'),'PDF data should load without competing with welcome render');
 assert(core.includes('pendingFirstAnnouncementsRender=true;else renderAnnouncements()'),'Announcement cards should wait until welcome closes');
 assert(core.includes('scheduleFirstCatalogRender()'),'Deferred cards must be rendered after onboarding finishes');
-assert(html.includes('/features/app-core.js?v=optional-20261204-3'),'Core cache version must match deployed code');
+assert(html.includes('/features/app-core.js?v=manual-only-20261204'),'Core cache version must match deployed code');
 assert(html.includes('features/static-cache-register.js'),'Idle cache registration missing');
 assert(!fs.readFileSync('features/static-cache-register.js','utf8').includes('Notification.requestPermission'),'Static cache must not request push notifications');
 console.log('PASS modular scripts, CSS parity, instant onboarding cover, adaptive animation and safe static cache');
