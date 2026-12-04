@@ -1,0 +1,4 @@
+/* Keep the accessible focus cue on the rounded composer, not the rectangular text field. */
+html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput,html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput:is(:focus,:focus-visible){outline:0!important;outline-offset:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;min-width:0;scrollbar-width:thin;}
+html#limited-ui #pdfAiLayer #pdfAiForm:focus-within{border-color:rgba(147,197,253,.5)!important;}
+@media(max-width:810px){html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput{font-size:16px!important;line-height:1.35!important;min-height:42px!important;max-height:96px!important;padding:10px 0!important;}}
