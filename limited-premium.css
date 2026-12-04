@@ -1,0 +1,25 @@
+/* Limited-inspired premium layer for the existing 8aPDF workspace. */
+:root{--limited-ink:#05070b;--limited-panel:rgba(10,16,25,.68);--limited-line:rgba(181,210,255,.16);--limited-blue:#8bbcff;--limited-muted:#91a1b7}
+html[data-ui-mode="studio"] body{background:var(--limited-ink)!important;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.font-geist,.limited-geist{font-family:Geist,Inter,sans-serif!important}
+html[data-ui-mode="studio"] #crimsonSky,html[data-ui-mode="studio"] #siteAmbientGlow{opacity:.26!important;mix-blend-mode:screen}
+#aura-background-component{position:fixed;inset:0;height:100vh;z-index:-2;pointer-events:none;overflow:hidden;background:#05070b}
+#aura-background-component::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% -10%,rgba(49,107,190,.24),transparent 55%),linear-gradient(180deg,rgba(4,7,12,.12),rgba(4,7,12,.76));pointer-events:none}
+#aura-background-component .aura-scene{position:absolute;inset:-8%;width:116%;height:116%;filter:hue-rotate(90deg);opacity:.88}
+html[data-ui-mode="studio"] .top-shell{position:sticky!important;top:14px!important;z-index:20;padding-top:14px!important}
+html[data-ui-mode="studio"] .top-nav{background:rgba(8,13,22,.64)!important;border:1px solid var(--limited-line)!important;box-shadow:0 20px 70px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.1)!important;backdrop-filter:blur(26px) saturate(145%)!important}
+html[data-ui-mode="studio"] .hero{position:relative;background:transparent!important}
+html[data-ui-mode="studio"] .hero-inner{padding-top:clamp(70px,12vh,150px)!important}
+html[data-ui-mode="studio"] .crimson-hero-display{font-family:Geist,Inter,sans-serif!important;font-weight:500!important;letter-spacing:-.075em!important}
+html[data-ui-mode="studio"] .crimson-title-top,html[data-ui-mode="studio"] .crimson-title-bottom{background:linear-gradient(120deg,#fff 8%,#c3dbff 46%,#6a9ddd 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-ui-mode="studio"] .hero-description{color:#a8b5c8!important;max-width:650px}
+html[data-ui-mode="studio"] .big-search,html[data-ui-mode="studio"] .feature,html[data-ui-mode="studio"] .pdf-card,html[data-ui-mode="studio"] .notice-card,html[data-ui-mode="studio"] .widget,html[data-ui-mode="studio"] .crimson-live-stat{background:var(--limited-panel)!important;border-color:var(--limited-line)!important;box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 50px rgba(0,0,0,.18)!important;backdrop-filter:blur(22px) saturate(140%)!important}
+html[data-ui-mode="studio"] .feature:hover,html[data-ui-mode="studio"] .pdf-card:hover,html[data-ui-mode="studio"] .notice-card:hover,html[data-ui-mode="studio"] .widget:hover{border-color:rgba(139,188,255,.48)!important;box-shadow:0 22px 65px rgba(35,96,180,.18),inset 0 1px rgba(255,255,255,.14)!important;transform:translateY(-5px)!important}
+html[data-ui-mode="studio"] .heading-kicker,html[data-ui-mode="studio"] .studio-nav-caption{color:var(--limited-blue)!important;letter-spacing:.16em!important}
+html[data-ui-mode="studio"] .solid,.search-submit{background:linear-gradient(135deg,#e8f2ff,#8bbcff)!important;color:#07101d!important;border:0!important}
+html[data-ui-mode="studio"] .pdf-card,html[data-ui-mode="studio"] .notice-card,html[data-ui-mode="studio"] .feature,html[data-ui-mode="studio"] .widget,html[data-ui-mode="studio"] .crimson-live-stat{animation-play-state:paused}
+html[data-ui-mode="studio"] .animate-on-scroll{opacity:0;transform:translateY(22px);animation:limited-rise .75s cubic-bezier(.2,.8,.2,1) forwards;animation-play-state:paused}
+html[data-ui-mode="studio"] .animate-on-scroll.animate{animation-play-state:running}
+@keyframes limited-rise{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html[data-ui-mode="studio"] *,html[data-ui-mode="studio"] *::before,html[data-ui-mode="studio"] *::after{animation-duration:1ms!important;transition-duration:1ms!important}}
+@media(max-width:700px){html[data-ui-mode="studio"] .top-shell{top:5px!important;padding-top:5px!important}html[data-ui-mode="studio"] .hero-inner{padding-top:54px!important}.aura-scene{opacity:.56}.limited-hide-mobile{display:none!important}}
