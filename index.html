@@ -959,7 +959,7 @@ html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkb
 }
 </style>
 <link rel="stylesheet" href="/premium-workspace.css?v=20261017-chat-fullbleed"/>
-<link rel="stylesheet" href="/music-launch.css?v=1">
+
 <link rel="stylesheet" href="/crimson-redesign.css?v=crimson-feature-preserve-20261115-2-limited2" id="crimson-ui-style">
 <link rel="stylesheet" href="/crimson-redesign-v3.css?v=20261115-superdesign-reference-limited2" id="crimson-ui-reference-style">
 <link rel="stylesheet" href="/crimson-v3-finishing.css?v=20261115-single-line-hero-limited2">
@@ -981,6 +981,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
 <link rel="stylesheet" href="/features/limited-workspace.css?v=6-mobile-fast">
 <link rel="stylesheet" href="/features/ai/composer-polish.css?v=1">
+<link rel="stylesheet" href="/features/settings-lightweight.css?v=1">
 </head>
 <body><div id="crimsonSky" aria-hidden="true"><i class="crimson-grid"></i><i class="crimson-orb"></i><i class="crimson-star"></i><i class="crimson-star two"></i></div><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
 <div class="welcome-content">
@@ -1054,7 +1055,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
     <button type="button" data-go="saved" class="studio-side-link" aria-label="Saved PDFs"><svg><use href="#i-bookmark"/></svg><span>Saved PDFs</span></button>
   </div>
   <div class="studio-nav-group studio-friends-group"><span class="studio-nav-caption">CONNECT</span><a href="/chat" class="studio-side-link" aria-label="Chat with your friends"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11.5a7.8 7.8 0 0 1-8.1 7.5 9.2 9.2 0 0 1-3.5-.7L4 20l1.1-4.4A7.2 7.2 0 0 1 4 11.5 7.8 7.8 0 0 1 12 4a7.8 7.8 0 0 1 8 7.5Z"/></svg><span>Chat with Your Friends</span><kbd>NEW</kbd></a></div>
-  <div class="studio-nav-group studio-music-group"><span class="studio-nav-caption">MUSIC</span><button type="button" id="studioDriveMusic" class="studio-side-link" aria-label="Open 8aPDF Drive Music Library"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 9l12-2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Music Library</span><kbd>LIVE</kbd></button></div>
+  
   <div class="studio-nav-group studio-subject-group"><span class="studio-nav-caption">SUBJECTS</span><div class="studio-subject-list" id="studioSubjects" aria-label="Filter PDFs by subject"></div></div>
   <div class="studio-nav-group studio-nav-secondary"><span class="studio-nav-caption">TOOLS &amp; SUPPORT</span>
     <button type="button" data-go="timetable" class="studio-side-link" aria-label="Timetable"><svg><use href="#i-calendar"/></svg><span>Timetable</span></button>
@@ -1080,7 +1081,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
   <button type="button" id="studioMobileMore" class="studio-mobile-item"><svg><use href="#i-menu"/></svg><span>More</span></button>
 </nav>
 <div class="studio-more-panel" id="studioMorePanel" hidden><div class="studio-more-title">Quick navigation <button type="button" id="studioCloseMore" aria-label="Close quick navigation">×</button></div>
-  <button type="button" data-open-friends-chat>Chat with Your Friends</button><button type="button" data-go="tasks">Study To-Do</button><button type="button" data-go="saved">Saved PDFs</button><button type="button" data-go="timetable">Timetable</button><button type="button" id="studioMobileDriveMusic">♫ Music Library</button><button type="button" id="studioMoreLinks">My Short Links</button><button type="button" data-go="settings">Settings</button><button type="button" data-go="about">About 8aPDF</button>
+  <button type="button" data-open-friends-chat>Chat with Your Friends</button><button type="button" data-go="tasks">Study To-Do</button><button type="button" data-go="saved">Saved PDFs</button><button type="button" data-go="timetable">Timetable</button><button type="button" id="studioMoreLinks">My Short Links</button><button type="button" data-go="settings">Settings</button><button type="button" data-go="about">About 8aPDF</button>
 </div>
 <div class="aura-background-component" id="limitedAura" aria-hidden="true"></div>
 <header class="limited-nav" aria-label="8aPDF navigation">
@@ -1241,7 +1242,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <div class="experience-setting-actions"><button id="experienceExport" type="button" class="experience-outline">Export Activity</button><button id="experienceClear" type="button" class="experience-outline">Clear Study History</button></div>
 <p class="liquid-tip">Your timer, goal, streak and recent activity are private browser data. Clearing browser storage clears them too.</p>
 </div>
-<div class="setting-group"><span class="setting-label">Accessibility &amp; Motion</span><label class="setting-row"><span>Super Ultra Low Mode<small id="ultraLowModeStatus">Detecting device performance…</small></span><input class="toggle" id="ultraLowModeToggle" type="checkbox" aria-label="Super Ultra Low Mode"/></label><button type="button" class="experience-outline" id="ultraLowAutoButton" hidden>Restore Default (Off)</button><p class="setting-explainer">Animations off, lighter background refresh. Design and Music Library unchanged.</p><label class="setting-row"><span>Reduce Motion</span><input class="toggle" id="motionToggle" type="checkbox"/></label><label class="setting-row"><span>Larger Text</span><input class="toggle" id="largeTextToggle" type="checkbox"/></label><label class="setting-row"><span>High Contrast</span><input class="toggle" id="contrastToggle" type="checkbox"/></label></div>
+<div class="setting-group"><span class="setting-label">Accessibility &amp; Motion</span><label class="setting-row"><span>Super Ultra Low Mode<small id="ultraLowModeStatus">Detecting device performance…</small></span><input class="toggle" id="ultraLowModeToggle" type="checkbox" aria-label="Super Ultra Low Mode"/></label><button type="button" class="experience-outline" id="ultraLowAutoButton" hidden>Restore Default (Off)</button><p class="setting-explainer">Animations off, lighter background refresh. Design remains unchanged.</p><label class="setting-row"><span>Reduce Motion</span><input class="toggle" id="motionToggle" type="checkbox"/></label><label class="setting-row"><span>Larger Text</span><input class="toggle" id="largeTextToggle" type="checkbox"/></label><label class="setting-row"><span>High Contrast</span><input class="toggle" id="contrastToggle" type="checkbox"/></label></div>
 <div class="setting-group"><span class="setting-label">Content Density</span><div class="segmented" id="densityGroup"><button class="active" data-density-choice="comfortable">Comfortable</button><button data-density-choice="compact">Compact</button><button data-density-choice="spacious">Spacious</button></div></div>
 <div class="setting-group"><span class="setting-label">Font Size</span><div class="font-row"><span>A</span><input aria-label="Font size" id="fontRange" max="120" min="90" step="5" type="range" value="100"/><span style="font-size:1.08rem">A</span></div></div>
 <div class="setting-foot"><button class="solid" id="resetSettings">Reset Default</button><button class="solid" id="saveSettings" style="background:var(--button);color:var(--button-text)">Done</button></div>
@@ -1252,7 +1253,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
-<script defer src="/features/app-core.js?v=theme-lock-20261204-modular1"></script>
+<script defer src="/features/app-core.js?v=theme-lock-20261204-settings2"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=limited4"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=limited4"></script>
@@ -1346,19 +1347,19 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 
 
 
-<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=limited4"></script>
+<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=no-music-20261204"></script>
 
 <script id="8apdf-friends-launch">document.addEventListener('click',function(event){if(event.target.closest('[data-open-friends-chat]'))location.assign('/chat')});</script>
 
 <script defer src="/site-polish.js?v=unread-stable-20261013"></script><script defer src="/test-recognition-client.js?v=20261013"></script><script defer src="/push-notifications.js?v=20261017-lockscreen-v2"></script>
 
 <script defer src="/premium-workspace.js?v=limited4"></script>
-<script defer src="/workspace-pages.js?v=modular-20261204"></script>
+<script defer src="/workspace-pages.js?v=no-music-20261204"></script>
 <script defer src="/school-calendar-client.js?v=calendar-day1-20261104"></script>
 <!-- Native MP3 background player: saved song selection and ordered three-track playlist. -->
-<script defer src="/drive-music.js?v=limited4"></script>
 
-<script defer src="/music-launch.js?v=1"></script>
+
+
 <script defer src="/features/static-cache-register.js?v=perf-20261030"></script>
 
 
@@ -1367,6 +1368,6 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
 <script defer src="/features/limited-ui.js?v=7-modular"></script>
-<script defer src="/features/limited-workspace.js?v=7-modular"></script>
+<script defer src="/features/limited-workspace.js?v=8-settings"></script>
 </body>
 </html>
