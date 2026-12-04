@@ -12,7 +12,7 @@ new vm.Script(launch);new vm.Script(choice);
 assert.match(launch,/hiddenForever=\(\)=>true/);
 for(const html of [index,classic]){
  assert.match(html,/src="\/music-launch\.js\?v=1"/);
- assert.match(html,/src="\/music-choice\.js\?v=optional-20261204-2"/);
+ assert.match(html,/src="\/music-choice\.js\?v=optional-20261204-3"/);
 }
 let removed=0;
 const popup={remove(){removed++}};

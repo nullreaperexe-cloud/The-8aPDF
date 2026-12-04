@@ -20,7 +20,9 @@
  }
  function request(){
   if(getChoice()||screen)return false;
-  if(!document.body){document.addEventListener('DOMContentLoaded',request,{once:true});return false}
+  if(!document.body){document.addEventListener('8apdf:music-choice',()=>{if(screen&&getChoice()){screen.remove();screen=null}});
+ window.addEventListener('storage',event=>{if(event.key===KEY&&getChoice()&&screen){screen.remove();screen=null}});
+ document.addEventListener('DOMContentLoaded',request,{once:true});return false}
   if(document.getElementById('nameModal')?.classList.contains('show')||document.getElementById('welcomeScreen')?.classList.contains('show'))return false;
   screen=document.createElement('section');
   screen.id='eightapdfMusicChoice';

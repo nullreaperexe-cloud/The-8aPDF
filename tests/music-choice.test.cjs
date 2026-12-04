@@ -76,13 +76,13 @@ function bgFixture(store){
    listeners:{},addEventListener(n,f){this.listeners[n]=f}
   });return elements.get(id)
  };
- const doc={readyState:'complete',getElementById:elem,
+ const doc={readyState:'complete',getElementById:id=>id==='dmAudio'?null:elem(id),
   createElement:name=>name==='audio'?audio:elem('style'),head:{appendChild(){}},
-  body:{appendChild(){}},addEventListener(){}};
+  body:{appendChild(){}},addEventListener(){},dispatchEvent(){}};
  const window={addEventListener(){}};
  vm.runInNewContext(bgm,{document:doc,window,localStorage:{
   getItem:k=>store.get(k)??null,setItem(k,v){store.set(k,String(v))}
- },sessionStorage:{getItem(){return null},setItem(){}},console,Promise});
+ },sessionStorage:{getItem(){return null},setItem(){}},CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail}},console,Promise});
  return {api:window.__8apdfBackgroundAudio,audio,elem};
 }
 store.clear();
@@ -120,7 +120,7 @@ assert.equal(store.get('8apdf_music_choice_v1'),'with');
 assert.equal(b.api.getState().enabled,true);
 for(const file of ['index.html','classic.html']){
  const html=fs.readFileSync(file,'utf8');
- assert.match(html,/src="\/music-choice\.js\?v=optional-20261204-2"/);
+ assert.match(html,/src="\/music-choice\.js\?v=optional-20261204-3"/);
  assert(file==='classic.html' ? /href="\/music-choice\.css\?v=1"/.test(html) : (html.includes('performance-home.css') && fs.readFileSync('performance-home.css','utf8').includes('music-choice.css')), 'Music-choice stylesheet must remain available in both interfaces');
  assert.match(file==='index.html'?fs.readFileSync('features/app-core.js','utf8'):html,/window\.__8apdfMusicConsent\?\.request/);
 }
