@@ -32,7 +32,7 @@ async function makeContext(saved={},width=1440){
  });
  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base,{waitUntil:'domcontentloaded'});return {ctx,page};
 }
-const stored={'eightapdf_user_name_v2':'Student Test','8apdf_music_choice_v1':'without','8apdf_ui_mode_v1':'studio'};
+const stored={'eightapdf_user_name_v2':'Student Test','8apdf_ui_mode_v1':'studio'};
 const nav=(page,dest)=>page.evaluate(dest=>window.__8apdfStudyBridge.navigate(dest),dest);
 const waitCards=(page,selector,count)=>page.waitForFunction(({selector,count})=>document.querySelectorAll(selector).length===count,{selector,count});
 try{

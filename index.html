@@ -590,7 +590,6 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 
 <script src="/name-onboarding.js?v=optional-20261204"></script>
 
-<script src="/music-choice.js?v=optional-20261204-3"></script>
 
 <script src="/announcement-format.js?v=20261030"></script>
 <link rel="stylesheet" href="/site-unified-font.css?v=unified-20261030-v1">
@@ -776,7 +775,6 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
  <button class="setting-nav-item" type="button" data-settings-page="interface"><span>▦</span> Interface & Layout</button>
  <button class="setting-nav-item" type="button" data-settings-page="study"><span>◷</span> Study Experience</button>
  <button class="setting-nav-item" type="button" data-settings-page="accessibility"><span>◉</span> Accessibility</button>
- <button class="setting-nav-item" type="button" data-settings-page="music"><span>♫</span> Music</button>
  <p class="setting-nav-footnote">Changes apply to your entire 8aPDF interface and stay saved in this browser.</p>
 </nav>
 <div class="setting-page-main"><div class="setting-heading"><div class="settings-page-title"><small>8aPDF / Personal</small><strong id="settingsPageTitle">General</strong><p id="settingsPageSubtitle">Choose your preferred workspace and everyday layout.</p></div><button aria-label="Close settings" class="round-btn" id="closeSettings"><svg><use href="#i-x"></use></svg></button></div><div class="setting-body">
@@ -847,10 +845,9 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 <div class="experience-setting-actions"><button id="experienceExport" type="button" class="experience-outline">Export Activity</button><button id="experienceClear" type="button" class="experience-outline">Clear Study History</button></div>
 <p class="liquid-tip">Your timer, goal, streak and recent activity are private browser data. Clearing browser storage clears them too.</p>
 </div>
-<div class="setting-group"><span class="setting-label">Accessibility &amp; Motion</span><label class="setting-row"><span>Super Ultra Low Mode<small id="ultraLowModeStatus">Detecting device performance…</small></span><input class="toggle" id="ultraLowModeToggle" type="checkbox" aria-label="Super Ultra Low Mode"/></label><button type="button" class="experience-outline" id="ultraLowAutoButton" hidden>Restore Default (Off)</button><p class="setting-explainer">Animations off, lighter background refresh. Design and background music unchanged.</p><label class="setting-row"><span>Reduce Motion</span><input class="toggle" id="motionToggle" type="checkbox"/></label><label class="setting-row"><span>Larger Text</span><input class="toggle" id="largeTextToggle" type="checkbox"/></label><label class="setting-row"><span>High Contrast</span><input class="toggle" id="contrastToggle" type="checkbox"/></label></div>
+<div class="setting-group"><span class="setting-label">Accessibility &amp; Motion</span><label class="setting-row"><span>Super Ultra Low Mode<small id="ultraLowModeStatus">Detecting device performance…</small></span><input class="toggle" id="ultraLowModeToggle" type="checkbox" aria-label="Super Ultra Low Mode"/></label><button type="button" class="experience-outline" id="ultraLowAutoButton" hidden>Restore Default (Off)</button><p class="setting-explainer">Animations off, lighter background refresh. Design and Music Library unchanged.</p><label class="setting-row"><span>Reduce Motion</span><input class="toggle" id="motionToggle" type="checkbox"/></label><label class="setting-row"><span>Larger Text</span><input class="toggle" id="largeTextToggle" type="checkbox"/></label><label class="setting-row"><span>High Contrast</span><input class="toggle" id="contrastToggle" type="checkbox"/></label></div>
 <div class="setting-group"><span class="setting-label">Content Density</span><div class="segmented" id="densityGroup"><button class="active" data-density-choice="comfortable">Comfortable</button><button data-density-choice="compact">Compact</button><button data-density-choice="spacious">Spacious</button></div></div>
 <div class="setting-group"><span class="setting-label">Font Size</span><div class="font-row"><span>A</span><input aria-label="Font size" id="fontRange" max="120" min="90" step="5" type="range" value="100"/><span style="font-size:1.08rem">A</span></div></div>
-<div class="setting-group" id="eightapdfMusicGroup" data-settings-category="music"><div id="eightapdfSettingsMusic" class="eightapdf-settings-music"><span class="setting-label">Background Music</span></div></div>
 <div class="setting-foot"><button class="solid" id="resetSettings">Reset Default</button><button class="solid" id="saveSettings" style="background:var(--button);color:var(--button-text)">Done</button></div>
 </div></div></aside>
 <div aria-hidden="true" aria-modal="true" aria-labelledby="modalTitle" class="sheet" id="modal" role="dialog"><div class="dialog"><div class="dialog-head"><h2 id="modalTitle">Details</h2><button aria-label="Close dialog" class="round-btn" id="modalClose"><svg><use href="#i-x"></use></svg></button></div><div id="modalContent"></div><div class="dialog-actions" id="modalActions"></div></div></div>
@@ -859,7 +856,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
-<script defer src="/features/app-core.js?v=optional-20261204-3"></script>
+<script defer src="/features/app-core.js?v=manual-only-20261204"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=performance-20261030"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=performance-20261030"></script>
@@ -978,7 +975,7 @@ body.pdf-ai-open{overflow:hidden!important}.pdf-ai-layer button:focus-visible{ou
 <script id="8apdf-chatbot-client" defer src="/features/ai-chat-client.js?v=thinking-20261125-v2"></script>
 <link rel="stylesheet" href="/features/study-chat.css?v=20261125-2">
 <script defer src="/features/study-chat.js?v=20261125-2"></script>
-<script id="8apdf-workspace-navigation" defer src="/features/workspace-navigation.js?v=performance-20261030"></script>
+<script id="8apdf-workspace-navigation" defer src="/features/workspace-navigation.js?v=manual-only-20261204"></script>
 
 <script id="8apdf-page-router" defer src="/features/page-router.js?v=performance-20261030"></script>
 
@@ -1277,7 +1274,7 @@ html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkb
   html[data-ui-mode="studio"] #newSchoolPlanner :is(.widget,.planner-task){transition:none!important}
 }
 </style>
-<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=crimson-theme-20261115"></script>
+<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=manual-only-20261204"></script>
 
 <script id="8apdf-friends-launch">document.addEventListener('click',function(event){if(event.target.closest('[data-open-friends-chat]'))location.assign('/chat')});</script>
 
@@ -1287,8 +1284,7 @@ html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkb
 <script defer src="/workspace-pages.js?v=20261017-chat-fullbleed"></script>
 <script defer src="/school-calendar-client.js?v=calendar-day1-20261104"></script>
 <!-- Native MP3 background player: saved song selection and ordered three-track playlist. -->
-<script defer src="/bgm-howler.js?v=optional-20261204"></script>
-<script defer src="/drive-music.js?v=20261115-exclusive-audio-v8"></script>
+<script defer src="/drive-music.js?v=manual-only-20261204"></script>
 <link rel="stylesheet" href="/music-launch.css?v=1">
 <script defer src="/music-launch.js?v=1"></script>
 <script defer src="/features/static-cache-register.js?v=perf-20261030"></script>

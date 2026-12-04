@@ -40,6 +40,7 @@ async function context(saved={},options={}){
 const visible=p=>p.locator('#nameModal.show').waitFor();
 const hidden=p=>p.waitForFunction(()=>!document.getElementById('nameModal').classList.contains('show'));
 const stored=(p,key)=>p.evaluate(key=>localStorage.getItem(key),key);
+async function assertSilent(page){await page.waitForLoadState('load');assert.equal(await page.locator('#eightapdfMusicChoice,[data-music-choice],#eightapdfBgmEngine,#dmAudio').count(),0);assert.equal(await page.evaluate(()=>typeof window.__8apdfBackgroundAudio),'undefined');}
 try{
   let {ctx,page}=await context();await visible(page);
   assert.equal(await stored(page,marker),null);
@@ -59,9 +60,8 @@ try{
   assert.equal(await stored(page,'eightapdf_user_name_v2'),'अनन्या  李');
   assert.equal(await stored(page,marker),'complete');
   await hidden(page);assert.equal(await page.locator('#welcomeScreen').getAttribute('aria-hidden'),'true');
-  await page.locator('[data-music-choice="without"]').waitFor();assert.equal(await page.locator('#eightapdfMusicChoice').getAttribute('aria-modal'),null);
-  assert.equal(await page.locator('main').evaluate(el=>el.inert),false);await page.locator('[data-music-choice="without"]').click();
-  assert.equal(await stored(page,'8apdf_music_choice_v1'),'without');
+  assert.equal(await page.locator('main').evaluate(el=>el.inert),false);
+  await assertSilent(page);
   await page.reload({waitUntil:'domcontentloaded'});await hidden(page);assert.equal(await page.locator('#eightapdfMusicChoice').count(),0);
   await page.evaluate(()=>location.hash='library');await hidden(page);await ctx.close();
   console.log('PASS new visitor, refresh before completion, whitespace, Unicode, keyboard, double submit, personalized welcome, reload and navigation');
@@ -69,12 +69,12 @@ try{
   for(const key of ['eightapdf_user_name','eightapdf_user_name_v2']){
     ({ctx,page}=await context({[key]:'Kanish',keep_preference:'untouched','8apdf_skip_welcome':'1'}));
     await hidden(page);assert.equal(await stored(page,key),'Kanish');
-    await page.locator('[data-music-choice="without"]').click();assert.equal(await stored(page,'8apdf_music_choice_v1'),'without');
-    assert.equal(await stored(page,'keep_preference'),'untouched');await page.goto(base+'/classic.html',{waitUntil:'domcontentloaded'});await hidden(page);await ctx.close();
+    await assertSilent(page);
+    assert.equal(await stored(page,'keep_preference'),'untouched');await page.goto(base+'/classic.html',{waitUntil:'domcontentloaded'});await hidden(page);await assertSilent(page);await ctx.close();
   }
-  console.log('PASS both saved name keys skip onboarding, music choice persists, unrelated data and cross-page name');
+  console.log('PASS both saved name keys skip onboarding, silent landing, unrelated data and cross-page name');
 
-  ({ctx,page}=await context({'eightapdf_user_name_v2':'Kanish'}));await page.close();page=await ctx.newPage();await page.goto(base,{waitUntil:'domcontentloaded'});await hidden(page);assert.equal(await stored(page,marker),null);await ctx.close();
+  ({ctx,page}=await context({'eightapdf_user_name_v2':'Kanish','8apdf_music_choice_v1':'with','8apdf_background_music_v1':JSON.stringify({enabled:true})}));await hidden(page);await assertSilent(page);await page.close();page=await ctx.newPage();await page.goto(base,{waitUntil:'domcontentloaded'});await hidden(page);assert.equal(await stored(page,marker),null);await ctx.close();
   ({ctx,page}=await context({}, {reducedMotion:'reduce'}));await visible(page);
   assert.equal(await page.locator('.name-headline i').first().evaluate(e=>getComputedStyle(e).animationName),'none');
   for(const [width,height]of [[1440,1000],[820,1180],[390,844],[320,568],[390,360],[844,390]]){

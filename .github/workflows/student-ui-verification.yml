@@ -19,14 +19,18 @@ jobs:
           node --check features/app-core.js
           node --check features/catalogue-ui.js
           node --check features/student-polish.js
-          node --check music-choice.js
+          node --check drive-music.js
+          node --check music-library/enhance.js
+          node --check music-library/settings.js
           node --check name-onboarding.js
       - name: Catalogue regression
-        run: node tests/catalogue-ui.test.cjs
+        run: |
+          node tests/catalogue-ui.test.cjs
+          node tests/music-choice.test.cjs
       - name: Existing admin build (only build script in repository)
         run: npm run build:admin
       - run: npx playwright install --with-deps chromium
       - name: Student UI browser regression
         run: node tests/student-ui-browser.mjs
-      - name: Name and music onboarding browser regression
+      - name: Name-only and silent landing browser regression
         run: npm run test:onboarding:browser

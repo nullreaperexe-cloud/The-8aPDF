@@ -581,7 +581,6 @@ function closeOriginalWelcome(){
   scheduleFirstCatalogRender();
   document.body.classList.remove('locked');
   clearTimeout(welcomeTimer);
-  window.__8apdfMusicConsent?.request?.();
 }
 function offerNotificationAfterWelcome(){
   try {
@@ -608,7 +607,6 @@ const premiumOnboardingOpen=window.initNameOnboarding({
   },
   onFinish(){
     scheduleFirstCatalogRender();
-    window.__8apdfMusicConsent?.request?.();
     offerNotificationAfterWelcome();
   }
 });
