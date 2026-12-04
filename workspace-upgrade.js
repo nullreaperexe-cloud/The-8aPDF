@@ -26,7 +26,17 @@ function cacheStatus(){return !!bridge()?.isLive?.()}
 function show(title,html){lastFocus=document.activeElement;if(!modal){modal=document.createElement('div');modal.className='ws-overlay';modal.hidden=true;modal.innerHTML='<section class="ws-dialog" role="dialog" aria-modal="true" aria-labelledby="wsDialogTitle"><div class="ws-dialog-head"><h2 id="wsDialogTitle"></h2><button type="button" id="wsClose" aria-label="Close">✕</button></div><div id="wsDialogBody"></div></section>';document.body.append(modal);modal.addEventListener('click',e=>{if(e.target===modal)close()});$('wsClose').addEventListener('click',close);modalBody=$('wsDialogBody')};$('wsDialogTitle').textContent=title;modalBody.innerHTML=html;modal.hidden=false;document.body.classList.add('no-scroll');$('wsClose').focus({preventScroll:true});return modalBody}
 function close(){if(!modal||modal.hidden)return;modal.hidden=true;modalBody.replaceChildren();document.body.classList.remove('no-scroll');latestSummaryController?.abort();lastFocus?.focus?.({preventScroll:true})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&!modal.hidden){e.preventDefault();close()}});
-function syncDeviceTheme(){if(!STUDIO())return;if(pref.theme==='original'){document.documentElement.dataset.glass='off';document.documentElement.dataset.fluid='off';document.documentElement.dataset.wsBoost=pref.boost?'on':'off';return;}const value=pref.theme==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'pure-black'):pref.theme;const root=document.documentElement,tone=value==='light'?'light':'dark';if(root.dataset.theme!==value)root.dataset.theme=value;if(root.dataset.tone!==tone)root.dataset.tone=tone;if(root.dataset.glass!=='off')root.dataset.glass='off';if(root.dataset.fluid!=='off')root.dataset.fluid='off';const boost=pref.boost?'on':'off';if(root.dataset.wsBoost!==boost)root.dataset.wsBoost=boost;const meta=document.querySelector('meta[name="theme-color"]'),color=value==='light'?'#f7f7f7':'#000000';if(meta&&meta.content!==color)meta.content=color}
+function workspaceTheme(){if(!STUDIO()||pref.theme==='original')return null;return pref.theme==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'pure-black'):pref.theme==='light'?'light':'pure-black'}
+window.__8apdfThemePreference=workspaceTheme;
+function syncDeviceTheme(){
+ if(!STUDIO())return;
+ const root=document.documentElement,value=workspaceTheme();
+ // The same palette engine owns theme, tone, canvas, color-scheme and theme-color.
+ if(typeof window.__8apdfApplyEffectiveTheme==='function')window.__8apdfApplyEffectiveTheme(value);
+ else if(value){const tone=value==='light'?'light':'dark';if(root.dataset.theme!==value)root.dataset.theme=value;if(root.dataset.tone!==tone)root.dataset.tone=tone;if(root.style.colorScheme!==tone)root.style.colorScheme=tone;root.style.backgroundColor=tone==='light'?'#f8f5f7':'#050304'}
+ if(root.dataset.glass!=='off')root.dataset.glass='off';if(root.dataset.fluid!=='off')root.dataset.fluid='off';
+ const boost=pref.boost?'on':'off';if(root.dataset.wsBoost!==boost)root.dataset.wsBoost=boost;
+}
 window.__8apdfSetWorkspaceTheme=(value)=>{
  if(value!=='light'&&value!=='pure-black')return false;
  pref.theme=value;

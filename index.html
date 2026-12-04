@@ -2,24 +2,35 @@
 
 <html data-ui-mode="studio" data-density="comfortable" data-fluid="on" data-glass="on" data-layout="grid" data-motion="on" data-onboard="complete" data-theme="pure-black" data-tone="dark" lang="en">
 <head>
+<meta content="#050304" name="theme-color"/>
+<meta name="color-scheme" content="dark light">
 <script id="8apdf-ui-early">
 document.documentElement.dataset.crimsonUi='on';
-/* Restore the saved shell before its first frame. No full-page loading overlay for returning users. */
+/* The early paint and both settings controllers must use the same theme preference. */
 (function(){
  const root=document.documentElement;root.dataset.apBoot='1';
- try{
-  const prefs=JSON.parse(localStorage.getItem('8apdf_ws_v4_preferences')||'{}')||{};
-  const advanced=JSON.parse(localStorage.getItem('8apdf_classic_glass_settings_v2')||'{}')||{};
-  const studio=localStorage.getItem('8apdf_ui_mode_v1')!=='classic';
-  const preferred=prefs.theme||'pure-black';
-  const theme=studio&&preferred!=='original'?(preferred==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'pure-black'):preferred):(advanced.theme||'pure-black');
-  root.dataset.theme=theme;root.dataset.tone=(['light','paper','silver'].includes(theme)||theme.includes('-mist')||theme.includes('color-light')||(theme==='custom'&&advanced.customMode==='light'))?'light':'dark';
-  root.style.colorScheme=root.dataset.tone;
-  if(['comfortable','compact','spacious'].includes(advanced.density))root.dataset.density=advanced.density;
-  if(['grid','list'].includes(advanced.layout))root.dataset.layout=advanced.layout;
-  if(advanced.motion)root.dataset.motion='off';
-  if(studio){root.dataset.glass='off';root.dataset.fluid='off';root.dataset.wsBoost=prefs.boost?'on':'off'}
- }catch{}
+ const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}};
+ const studio=()=>{try{return localStorage.getItem('8apdf_ui_mode_v1')!=='classic'}catch{return true}};
+ const preferred=()=>{if(!studio())return null;const t=read('8apdf_ws_v4_preferences').theme||'pure-black';return t==='original'?null:t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'pure-black'):t==='light'?'light':'pure-black'};
+ window.__8apdfThemePreference=preferred;
+ const advanced=read('8apdf_classic_glass_settings_v2');
+ const prefs=read('8apdf_ws_v4_preferences');
+ const override=preferred();
+ let theme=override||advanced.theme||'pure-black';
+ const validMix=theme==='personal-mix'&&['page','backgroundAlt','surface','raised','soft','text','textSoft','muted','action','accent'].every(k=>/^#[0-9a-f]{6}$/i.test(advanced.personalColors?.[k]||''));
+ const mixLight=validMix&&[1,3,5].map(i=>parseInt(advanced.personalColors.page.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0)>.32;
+ const legacy=String(theme).match(/^color-(dark|light)-(\d+)$/);
+ if(legacy)theme='combo-'+(Number(legacy[2])%12)+'-'+(legacy[1]==='light'?'mist':'midnight');
+ if(!/^(dark|pure-black|graphite|light|paper|silver|custom|personal-mix|combo-(?:[0-9]|1[01])-(?:midnight|dusk|velvet|daylight|mist|paper))$/.test(theme)||(theme==='personal-mix'&&!validMix))theme='pure-black';
+ const tone=(['light','paper','silver'].includes(theme)||/-(daylight|mist|paper)$/.test(theme)||(theme==='custom'&&advanced.customMode==='light')||mixLight)?'light':'dark';
+ root.dataset.theme=theme;root.dataset.tone=tone;root.style.colorScheme=tone;
+ const canvas=studio()?(tone==='light'?'#f8f5f7':'#050304'):validMix?advanced.personalColors.page:(tone==='light'?'#f7f7f7':'#000000');
+ root.style.backgroundColor=canvas;
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=canvas;
+ if(['comfortable','compact','spacious'].includes(advanced.density))root.dataset.density=advanced.density;
+ if(['grid','list'].includes(advanced.layout))root.dataset.layout=advanced.layout;
+ if(advanced.motion)root.dataset.motion='off';
+ if(studio()){root.dataset.glass='off';root.dataset.fluid='off';root.dataset.wsBoost=prefs.boost?'on':'off'}
  const release=()=>{delete root.dataset.apBoot};
  document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(release),{once:true});
  setTimeout(release,4000);
@@ -61,7 +72,7 @@ html[data-entry-pending="name"] #nameModal{display:flex!important}
 
 
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/>
-<meta content="#000000" name="theme-color"/>
+
 <meta name="description" content="8aPDF is a school study library and workspace for PDFs, notes, announcements, timetables and study tools. Visit the official 8aPDF website.">
 <title>8aPDF | Official School PDF Library & Study Workspace</title>
 <link rel="canonical" href="https://www.8apdf.me/">
@@ -1225,7 +1236,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
-<script defer src="/features/app-core.js?v=stable-refresh-20261204"></script>
+<script defer src="/features/app-core.js?v=theme-lock-20261204"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=performance-20261030"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=performance-20261030"></script>
@@ -1319,7 +1330,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 
 
 
-<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=manual-only-20261204"></script>
+<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=theme-lock-20261204"></script>
 
 <script id="8apdf-friends-launch">document.addEventListener('click',function(event){if(event.target.closest('[data-open-friends-chat]'))location.assign('/chat')});</script>
 
