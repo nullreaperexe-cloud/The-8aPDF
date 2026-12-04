@@ -15,7 +15,7 @@ const modules=[
 ];
 let last=-1;
 for(const [id,path] of modules){
- const version=path==='features/ai-chat-client.js'?'questions-20261101-v1':'performance-20261030';
+ const version=path==='features/ai-chat-client.js'?'thinking-20261125-v2':'performance-20261030';
  const tag='<script id="'+id+'" defer src="/'+path+'?v='+version+'"></script>';
  const pos=html.indexOf(tag);
  assert(pos>last,'Feature order or defer tag changed: '+path);
