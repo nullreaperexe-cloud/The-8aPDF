@@ -81,7 +81,17 @@ const core=fs.readFileSync('features/app-core.js','utf8');
 assert(core.includes('pendingFirstPdfRender=true;else renderMaterials()'),'PDF data should load without competing with welcome render');
 assert(core.includes('pendingFirstAnnouncementsRender=true;else renderAnnouncements()'),'Announcement cards should wait until welcome closes');
 assert(core.includes('scheduleFirstCatalogRender()'),'Deferred cards must be rendered after onboarding finishes');
-assert(html.includes('/features/app-core.js?v=manual-only-20261204'),'Core cache version must match deployed code');
+assert(html.includes('/features/app-core.js?v=stable-refresh-20261204'),'Core cache version must match deployed code');
 assert(html.includes('features/static-cache-register.js'),'Idle cache registration missing');
 assert(!fs.readFileSync('features/static-cache-register.js','utf8').includes('Notification.requestPermission'),'Static cache must not request push notifications');
 console.log('PASS modular scripts, CSS parity, instant onboarding cover, adaptive animation and safe static cache');
+
+const head=html.slice(0,html.indexOf('<body>')),body=html.slice(html.indexOf('<body>'));
+assert(!/<link\b[^>]*rel="stylesheet"|<style\b/.test(body),'All initial styles must be in head to prevent refresh flicker');
+assert(head.includes('id="8apdf-stable-refresh"')&&head.includes("root.dataset.apBoot='1'"));
+assert(head.includes('8apdf_ws_v4_preferences'),'Saved theme restored before first paint');
+assert(body.includes('id="crimsonSky"'),'Background must be present at first paint');
+const motion=fs.readFileSync('crimson-v6-motion.js','utf8');
+assert(!/style\.opacity\s*=\s*['"]0['"]/.test(motion),'Do not hide rendered controls during refresh');
+assert(motion.includes("document.addEventListener('pointermove'"),'Preserve card hover interaction');
+console.log('PASS stable first paint: early styles, saved theme, no hide/reveal flicker');

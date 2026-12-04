@@ -27,6 +27,7 @@ jobs:
         run: |
           node tests/catalogue-ui.test.cjs
           node tests/music-choice.test.cjs
+          node tests/performance-engine.test.cjs
       - name: Existing admin build (only build script in repository)
         run: npm run build:admin
       - run: npx playwright install --with-deps chromium

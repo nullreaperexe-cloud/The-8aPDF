@@ -220,7 +220,7 @@ $('#themeRoleReset').onclick=()=>{
  setSettings();document.dispatchEvent(new Event('8apdf:palette-customized'));toast('Restored selected five-color preset');
 };
 function toast(message){let el=document.createElement('div');el.className='toast';el.textContent=message;$('#toastArea').append(el);setTimeout(()=>el.remove(),3600)}
-function scrollToSection(sel){const e=$(sel);if(e)e.scrollIntoView({behavior:settings.motion?'auto':'smooth',block:'start'})}
+function scrollToSection(sel){const e=$(sel);if(e)e.scrollIntoView({behavior:settings.motion||document.documentElement.dataset.apBoot?'instant':'smooth',block:'start'})}
 
 function setLiquidExperience(){
  const root=document.documentElement;
