@@ -16,7 +16,7 @@ document.documentElement.dataset.crimsonUi='on';
 /* ULTRA LOW BOOT END */
 try{document.documentElement.dataset.uiMode=localStorage.getItem('8apdf_ui_mode_v1')==='classic'?'classic':'studio';document.documentElement.dataset.studioNav='closed'}catch{document.documentElement.dataset.uiMode='studio';document.documentElement.dataset.studioNav='closed'}
 /* Before first paint, pick the exact existing overlay; do not show the hero underneath. */
-try{const read=k=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)||''}catch{return ''}};const n=(read('eightapdf_user_name_v2')||read('eightapdf_user_name')).trim();if(n)delete document.documentElement.dataset.entryPending;else document.documentElement.dataset.entryPending='name'}catch{document.documentElement.dataset.entryPending='name'}
+try{const read=k=>{for(const kind of ['localStorage','sessionStorage']){try{const value=window[kind].getItem(k)?.trim();if(value)return value}catch{}}return ''};const n=read('eightapdf_user_name_v2')||read('eightapdf_user_name');if(n)delete document.documentElement.dataset.entryPending;else document.documentElement.dataset.entryPending='name'}catch{document.documentElement.dataset.entryPending='name'}
 setTimeout(()=>{if(!document.documentElement.dataset.entryPending)return;document.getElementById('welcomeScreen')?.classList.remove('show');delete document.documentElement.dataset.entryPending},12000);
 </script>
 <style id="8apdf-ultra-low-first-paint">html[data-ultra-low="on"]{--duration:0ms!important;--fluid-speed:0ms!important;scroll-behavior:auto!important}
@@ -590,7 +590,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 
 <script src="/name-onboarding.js?v=optional-20261204"></script>
 
-<script src="/music-choice.js?v=optional-20261204"></script>
+<script src="/music-choice.js?v=optional-20261204-2"></script>
 
 <script src="/announcement-format.js?v=20261030"></script>
 <link rel="stylesheet" href="/site-unified-font.css?v=unified-20261030-v1">
@@ -859,7 +859,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
-<script defer src="/features/app-core.js?v=optional-20261204-2"></script>
+<script defer src="/features/app-core.js?v=optional-20261204-3"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=performance-20261030"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=performance-20261030"></script>
@@ -1296,7 +1296,7 @@ html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkb
 
 <link rel="stylesheet" href="/crimson-redesign.css?v=crimson-feature-preserve-20261115-2" id="crimson-ui-style"><link rel="stylesheet" href="/crimson-redesign-v3.css?v=20261115-superdesign-reference" id="crimson-ui-reference-style"><link rel="stylesheet" href="/crimson-v3-finishing.css?v=20261115-single-line-hero"><link rel="stylesheet" href="/crimson-v4-no-topbar.css?v=20261115-no-header"><link rel="stylesheet" href="/crimson-v5-hero-first.css?v=20261115-live-release"><link rel="stylesheet" href="/crimson-v6-polish.css?v=20261115-light-motion"><link rel="stylesheet" href="/crimson-v7-search.css?v=20261115-search-desktop"><link rel="stylesheet" href="/crimson-v8-home.css?v=20261115-v8-stats-widgets"><link rel="stylesheet" href="/crimson-v9-logo-motion.css?v=red-smooth-20261116"><link rel="stylesheet" href="/crimson-v10-onboarding.css?v=red-onboarding-20261116"><link rel="stylesheet" href="/crimson-v11-welcome.css?v=red-welcome-20261116">
 <script defer src="/crimson-v6-motion.js?v=red-smooth-20261116"></script><script defer src="/crimson-v8-overview.js?v=red-nextday-20261116"></script>
-<link rel="stylesheet" href="/features/student-polish.css?v=20261204">
-<script defer src="/features/student-polish.js?v=20261204"></script>
+<link rel="stylesheet" href="/features/student-polish.css?v=20261204-2">
+<script defer src="/features/student-polish.js?v=20261204-2"></script>
 </body>
 </html>

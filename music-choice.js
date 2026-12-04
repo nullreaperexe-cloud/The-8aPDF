@@ -27,9 +27,9 @@
   screen.className='music-choice-screen ap-optional-music';
   screen.setAttribute('role','region');
   screen.setAttribute('aria-labelledby','musicChoiceTitle');
-  screen.style.cssText='position:fixed!important;inset:auto 16px max(88px,env(safe-area-inset-bottom)) auto!important;width:min(360px,calc(100vw - 32px))!important;height:auto!important;min-height:0!important;max-height:40dvh;overflow:auto!important;display:block!important;padding:16px!important;box-sizing:border-box;background:var(--surface,#202020)!important;color:var(--text,#fff)!important;border:1px solid var(--line-bold,#777);border-radius:16px;box-shadow:0 8px 24px #0004;z-index:4000;backdrop-filter:none!important';
+  screen.style.cssText='position:relative!important;inset:auto!important;margin:16px auto!important;width:min(760px,calc(100% - 32px))!important;height:auto!important;min-height:0!important;max-height:40dvh;overflow:auto!important;display:block!important;padding:16px!important;box-sizing:border-box;background:var(--surface,#202020)!important;color:var(--text,#fff)!important;border:1px solid var(--line-bold,#777);border-radius:16px;box-shadow:0 8px 24px #0004;z-index:auto!important;backdrop-filter:none!important';
   screen.innerHTML='<h2 id="musicChoiceTitle" style="font-size:1rem;margin:0 0 6px;color:inherit">Study with music?</h2><p style="margin:0 0 12px;color:inherit;font-size:.85rem">Optional background music. Change your choice in Settings anytime.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="solid" style="min-height:44px;flex:1" data-music-choice="with">With Music</button><button type="button" class="solid" style="min-height:44px;flex:1" data-music-choice="without">Skip / No Music</button></div>';
-  document.body.appendChild(screen);
+  const hero=document.getElementById('home');if(hero)hero.insertAdjacentElement('afterend',screen);else document.body.appendChild(screen);
   screen.querySelectorAll('[data-music-choice]').forEach(button=>button.addEventListener('click',()=>choose(button.dataset.musicChoice)));
   screen.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();choose('without')}});
   return true;

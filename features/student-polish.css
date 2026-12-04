@@ -46,3 +46,5 @@ body.ap-dialog-open,body.studio-mobile-menu-open{overflow:hidden!important}
 }
 @media(max-width:375px){#pdfGrid,#announcementGrid{grid-template-columns:minmax(0,1fr)!important}.ap-pager{gap:8px}.ap-pager span{order:-1;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.ap-skeleton,.ap-pager button,#pdfGrid .pdf-card,#announcementGrid .notice-card{animation:none!important;transition:none!important}}
+
+@media(max-width:810px){.ws-overlay .ws-dialog{max-width:100%!important;max-height:100dvh!important;overflow:auto;overscroll-behavior:contain}.ws-overlay #wsClose,.ws-overlay .ws-line button,.ws-overlay .ws-line select{min-height:44px}}

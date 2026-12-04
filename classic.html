@@ -1327,7 +1327,7 @@ html[data-ui-mode="studio"] .pdf-card {
 
 <script src="/name-onboarding.js?v=optional-20261204"></script>
 <link rel="stylesheet" href="/music-choice.css?v=1"/>
-<script src="/music-choice.js?v=optional-20261204"></script>
+<script src="/music-choice.js?v=optional-20261204-2"></script>
 <link rel="stylesheet" href="/site-unified-font.css?v=unified-20261030-v1">
 </head>
 <body><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
@@ -1594,7 +1594,7 @@ if(!Number.isInteger(selectedSchoolDay)||selectedSchoolDay<1||selectedSchoolDay>
 $('#daySelect').value=String(selectedSchoolDay);
 $('#daySelect').onchange=e=>{selectedSchoolDay=Number(e.target.value);store.set('8apdf_selected_school_day_v1',selectedSchoolDay);renderTimetable()};
 const cats=['All','Tests','Exams','Homework','Assignments','Projects','Important','Events','Holidays','Timetable','Results','Activities','Competitions','General'];
-const existingUserName=()=>{try{return localStorage.getItem('eightapdf_user_name_v2')||localStorage.getItem('eightapdf_user_name')||'Student'}catch{return 'Student'}};
+const existingUserName=()=>{for(const key of ['eightapdf_user_name_v2','eightapdf_user_name'])for(const kind of ['localStorage','sessionStorage']){try{const value=window[kind].getItem(key)?.trim();if(value)return value}catch{}}return 'Student'};
 const previewMode=location.protocol==='file:'||location.protocol==='about:';
 const TERM_BOUNDARY='2026-09-28'; // 28 Sep inclusive in Term 1; 29 Sep begins Term 2.
 const storedTerm=store.get('8apdf_term_choice_v2',null);
