@@ -1,0 +1,48 @@
+/* Scoped, theme-aware polish layered after the current design. */
+.ap-pager:not([hidden]){display:flex!important;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:24px 0}
+.ap-pager[hidden]{display:none!important}
+.ap-pager button{min-height:44px;min-width:92px}
+.ap-pager button:disabled{opacity:.45;cursor:default}
+.ap-pager span{font-size:.8rem;color:var(--text-soft,var(--text));text-align:center}
+.ap-empty{grid-column:1/-1;border:1px solid var(--line);border-radius:16px;padding:28px 16px;text-align:center;background:var(--surface);color:var(--text)}
+.ap-empty p{margin:8px 0 14px;color:var(--text-soft,var(--text));overflow-wrap:anywhere}
+.ap-empty button{min-height:44px}
+.ap-skeleton{min-height:210px;padding:20px;display:grid;align-content:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.ap-skeleton i{display:block;height:14px;border-radius:7px;background:var(--surface-high);opacity:.8}
+.ap-skeleton i:first-child{height:32px;width:42%}.ap-skeleton i:nth-child(3){width:72%}.ap-skeleton i:last-child{width:90%;height:44px}
+.ap-sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ap-latest-label{font-size:.68rem;font-weight:700;color:var(--text);border:1px solid var(--line-bold);padding:4px 7px;border-radius:8px;white-space:nowrap}
+#pdfGrid .pdf-top,#announcementGrid .pdf-top{flex-wrap:wrap;min-width:0}
+#pdfGrid .pdf-card,#announcementGrid .notice-card{min-width:0;overflow-wrap:anywhere}
+#pdfGrid .card-actions .action,#announcementGrid .action,#subjectFilters .chip,#announcementFilters .chip,#schoolTermBar button,#sortSelect,#zipExport{min-height:44px}
+#announcementGrid .notice-card h3,#pdfGrid .pdf-card h3{overflow-wrap:anywhere;min-width:0}
+#announcementGrid .notice-card p{overflow-wrap:anywhere}
+#library,#announcements{scroll-margin-top:24px}
+body.ap-dialog-open,body.studio-mobile-menu-open{overflow:hidden!important}
+#settingsPanel .ap-collapse{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:var(--text);background:transparent;border:0;cursor:pointer;font:inherit;font-weight:700}
+#settingsPanel .ap-collapsed > :not(.ap-collapse){display:none!important}
+#settingsPanel .setting-body{overscroll-behavior:contain;scrollbar-width:thin!important}
+#settingsPanel .setting-nav-item,#settingsPanel #closeSettings,#settingsPanel #settingsBack{min-height:44px}
+#settingsPanel .setting-group[hidden]{display:none!important}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--text,#fff)!important;outline-offset:3px!important}
+@media(max-width:810px){
+ html[data-ui-mode="studio"] #studioSidebar{width:100%!important;max-width:none!important;height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain}
+ html[data-ui-mode="studio"] #studioSidebarClose{width:44px!important;height:44px!important}
+ html[data-ui-mode="studio"] #studioSidebarToggle{min-width:44px!important;min-height:44px!important}
+ html[data-ui-mode="studio"] #studioSidebar .studio-side-link{min-height:44px}
+ #settingsPanel.open{max-width:100vw!important;width:100%!important;height:100dvh!important;overscroll-behavior:contain}
+ #settingsPanel .setting-nav{max-width:100%;min-width:0}
+ #settingsPanel .setting-nav-item{white-space:normal}
+ #settingsPanel .setting-body{min-width:0;overflow-x:hidden;overflow-y:auto}
+ #settingsPanel .setting-row>*{min-width:0;overflow-wrap:anywhere}
+ #library .filter-foot{flex-wrap:wrap;gap:8px;min-width:0}
+ #library .filter-foot #libraryStatus{flex-basis:100%;white-space:normal}
+ #library .filter-foot select{max-width:100%}
+ #library .school-term-toolbar,#library .school-term-segment{flex-wrap:wrap;min-width:0}
+ #pdfGrid .card-actions{min-width:0}
+ #pdfGrid .card-actions .action{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ #announcementFilters,#subjectFilters{max-width:100%;min-width:0}
+ .studio-mobile-item{min-height:44px}
+}
+@media(max-width:375px){#pdfGrid,#announcementGrid{grid-template-columns:minmax(0,1fr)!important}.ap-pager{gap:8px}.ap-pager span{order:-1;flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.ap-skeleton,.ap-pager button,#pdfGrid .pdf-card,#announcementGrid .notice-card{animation:none!important;transition:none!important}}

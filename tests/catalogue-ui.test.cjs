@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const window={};vm.runInNewContext(fs.readFileSync('features/catalogue-ui.js','utf8'),{window,document:{}});
+const ui=window.__8apdfCatalogueUI,rows=Array.from({length:25},(_,i)=>({id:String(i)}));
+assert.equal(ui.unique([...rows,rows[0],null,{}]).length,25);
+assert.equal(ui.page(rows,12,12).items.length,12);assert.equal(ui.page(rows,24,12).items[0].id,'12');
+assert.equal(ui.page(rows,36,12).items.length,1);assert.equal(ui.page(rows,99,12).number,3);
+assert.equal(ui.page([],99,12).number,1);assert.equal(ui.page(rows.slice(0,2),36,12).end,12);
+assert.match(ui.message('Unavailable','Retry','pdf'),/data-ap-retry="pdf"/);
+assert.equal((ui.skeleton(6).match(/class="ap-skeleton"/g)||[]).length,6);
+console.log('PASS catalogue pagination, duplicate display prevention and status markup');

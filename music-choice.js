@@ -5,9 +5,8 @@
  const valid=v=>v==='with'||v==='without'?v:null;
  let screen=null, choiceInMemory=null;
  function getChoice(){
-  if(choiceInMemory)return choiceInMemory;
   try{const v=valid(localStorage.getItem(KEY));if(v)return v}catch{}
-  try{return valid(sessionStorage.getItem(KEY))}catch{return null}
+  try{return valid(sessionStorage.getItem(KEY))||choiceInMemory}catch{return choiceInMemory}
  }
  function choose(value){
   if(!valid(value)||!screen)return;
