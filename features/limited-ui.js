@@ -5,12 +5,13 @@ const active=()=>root.dataset.uiMode==='studio'&&root.dataset.tone==='dark';
 const canAnimate=()=>active()&&!media.matches&&root.dataset.motion!=='off'&&root.dataset.ultraLow!=='on';
 let frame,observer,raf=0;
 const revealed=new Set();
-const tracked=new WeakSet();
+const tracked=new WeakSet(),pending=new Set();
 const targetSelector='.limited-nav,.limited-hero-intro .animate-on-scroll,#home .feature-strip>.feature,#crimsonLiveSummary>.crimson-live-stat,#library .section-heading,#library .school-term-toolbar,#announcements .section-heading,#experienceHub .experience-heading,#experienceHub .experience-tile,#newSchoolPlanner>.widget,#pdfGrid>.pdf-card,#announcementGrid>.notice-card,.studio-preview-links,.footer-grid>div';
-function identity(el){const action=el.querySelector('[data-openpdf],[data-ann],[data-preview],[data-download],[data-save]');const id=action&&[action.dataset.openpdf,action.dataset.ann,action.dataset.preview,action.dataset.download,action.dataset.save].find(Boolean);return id?(el.classList.contains('notice-card')?'notice:':'pdf:')+id:null}
-function reveal(el){el.classList.add('animate');const k=identity(el);if(k)revealed.add(k);observer?.unobserve(el)}
+function identity(el){const action=el.querySelector('[data-pdf][data-id],[data-ann],[data-bookmark]');const id=action&&[action.dataset.id,action.dataset.ann,action.dataset.bookmark].find(Boolean);return id?(el.classList.contains('notice-card')?'notice:':'pdf:')+id:null}
+function reveal(el){el.classList.add('animate');const k=identity(el);if(k)revealed.add(k);observer?.unobserve(el);pending.delete(el)}
 function scan(){
  raf=0;if(!observer)return;
+ for(const el of pending)if(!el.isConnected){observer.unobserve(el);pending.delete(el)}
  const groups=new Map();
  for(const el of document.querySelectorAll(targetSelector)){
   if(tracked.has(el))continue;tracked.add(el);
@@ -19,7 +20,7 @@ function scan(){
   if(key&&revealed.has(key))continue;
   const parent=el.parentElement;const n=groups.get(parent)||0;groups.set(parent,n+1);
   el.style.setProperty('--limited-delay',Math.min(.6,.1*(n+1))+'s');
-  el.classList.add('limited-reveal');observer.observe(el);
+  el.classList.add('limited-reveal');pending.add(el);observer.observe(el);
  }
 }
 function schedule(){if(!raf&&observer)raf=requestAnimationFrame(scan)}

@@ -123,3 +123,7 @@ html#limited-ui[data-limited-motion="on"] .limited-reveal{animation:limitedRevea
 html#limited-ui[data-limited-motion="on"] .limited-reveal.animate{animation-play-state:running!important}
 html#limited-ui[data-limited-motion="on"] .limited-reveal:focus-within{animation:none!important;opacity:1!important;translate:none!important;filter:none!important}
 @media(prefers-reduced-motion:reduce){html#limited-ui .limited-reveal{animation:none!important;opacity:1!important;translate:none!important;filter:none!important}}
+
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(.limited-brand img,.studio-mark,.anime-logo-mark,.crimson-welcome-mark img){filter:grayscale(1)!important}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-nav .nav-link{background-color:transparent;box-shadow:none!important}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-nav .nav-link.active{background:#ffffff12!important}
