@@ -1,0 +1,37 @@
+/* Lightweight preferences: no WebGL, blur or hidden category rail. */
+html#limited-ui[data-settings-open] #limitedAura{visibility:hidden!important;display:none!important}
+html#limited-ui #settingsPanel.settings{background:#090909!important;grid-template-columns:minmax(0,1fr)!important;transition:opacity .12s ease!important;transform:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html#limited-ui #settingsPanel.settings:not(.open){visibility:hidden!important;pointer-events:none!important}
+html#limited-ui #settingsPanel.settings.open{visibility:visible!important;transform:none!important}
+html#limited-ui #settingsPanel .setting-nav{display:none!important}
+html#limited-ui #settingsPanel .setting-page-main{grid-column:1!important;display:flex!important;flex-direction:column!important;min-width:0;min-height:0;height:100%;background:#090909!important}
+html#limited-ui #settingsPanel .setting-heading{display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:0!important;padding:18px 24px!important;background:#090909!important;border-bottom:1px solid #ffffff15!important;backdrop-filter:none!important;flex-shrink:0}
+html#limited-ui #settingsPanel .settings-page-title{min-width:0}
+html#limited-ui #settingsPanel #settingsPageTitle{display:block;font-size:25px!important;line-height:1.15;font-weight:600!important;letter-spacing:-.045em!important}
+html#limited-ui #settingsPanel #settingsPageSubtitle,html#limited-ui #settingsPanel .settings-page-title>small{display:none!important}
+html#limited-ui #settingsPanel #closeSettings{position:static!important;flex:0 0 44px;width:44px!important;height:44px!important;display:grid!important;place-items:center;background:#171717!important;border:1px solid #ffffff20!important;border-radius:12px!important}
+html#limited-ui #settingsPanel .setting-body{flex:1;min-height:0;overflow:auto!important;overscroll-behavior:contain;max-width:850px!important;width:100%;padding:20px 24px 40px!important;background:transparent!important;box-sizing:border-box}
+html#limited-ui #settingsPanel .setting-foot{display:none!important}
+html#limited-ui #settingsPanel #limitedSettings{gap:12px}
+html#limited-ui #settingsPanel .limited-setting-hero{padding:0 0 5px!important}
+html#limited-ui #settingsPanel .limited-setting-hero h2{font-size:21px!important;letter-spacing:-.03em!important;margin:4px 0}
+html#limited-ui #settingsPanel .limited-setting-hero>small{display:none!important}
+html#limited-ui #settingsPanel .limited-setting-hero p{font-size:13px!important;margin:6px 0;line-height:1.45}
+html#limited-ui #settingsPanel .limited-setting-section{background:#101010!important;border:1px solid #ffffff12!important;border-radius:15px!important;padding:14px 16px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+html#limited-ui #settingsPanel .limited-setting-section h3{font-size:16px!important;font-weight:600!important;margin:0 0 5px}
+html#limited-ui #settingsPanel .limited-setting-row{gap:12px;padding:13px 0!important;min-height:52px;box-sizing:border-box}
+html#limited-ui #settingsPanel .limited-setting-row>span{flex:1;min-width:0}
+html#limited-ui #settingsPanel .limited-setting-row strong{font-size:14px!important;line-height:1.35}
+html#limited-ui #settingsPanel .limited-setting-row small{font-size:12px!important;line-height:1.4;margin-top:3px}
+html#limited-ui #settingsPanel .limited-setting-row input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;width:44px!important;height:26px!important;flex:0 0 44px;border:1px solid #ffffff26!important;border-radius:999px!important;background:#303030!important;margin:9px 0;position:relative;cursor:pointer}
+html#limited-ui #settingsPanel .limited-setting-row input[type=checkbox]::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .12s ease}
+html#limited-ui #settingsPanel .limited-setting-row input[type=checkbox]:checked{background:#2563eb!important;border-color:#2563eb!important}
+html#limited-ui #settingsPanel .limited-setting-row input[type=checkbox]:checked::before{transform:translateX(18px)}
+html#limited-ui #settingsPanel .limited-setting-row input[type=checkbox]:focus-visible{outline:2px solid #93c5fd!important;outline-offset:3px}
+html#limited-ui #settingsPanel .limited-setting-row input[type=range]{width:min(120px,32%)!important;min-width:70px;flex-shrink:0}
+html#limited-ui #settingsPanel .limited-setting-row button{min-height:44px;flex-shrink:0}
+@media(max-width:810px){html#limited-ui #settingsPanel.settings{display:flex!important;flex-direction:column!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:100dvh!important}
+html#limited-ui #settingsPanel .setting-heading{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px!important}
+html#limited-ui #settingsPanel .setting-body{padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px))!important}
+html#limited-ui #settingsPanel #settingsPageTitle{font-size:23px!important}
+html#limited-ui #settingsPanel .limited-setting-section{padding:12px 14px!important}}
