@@ -23,7 +23,7 @@ html[data-crimson-ui="on"][data-ui-mode="studio"] main #crimsonLiveSummary {
  order:1!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
  width:min(calc(100% - 64px),1050px)!important;max-width:1050px!important;
  margin:0 auto 65px!important;padding:15px 0!important;gap:0!important;
- border-top:1px solid rgba(239,35,60,.26)!important;
+ border-top:1px solid rgba(60,122,239,.26)!important;
  border-bottom:1px solid rgba(255,255,255,.13)!important;
  background:transparent!important;box-shadow:none!important;
 }
@@ -39,13 +39,13 @@ html[data-crimson-ui="on"][data-ui-mode="studio"] #crimsonLiveSummary .crimson-l
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"] #crimsonLiveSummary .crimson-live-stat:last-child{border-right:0!important}
 html[data-crimson-ui="on"][data-ui-mode="studio"] #crimsonLiveSummary .crimson-live-stat:hover{
- background:rgba(239,35,60,.075)!important;color:#fb526d!important;transform:translateY(-2px)!important;
+ background:rgba(60,122,239,.075)!important;color:#6498fb!important;transform:translateY(-2px)!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"] #crimsonLiveSummary .crimson-live-icon{
  display:grid!important;place-items:center!important;flex:0 0 39px!important;
  width:39px!important;height:39px!important;border-radius:12px!important;
- background:rgba(239,35,60,.095)!important;color:#ff4d6c!important;
- border:1px solid rgba(239,35,60,.19)!important;
+ background:rgba(60,122,239,.095)!important;color:#6097ff!important;
+ border:1px solid rgba(60,122,239,.19)!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"] #crimsonLiveSummary .crimson-live-icon svg{
  width:20px!important;height:20px!important;stroke:currentColor;
@@ -64,16 +64,16 @@ html[data-crimson-ui="on"][data-ui-mode="studio"] #crimsonLiveSummary .crimson-l
  font-size:11px!important;font-weight:650!important;white-space:normal!important;color:var(--muted)!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] main #crimsonLiveSummary {
- border-top-color:rgba(198,36,75,.20)!important;border-bottom-color:rgba(129,47,76,.17)!important;
+ border-top-color:rgba(55,105,198,.20)!important;border-bottom-color:rgba(55,81,129,.17)!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] #crimsonLiveSummary .crimson-live-stat{
- border-right-color:rgba(129,47,76,.14)!important;
+ border-right-color:rgba(55,81,129,.14)!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] #crimsonLiveSummary .crimson-live-icon{
- background:#fdf0f4!important;border-color:rgba(204,58,89,.2)!important;color:#c3264b!important;
+ background:#f6f6f6!important;border-color:rgba(74,119,204,.2)!important;color:#3968c3!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] #crimsonLiveSummary .crimson-live-count{
- color:#321b27!important;
+ color:#1d2432!important;
 }
 /* All sections are hidden on first visit; Edit Home Widgets remains available via the sidebar.
    A user enabling a widget gets it back immediately and permanently. */
@@ -98,38 +98,38 @@ html[data-crimson-ui="on"][data-ui-mode="studio"] main :is(#dashboardWidgets,#ne
 }
 /* Remove the bright/white hot-spot gradients from the 3D card effect. */
 html[data-crimson-ui="on"][data-ui-mode="studio"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card){
- background:linear-gradient(153deg,#1b1117,#100a0f 64%,#080609)!important;
- border:1px solid rgba(182,79,106,.24)!important;
- box-shadow:0 11px 30px rgba(5,2,7,.23),inset 0 1px rgba(204,114,143,.04)!important;
+ background:linear-gradient(153deg,#161616,#100a0f 64%,#080609)!important;
+ border:1px solid rgba(88,121,182,.24)!important;
+ box-shadow:0 11px 30px rgba(5,2,7,.23),inset 0 1px rgba(120,149,204,.04)!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before{
  background:radial-gradient(circle at var(--crimson-pointer-x,50%) var(--crimson-pointer-y,34%),
- rgba(181,43,78,.095),transparent 62%)!important;
+ rgba(59,101,181,.095),transparent 62%)!important;
  opacity:0!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover::before{opacity:1!important}
 html[data-crimson-ui="on"][data-ui-mode="studio"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::after{
  background:radial-gradient(circle at var(--crimson-pointer-x,50%) var(--crimson-pointer-y,35%),
- rgba(188,34,72,.085),transparent 55%)!important;
+ rgba(52,99,188,.085),transparent 55%)!important;
  opacity:0!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover::after{
  opacity:1!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover{
- border-color:rgba(233,49,91,.6)!important;
- box-shadow:0 18px 46px rgba(67,9,30,.16),0 8px 24px rgba(0,0,0,.25)!important;
+ border-color:rgba(70,127,233,.6)!important;
+ box-shadow:0 18px 46px rgba(16,34,67,.16),0 8px 24px rgba(0,0,0,.25)!important;
 }
 /* Premium white mode should stay white, but never show a glaring white hover spot. */
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card){
- background:linear-gradient(155deg,#fffefd,#fff8fa)!important;
- border-color:rgba(130,53,80,.17)!important;
- box-shadow:0 9px 26px rgba(129,65,85,.08)!important;
+ background:linear-gradient(155deg,#fffefd,#fbfbfb)!important;
+ border-color:rgba(60,85,130,.17)!important;
+ box-shadow:0 9px 26px rgba(70,91,129,.08)!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before,
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::after{
  background:radial-gradient(circle at var(--crimson-pointer-x,50%) var(--crimson-pointer-y,35%),
- rgba(209,50,88,.055),transparent 60%)!important;
+ rgba(68,117,209,.055),transparent 60%)!important;
 }
 /* Restore the legacy welcome screen visual rather than applying the red hero branding to it. */
 html[data-crimson-ui="on"][data-ui-mode="studio"] #welcomeScreen{

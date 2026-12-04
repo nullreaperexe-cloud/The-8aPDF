@@ -1,23 +1,42 @@
 
 (()=>{'use strict';
- const root=document.documentElement, host=document.getElementById('limitedAura');
- const media=matchMedia('(prefers-reduced-motion: reduce)');
- const active=()=>root.dataset.uiMode==='studio'&&root.dataset.tone==='dark';
- const canAnimate=()=>active()&&!media.matches&&root.dataset.motion!=='off'&&root.dataset.ultraLow!=='on';
- let frame,observer;
- const update=()=>{
-  if(canAnimate()&&!frame&&host){frame=document.createElement('iframe');frame.title='Decorative animated background';frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');frame.setAttribute('sandbox','allow-scripts');frame.src='/features/limited-aura.html';host.append(frame)}
-  if(!canAnimate()&&frame){frame.remove();frame=null}
-  if(!canAnimate()){delete root.dataset.limitedMotion;observer?.disconnect();observer=null;return}
-  if(observer||!('IntersectionObserver' in window))return;
-  observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.classList.add('animate');observer.unobserve(e.target)}}},{threshold:.15,rootMargin:'0px 0px -10% 0px'});
-  const targets=[...document.querySelectorAll('.limited-hero-intro .animate-on-scroll')];
-  targets.forEach(el=>observer.observe(el));root.dataset.limitedMotion='on';
-  // Never leave content invisible if viewport geometry or an observer fails.
-  setTimeout(()=>targets.forEach(el=>el.classList.add('animate')),1800);
- };
- document.querySelector('.limited-nav')?.addEventListener('click',e=>{const target=e.target.closest('[data-limited-click]');if(target)document.getElementById(target.dataset.limitedClick)?.click()});
- document.addEventListener('click',e=>{const target=e.target.closest('[data-go]');if(!target)return;const go=target.dataset.go;document.querySelectorAll('.limited-pill [data-go]').forEach(el=>{const selected=el.dataset.go===go;el.classList.toggle('active',selected);if(selected)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})});
- new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['data-tone','data-ui-mode','data-motion','data-ultra-low']});
- media.addEventListener?.('change',update);update();
+const root=document.documentElement,host=document.getElementById('limitedAura'),media=matchMedia('(prefers-reduced-motion: reduce)');
+const active=()=>root.dataset.uiMode==='studio'&&root.dataset.tone==='dark';
+const canAnimate=()=>active()&&!media.matches&&root.dataset.motion!=='off'&&root.dataset.ultraLow!=='on';
+let frame,observer,raf=0;
+const revealed=new Set();
+const tracked=new WeakSet();
+const targetSelector='.limited-nav,.limited-hero-intro .animate-on-scroll,#home .feature-strip>.feature,#crimsonLiveSummary>.crimson-live-stat,#library .section-heading,#library .school-term-toolbar,#announcements .section-heading,#experienceHub .experience-heading,#experienceHub .experience-tile,#newSchoolPlanner>.widget,#pdfGrid>.pdf-card,#announcementGrid>.notice-card,.studio-preview-links,.footer-grid>div';
+function identity(el){const action=el.querySelector('[data-openpdf],[data-ann],[data-preview],[data-download],[data-save]');const id=action&&[action.dataset.openpdf,action.dataset.ann,action.dataset.preview,action.dataset.download,action.dataset.save].find(Boolean);return id?(el.classList.contains('notice-card')?'notice:':'pdf:')+id:null}
+function reveal(el){el.classList.add('animate');const k=identity(el);if(k)revealed.add(k);observer?.unobserve(el)}
+function scan(){
+ raf=0;if(!observer)return;
+ const groups=new Map();
+ for(const el of document.querySelectorAll(targetSelector)){
+  if(tracked.has(el))continue;tracked.add(el);
+  if(el.matches('.limited-hero-intro .animate-on-scroll'))el.classList.remove('animate-on-scroll');
+  const key=identity(el);
+  if(key&&revealed.has(key))continue;
+  const parent=el.parentElement;const n=groups.get(parent)||0;groups.set(parent,n+1);
+  el.style.setProperty('--limited-delay',Math.min(.6,.1*(n+1))+'s');
+  el.classList.add('limited-reveal');observer.observe(el);
+ }
+}
+function schedule(){if(!raf&&observer)raf=requestAnimationFrame(scan)}
+function update(){
+ if(canAnimate()&&!frame&&host){frame=document.createElement('iframe');frame.title='Decorative animated background';frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');frame.setAttribute('sandbox','allow-scripts');frame.src='/features/limited-aura.html';host.append(frame)}
+ if(!canAnimate()&&frame){frame.remove();frame=null}
+ if(!canAnimate()){delete root.dataset.limitedMotion;observer?.disconnect();observer=null;document.querySelectorAll('.limited-reveal').forEach(reveal);return}
+ if(observer||!('IntersectionObserver' in window))return;
+ observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)reveal(e.target)},{threshold:.15,rootMargin:'0px 0px -10% 0px'});
+ root.dataset.limitedMotion='on';scan();
+}
+const nav=document.querySelector('.limited-nav'), menu=nav?.querySelector('[data-limited-click="studioSidebarToggle"]');
+function syncMenu(){const open=matchMedia('(max-width:810px)').matches?root.dataset.studioMobileMenu==='open':root.dataset.studioNav!=='closed';menu?.setAttribute('aria-expanded',String(open));menu?.setAttribute('aria-label',open?'Close full navigation':'Open full navigation')}
+nav?.addEventListener('click',e=>{const t=e.target.closest('[data-limited-click]');if(t){document.getElementById(t.dataset.limitedClick)?.click();syncMenu()}if(e.target.closest('[data-limited-tests]')){const link=document.getElementById('testsLink');if(link)link.click();else location.assign('/tests')}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const go=t.dataset.go;nav?.querySelectorAll('.limited-pill [data-go]').forEach(el=>{const selected=el.dataset.go===go;el.classList.toggle('active',selected);if(selected)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})});
+document.addEventListener('focusin',e=>{const el=e.target.closest('.limited-reveal');if(el)reveal(el)});
+new MutationObserver(()=>{update();syncMenu()}).observe(root,{attributes:true,attributeFilter:['data-tone','data-ui-mode','data-motion','data-ultra-low','data-studio-nav','data-studio-mobile-menu']});
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+media.addEventListener?.('change',update);window.addEventListener('resize',syncMenu,{passive:true});syncMenu();update();
 })();

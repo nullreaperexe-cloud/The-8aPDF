@@ -6,7 +6,7 @@ html[data-crimson-ui="on"][data-ui-mode="studio"] .hero .premium-hero-copy #stud
  padding:0 13px!important;box-sizing:border-box!important;
  font-family:Inter,Arial,sans-serif!important;font-size:clamp(15px,1.7vw,22px)!important;
  font-weight:400!important;line-height:1.5!important;letter-spacing:-.015em!important;
- color:#b4a6b0!important;-webkit-text-fill-color:#b4a6b0!important;
+ color:#aeaeae!important;-webkit-text-fill-color:#aeaeae!important;
  text-align:center!important;white-space:nowrap!important;overflow:hidden!important;
  text-overflow:ellipsis!important;background:none!important;border:0!important;box-shadow:none!important;
  text-shadow:none!important;transform:none!important;
@@ -44,7 +44,7 @@ html[data-crimson-ui="on"][data-ui-mode="studio"][data-studio-nav="open"] #studi
 html[data-crimson-ui="on"][data-ui-mode="studio"] #premiumSummary{display:none!important}
 html[data-crimson-ui="on"][data-ui-mode="studio"] .hero .feature-strip{display:none!important}
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] .hero .premium-hero-copy #studyTypingHeadline.crimson-inline-typing{
- color:#7d6672!important;-webkit-text-fill-color:#7d6672!important;
+ color:#646d7d!important;-webkit-text-fill-color:#646d7d!important;
 }
 @media(max-width:810px){
  html[data-crimson-ui="on"][data-ui-mode="studio"] header.top-shell{

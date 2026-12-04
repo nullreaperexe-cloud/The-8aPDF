@@ -3,32 +3,32 @@
 html[data-crimson-ui="on"][data-tone="dark"] #welcomeScreen,
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="dark"] #welcomeScreen {
  background:
-  radial-gradient(ellipse 65% 52% at 50% 24%,rgba(164,13,50,.30) 0%,transparent 78%),
-  radial-gradient(ellipse 42% 42% at 8% 78%,rgba(129,9,36,.16) 0%,transparent 90%),
-  radial-gradient(ellipse 41% 40% at 95% 91%,rgba(136,10,43,.15) 0%,transparent 91%),
-  linear-gradient(165deg,#17060b 0%,#0b0407 53%,#030203 100%)!important;
- background-color:#090305!important;
- color:#fff2f5!important;
+  radial-gradient(ellipse 65% 52% at 50% 24%,rgba(32,78,164,.30) 0%,transparent 78%),
+  radial-gradient(ellipse 42% 42% at 8% 78%,rgba(24,60,129,.16) 0%,transparent 90%),
+  radial-gradient(ellipse 41% 40% at 95% 91%,rgba(26,64,136,.15) 0%,transparent 91%),
+  linear-gradient(165deg,#0d0d0d 0%,#070707 53%,#030203 100%)!important;
+ background-color:#060606!important;
+ color:#f7f7f7!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="dark"] #welcomeScreen .welcome-title {
- color:#fff4f7!important;
+ color:#f9f9f9!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="dark"] #welcomeScreen .welcome-subtitle {
- color:#d2b4c0!important;
+ color:#c2c2c2!important;
 }
 html[data-crimson-ui="on"][data-tone="light"] #welcomeScreen,
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] #welcomeScreen {
  background:
-  radial-gradient(ellipse 65% 60% at 50% 19%,rgba(238,80,115,.16),transparent 80%),
-  radial-gradient(ellipse 44% 40% at 92% 91%,rgba(209,47,84,.08),transparent 90%),
-  linear-gradient(145deg,#fff9fb 0%,#fff4f7 59%,#f9edf1 100%)!important;
- background-color:#fff7fa!important;
+  radial-gradient(ellipse 65% 60% at 50% 19%,rgba(97,146,238,.16),transparent 80%),
+  radial-gradient(ellipse 44% 40% at 92% 91%,rgba(66,115,209,.08),transparent 90%),
+  linear-gradient(145deg,#fcfcfc 0%,#f9f9f9 59%,#f2f2f2 100%)!important;
+ background-color:#fbfbfb!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] #welcomeScreen .welcome-title{
- color:#321b26!important;
+ color:#1d2432!important;
 }
 html[data-crimson-ui="on"][data-ui-mode="studio"][data-tone="light"] #welcomeScreen .welcome-subtitle{
- color:#735262!important;
+ color:#525e73!important;
 }
 /* Do not show the secondary crimson slogan under the logo.
    Actual personalized Welcome and loading subtitle remain unchanged. */
