@@ -17,7 +17,8 @@ function chapterOf(q){const m=normalize(q).match(/(?:chapter|chap|lesson|अध�
 function termOf(q){const t=normalize(q);const m=t.match(/\b(?:term\s*([12])|([12])(?:st|nd)?\s*term|term\s*(i|ii))\b/);return m?'term'+(m[1]||m[2]||(m[3]==='ii'?'2':'1')):/\bundated\b/.test(t)?'undated':''}
 const chapterPattern=/(?:chapter|chap|lesson|ch|अध्याय|पाठ)\s*(?:number|no)?\s*(\d{1,3})\b/gi;
 const trainedTerms=new Map(),trainedAliases=new Map();
-fetch('/data/ai-finder-training.json?v=offline-20261029',{cache:'force-cache'}).then(r=>r.ok?r.json():null).then(data=>{
+let trainingPromise;
+function warmTraining(){return trainingPromise||(trainingPromise=import('/features/ai/finder-training.js?v=1').then(m=>m.loadFinderTraining()).then(data=>{
  if(!data||data.version!==1||typeof data.items!=='object'||!data.items)return;
  for(const [id,item] of Object.entries(data.items)){
   if(!Array.isArray(item?.keywords)||item.keywords.length>12)continue;
@@ -27,7 +28,7 @@ fetch('/data/ai-finder-training.json?v=offline-20261029',{cache:'force-cache'}).
   if(!Array.isArray(variants)||variants.length>12||token.length>40)continue;
   trainedAliases.set(normalize(token),variants.filter(x=>typeof x==='string'&&x.length<55).map(normalize));
  }
-}).catch(()=>{}); // Compact train.md vocabulary is loaded asynchronously; no query waits for it.
+}).catch(()=>{}));} // Optional local vocabulary is fetched only on opening Finder.
 
 function chapterNumbers(text){const arr=[];for(const m of normalize(text).matchAll(chapterPattern))arr.push(String(Number(m[1])));return arr}
 function matchChapter(d,no){if(!no)return true;const titleNums=chapterNumbers([d.title,d.chapter].join(' ')),explicit=normalize(d.chapter);if(titleNums.includes(no)||explicit===no)return true;if(titleNums.length)return false;const descNums=chapterNumbers([d.description,d.message].join(' '));return descNums.includes(no)}
@@ -125,7 +126,7 @@ function showResults(text,docs){const node=makeMessage(text);if(!docs.length)ret
 let configured=false,checked=false,busy=false,lastFocus=null,seq=0;const memory=new Map();
 async function checkAI(){if(checked&&configured)return true;checked=true;try{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),1800);try{const r=await fetch('/api/pdf-chat',{signal:controller.signal});const j=await r.json();configured=!!j.aiConfigured}catch{configured=false}finally{clearTimeout(timer)}}catch{configured=false}status.textContent=configured?'Thinking ON · Groq ready':'Thinking ON · Groq not configured';return configured}
 
-async function open(){lastFocus=document.activeElement;layer.hidden=false;document.body.classList.add('pdf-ai-open');if(document.documentElement.dataset.studioMobileMenu==='open')el('studioSidebarClose')?.click();input.focus({preventScroll:true});}
+async function open(){void warmTraining();lastFocus=document.activeElement;layer.hidden=false;document.body.classList.add('pdf-ai-open');if(document.documentElement.dataset.studioMobileMenu==='open')el('studioSidebarClose')?.click();input.focus({preventScroll:true});}
 function close(){layer.hidden=true;document.body.classList.remove('pdf-ai-open');lastFocus?.focus?.({preventScroll:true})}
 el('studioAssistantLink')?.addEventListener('click',open);el('pdfAiClose').addEventListener('click',close);el('pdfAiShade').addEventListener('click',close);
 const morePanel=el('studioMorePanel');if(morePanel){const btn=document.createElement('button');btn.type='button';btn.id='studioMoreAssistant';btn.textContent='✦ AI PDF Finder';btn.addEventListener('click',()=>{morePanel.hidden=true;open()});morePanel.append(btn)}
@@ -203,6 +204,7 @@ async function answerAI(question,docs){
 async function send(){
  const question=input.value.trim();if(!question||busy)return;
  input.value='';makeMessage(question,'user');
+ busy=true;try{await Promise.race([warmTraining(),new Promise(resolve=>setTimeout(resolve,900))]);}finally{busy=false;}
  const docs=bridge()?.documents?.()||[];
  const wantsDate=/\b(when|upcoming|next|tomorrow|due|date|kab|kal)\b/i.test(normalize(question));
  const teacherAnswer=wantsDate?window.__8apdfStudyIntel?.answer?.(question):null;
