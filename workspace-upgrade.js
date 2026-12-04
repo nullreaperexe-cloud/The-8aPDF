@@ -10,7 +10,7 @@ const prefKey='8apdf_ws_v4_preferences';const taskKey='8apdf_ws_v4_task_done';co
 const def={theme:'pure-black',boost:false,w:{timetable:false,teachers:false,recents:false,notes:false,planner:false,autoTodo:false,focus:false}};
 let pref={...def,...get(prefKey,{}),theme:'pure-black',w:{...def.w}};
 // One-time UI migration PER DEVICE: start every existing/new account with widgets disabled.
-// Never clear the user's music, names, saved PDFs, chats, or other preferences.
+// Never clear the user's names, saved PDFs, chats, or other preferences.
 const WIDGETS_V8_RESET='8apdf_crimson_widgets_start_off_20261115';
 try{
  if(localStorage.getItem(WIDGETS_V8_RESET)!=='1'){
@@ -19,7 +19,7 @@ try{
   localStorage.setItem(WIDGETS_V8_RESET,'1');
  }
 }catch{pref.w=Object.fromEntries(Object.keys(def.w).map(k=>[k,false]))}
-let messages=[],modal=null,modalBody=null,musicEngine=null,lastFocus=null,latestSummaryController=null;
+let messages=[],modal=null,modalBody=null,lastFocus=null,latestSummaryController=null;
 const savePref=()=>put(prefKey,pref);
 function showToast(text){if(typeof bridge()?.notify==='function')bridge().notify(text);else alert(text)}
 function cacheStatus(){return !!bridge()?.isLive?.()}
@@ -80,7 +80,7 @@ function applyWidgets(){
   focus.setAttribute('aria-hidden',String(!pref.w.focus));
  }
 }
-function buildSidebar(){const side=$('studioSidebar');if(!side||$('wsExtraLinks'))return;const group=document.createElement('div');group.id='wsExtraLinks';group.className='studio-nav-group workspace-sidebar-group';group.innerHTML=`<span class="studio-nav-caption">STUDY ESSENTIALS</span><button type="button" class="studio-side-link" data-ws-action="todo"><span class="ws-icon">☑</span><span>All PDFs & To-Do</span></button><button type="button" class="studio-side-link" data-ws-action="zip"><span class="ws-icon">↓</span><span>Download PDF ZIP</span></button>`;side.insertBefore(group,side.querySelector('.studio-side-end'));group.onclick=e=>{const b=e.target.closest('[data-ws-action]');if(!b)return;const action=b.dataset.wsAction;if(action==='todo')todo();else if(action==='zip')downloadZip();else if(action==='music')music();else if(action==='manual')manual();else if(action==='widgets')widgets();if(innerWidth<810)$('studioSidebarClose')?.click()};
+function buildSidebar(){const side=$('studioSidebar');if(!side||$('wsExtraLinks'))return;const group=document.createElement('div');group.id='wsExtraLinks';group.className='studio-nav-group workspace-sidebar-group';group.innerHTML=`<span class="studio-nav-caption">STUDY ESSENTIALS</span><button type="button" class="studio-side-link" data-ws-action="todo"><span class="ws-icon">☑</span><span>All PDFs & To-Do</span></button><button type="button" class="studio-side-link" data-ws-action="zip"><span class="ws-icon">↓</span><span>Download PDF ZIP</span></button>`;side.insertBefore(group,side.querySelector('.studio-side-end'));group.onclick=e=>{const b=e.target.closest('[data-ws-action]');if(!b)return;const action=b.dataset.wsAction;if(action==='todo')todo();else if(action==='zip')downloadZip();else if(action==='manual')manual();else if(action==='widgets')widgets();if(innerWidth<810)$('studioSidebarClose')?.click()};
 
 }
 function home(){window.__8apdfStudyIntel?.mountBadge?.()}
@@ -89,7 +89,7 @@ function manual(){show('Send a Complete PDF File',`<p>PDF link nahi—original P
 $('wsManualSend').onclick=async()=>{const file=$('wsManualFile').files?.[0],status=$('wsManualStatus');if(!file)return status.textContent='Please select a PDF first.';if(!file.name.toLowerCase().endsWith('.pdf'))return status.textContent='Only PDF files are allowed.';try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:file.name})}else{status.textContent='Your browser cannot directly share files. Open this page in a modern mobile browser and use Share.'}}catch(e){if(e.name!=='AbortError')status.textContent='Could not share file: '+e.message}}
 }
 // Audio-only playback uses licensed sources. No hidden YouTube iframe or unsupported video extraction.
-function music(){window.__8apdfDriveMusic?.open?.()}
+
 function localStudySummary(raw,title){
  const cleaned=String(raw||'').replace(/Page \d+:/g,' ').replace(/\s+/g,' ').trim();
  const sentences=cleaned.split(/(?<=[.!?।])\s+/).map(x=>x.trim()).filter(x=>x.length>=35&&x.length<=420);
@@ -148,6 +148,5 @@ function appInit(){if(!$('studioSidebar')||!$('dashboardWidgets'))return;buildSi
  }
 document.addEventListener('8apdf:teacher-data',notifyUpdates);try{messages=get('8a_cache_messages',[])}catch{};document.addEventListener('8apdf:library-updated',()=>{if(modal&&!modal.hidden&&$('wsTaskList'))renderTodo()});document.addEventListener('click',summaryClick,true);document.addEventListener('click',interceptSettings,true);document.querySelectorAll('.pdf-card').forEach(ensureSummaryAction);if(window.MutationObserver){const grid=$('pdfGrid');const o=new MutationObserver(()=>grid?.querySelectorAll('.pdf-card').forEach(ensureSummaryAction));if(grid)o.observe(grid,{childList:true})}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&musicEngine?.context?.state==='running')musicEngine.context.suspend().catch(()=>{});else if(!document.hidden&&musicEngine?.context?.state==='suspended')musicEngine.context.resume().catch(()=>{})});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',appInit,{once:true});else appInit();
 })();
