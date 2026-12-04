@@ -9,6 +9,7 @@
   const viewport=()=>window.visualViewport;
   function synchronize(){
     frame=0;
+    if(layer.hidden)return;
     if(!isMobile()){
       layer.style.removeProperty('--ai-viewport-height');
       layer.style.removeProperty('--ai-viewport-top');
@@ -29,7 +30,7 @@
     // The message log scrolls independently; the input stays anchored above the keyboard.
   }
   function queueSync(){
-    if(frame)return;
+    if(frame||layer.hidden)return;
     frame=requestAnimationFrame(synchronize);
   }
   const vv=viewport();
