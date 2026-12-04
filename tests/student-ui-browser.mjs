@@ -38,6 +38,10 @@ const waitCards=(page,selector,count)=>page.waitForFunction(({selector,count})=>
 try{
  let {ctx,page}=await makeContext(stored);
  await page.waitForFunction(()=>window.__8apdfStudyBridge?.isLive?.());
+ await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__8apdfStudyBridge?.isLive?.());
+ assert.equal(await page.locator('#nameModal.show,#welcomeScreen.show,#eightapdfMusicChoice').count(),0);
+ assert.equal(await page.locator('body link[rel="stylesheet"],body style').count(),0);
+ assert.equal(await page.locator('#studioSidebar .studio-side-link[style*="opacity: 0"]').count(),0);
  await nav(page,'library');await waitCards(page,'#pdfGrid .pdf-card',12);
  assert.match(await page.locator('#pdfPageStatus').textContent(),/Page 1 of 3/);
  await page.locator('#morePdf').click();await waitCards(page,'#pdfGrid .pdf-card',12);

@@ -4,6 +4,26 @@
 <head>
 <script id="8apdf-ui-early">
 document.documentElement.dataset.crimsonUi='on';
+/* Restore the saved shell before its first frame. No full-page loading overlay for returning users. */
+(function(){
+ const root=document.documentElement;root.dataset.apBoot='1';
+ try{
+  const prefs=JSON.parse(localStorage.getItem('8apdf_ws_v4_preferences')||'{}')||{};
+  const advanced=JSON.parse(localStorage.getItem('8apdf_classic_glass_settings_v2')||'{}')||{};
+  const studio=localStorage.getItem('8apdf_ui_mode_v1')!=='classic';
+  const preferred=prefs.theme||'pure-black';
+  const theme=studio&&preferred!=='original'?(preferred==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'pure-black'):preferred):(advanced.theme||'pure-black');
+  root.dataset.theme=theme;root.dataset.tone=(['light','paper','silver'].includes(theme)||theme.includes('-mist')||theme.includes('color-light')||(theme==='custom'&&advanced.customMode==='light'))?'light':'dark';
+  root.style.colorScheme=root.dataset.tone;
+  if(['comfortable','compact','spacious'].includes(advanced.density))root.dataset.density=advanced.density;
+  if(['grid','list'].includes(advanced.layout))root.dataset.layout=advanced.layout;
+  if(advanced.motion)root.dataset.motion='off';
+  if(studio){root.dataset.glass='off';root.dataset.fluid='off';root.dataset.wsBoost=prefs.boost?'on':'off'}
+ }catch{}
+ const release=()=>{delete root.dataset.apBoot};
+ document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(release),{once:true});
+ setTimeout(release,4000);
+})();
 /* ULTRA LOW BOOT START */
 (function(){
  var root=document.documentElement,mobile=!!(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent||'');
@@ -588,14 +608,363 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 
-<script src="/name-onboarding.js?v=optional-20261204"></script>
+<script defer src="/name-onboarding.js?v=optional-20261204"></script>
 
 
-<script src="/announcement-format.js?v=20261030"></script>
+<script defer src="/announcement-format.js?v=20261030"></script>
 <link rel="stylesheet" href="/site-unified-font.css?v=unified-20261030-v1">
 <link rel="stylesheet" href="/crimson-v10-onboarding.css?v=red-onboarding-20261116" fetchpriority="high" id="8apdf-crimson-entry-first-paint"><link rel="stylesheet" href="/crimson-v11-welcome.css?v=red-welcome-20261116" fetchpriority="high">
+
+<!-- Complete page styles are discovered before the first paint, in original cascade order. -->
+<style id="8apdf-ai-and-overlap-fix">
+/* Layering: dialogs must always sit over a fixed left workspace sidebar. */
+.sheet.open{z-index:1700!important;inset:0!important;position:fixed!important;box-sizing:border-box;max-width:100vw;isolation:isolate}
+.sheet.open .dialog{min-width:0;max-width:min(100%,calc(100vw - 24px));max-height:min(92dvh,940px);box-sizing:border-box}
+.sheet.open:has(.timetable-table) .dialog{width:min(1340px,calc(100vw - 40px))!important;max-width:calc(100vw - 24px)!important}
+.sheet.open .timetable-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+html[data-ui-mode="studio"] .my-short-links{width:calc(100% - var(--studio-side-width));margin-left:var(--studio-side-width)!important;max-width:none;box-sizing:border-box;padding-left:clamp(20px,3.1vw,54px)!important;padding-right:clamp(20px,3.1vw,54px)!important;transition:margin-left .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
+html[data-ui-mode="classic"] .my-short-links{margin-inline:auto!important;width:min(100%,1380px);box-sizing:border-box}
+.my-short-links .sl-manager-card{min-width:0;overflow:hidden}.my-short-links .sl-manager-actions{gap:8px}.my-short-links .sl-manager-actions button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:810px){html[data-ui-mode="studio"] .my-short-links{margin-left:0!important;width:100%!important;padding:28px 17px 55px!important}.sheet.open:has(.timetable-table) .dialog{width:calc(100vw - 20px)!important}}
+/* AI PDF finder — compact, theme-aware and carefully isolated from the main site. */
+.pdf-ai-layer[hidden]{display:none!important}.pdf-ai-layer{position:fixed;inset:0;z-index:2300;display:flex;justify-content:flex-end;isolation:isolate;font-family:var(--ui-font,Inter,system-ui,sans-serif);color:var(--text)}
+.pdf-ai-shade{position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:0;cursor:default}
+.pdf-ai-pane{position:relative;margin-left:auto;width:min(535px,100%);height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg-alt,var(--bg));border-left:1px solid var(--line-bold);box-shadow:-25px 0 85px #0007;animation:pdfAiEnter .38s cubic-bezier(.22,1,.36,1);color:var(--text)}
+@keyframes pdfAiEnter{from{transform:translateX(30px);opacity:.5}to{transform:translateX(0);opacity:1}}
+.pdf-ai-top{display:flex;align-items:center;gap:12px;padding:19px 20px 16px;border-bottom:1px solid var(--line);flex-shrink:0}
+.pdf-ai-avatar{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;background:var(--surface-high);border:1px solid var(--line-bold);color:var(--text);font-size:1.05rem}
+.pdf-ai-top h2{font-family:inherit!important;margin:0;font-size:1rem;letter-spacing:-.035em;font-weight:760}.pdf-ai-top p{margin:4px 0 0;color:var(--muted);font-size:.7rem}
+.pdf-ai-close{margin-left:auto;width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:var(--surface-high);border:1px solid var(--line-bold);color:var(--text);font-size:1.4rem;cursor:pointer}
+.pdf-ai-feed{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 30px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}
+.pdf-ai-message{max-width:97%;align-self:flex-start;line-height:1.58;font-size:.85rem;padding:14px 15px;border-radius:19px;border:1px solid var(--line);background:var(--surface);overflow-wrap:anywhere;animation:pdfAiBubble .25s ease both}
+.pdf-ai-message.user{align-self:flex-end;max-width:88%;background:var(--text);color:var(--bg);border-color:var(--text)}
+.pdf-ai-message strong{font-weight:770}.pdf-ai-message p{margin:0 0 9px}.pdf-ai-message p:last-child{margin-bottom:0}
+@keyframes pdfAiBubble{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pdf-ai-results{display:grid;gap:9px;margin-top:12px}.pdf-ai-result{padding:13px;border:1px solid var(--line-bold);border-radius:14px;background:var(--surface-high)}
+.pdf-ai-result h3{font:730 .81rem/1.4 var(--ui-font,inherit);margin:0 0 6px;color:var(--text);overflow-wrap:anywhere}.pdf-ai-result small{color:var(--muted);display:block;font-size:.69rem;line-height:1.5}
+.pdf-ai-result-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.pdf-ai-result-actions button{padding:9px 12px;border-radius:10px;border:1px solid var(--line-bold);background:var(--surface);color:var(--text);font-weight:720;font-size:.7rem;font-family:inherit;cursor:pointer}
+.pdf-ai-result-actions button:first-child{background:var(--button);color:var(--button-text);border-color:transparent}.pdf-ai-result-actions button:hover{filter:brightness(.93)}
+.pdf-ai-quick{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start;margin:4px 0 0}.pdf-ai-quick button{border:1px solid var(--line-bold);border-radius:999px;background:var(--surface-high);color:var(--text);padding:9px 12px;font-size:.71rem;cursor:pointer}
+.pdf-ai-bottom{padding:12px 17px max(15px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg-alt);flex-shrink:0}
+.pdf-ai-compose{border:1px solid var(--line-bold);border-radius:16px;background:var(--surface-high);display:flex;align-items:flex-end;gap:7px;padding:7px 7px 7px 14px}
+.pdf-ai-compose textarea{resize:none;max-height:108px;min-height:42px;line-height:1.4;padding:11px 0;background:transparent;color:var(--text);border:0;outline:0;width:100%;font:inherit;font-size:.85rem}
+.pdf-ai-submit{border:0;border-radius:11px;background:var(--button);color:var(--button-text);width:43px;height:43px;flex-shrink:0;font-size:1.2rem;cursor:pointer}
+.pdf-ai-caption{color:var(--muted);font-size:.66rem;text-align:center;margin:8px 0 0;line-height:1.4}
+body.pdf-ai-open{overflow:hidden!important}.pdf-ai-layer button:focus-visible{outline:2px solid var(--text);outline-offset:2px}.pdf-ai-layer .pdf-ai-compose textarea:focus,.pdf-ai-layer .pdf-ai-compose textarea:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important}
+@media(max-width:600px){.pdf-ai-pane{width:100%;border-left:0}.pdf-ai-top{padding:15px}.pdf-ai-feed{padding:17px 14px}.pdf-ai-bottom{padding-inline:11px}}
+@media(prefers-reduced-motion:reduce){.pdf-ai-pane,.pdf-ai-message,.my-short-links{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/features/study-chat.css?v=20261125-2">
+<style id="8apdf-compact-term-airy-mobile">
+/* Intentionally only visual: existing term filtering and persisted selection stay unchanged. */
+html #schoolTermBar.school-term-toolbar {
+  display:flex;
+  width:max-content;
+  max-width:100%;
+  margin:4px 0 18px auto;
+  padding:0;
+  gap:9px;
+  min-height:0;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:nowrap;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+html #schoolTermBar .school-term-title {
+  display:flex;
+  align-items:center;
+  width:auto;
+  flex:0 1 auto;
+  gap:0;
+  margin:0;
+  flex-wrap:nowrap;
+}
+html #schoolTermBar .school-term-title strong {
+  font-size:.73rem;
+  font-weight:690;
+  color:var(--muted);
+  white-space:nowrap;
+}
+html #schoolTermBar .school-term-kicker,
+html #schoolTermBar #termContext {display:none}
+html #schoolTermBar .school-term-segment {
+  display:inline-flex;
+  width:auto;
+  flex:0 0 auto;
+  gap:2px;
+  padding:3px;
+  margin:0;
+  background:var(--surface-high);
+  border:1px solid var(--line);
+  border-radius:11px;
+}
+html #schoolTermBar .school-term-segment button {
+  width:auto;
+  flex:0 0 auto;
+  min-width:0;
+  min-height:33px;
+  padding:7px 12px;
+  border-radius:8px;
+  font-size:.72rem;
+  line-height:1.05;
+  white-space:nowrap;
+}
+@media(max-width:585px){
+  html #schoolTermBar.school-term-toolbar {
+    width:max-content;
+    max-width:100%;
+    align-items:center;
+    margin:8px 0 22px auto;
+    padding:0;
+    gap:8px;
+  }
+  html #schoolTermBar .school-term-title{width:auto}
+  html #schoolTermBar .school-term-segment{width:auto}
+  html #schoolTermBar .school-term-segment button {
+    flex:0 0 auto;
+    min-height:37px;
+    padding:8px 13px;
+  }
+  /* Give the phone layout breathing room without making content narrower. */
+  html[data-ui-mode="studio"] .hero{padding-bottom:28px!important}
+  html[data-ui-mode="studio"] .hero .suggestions{gap:9px}
+  html[data-ui-mode="studio"] .feature-strip{gap:13px!important;margin-top:28px!important}
+  html[data-ui-mode="studio"] .section{padding:40px 0 49px!important}
+  html[data-ui-mode="studio"] .section-heading{margin-bottom:23px}
+  html[data-ui-mode="studio"] .filters{gap:9px;padding-bottom:19px}
+  html[data-ui-mode="studio"] .pdf-grid,
+  html[data-ui-mode="studio"] .notice-grid{row-gap:19px!important}
+  html[data-ui-mode="studio"] .pdf-card{
+    padding:22px!important;
+    gap:11px!important;
+  }
+  html[data-ui-mode="studio"] .pdf-card h3{line-height:1.54!important}
+  html[data-ui-mode="studio"] .pdf-card .description{line-height:1.65!important}
+  html[data-ui-mode="studio"] .widgets{gap:20px!important}
+}
+</style>
+<style id="8apdf-classic-restored-polish">
+html,body{max-width:100%;overflow-x:hidden}
+html[data-ui-mode="studio"] .studio-sidebar,html[data-ui-mode="studio"] .studio-nav-group,html[data-ui-mode="studio"] .studio-side-end,html[data-ui-mode="studio"] .studio-sidebar *{scrollbar-width:none!important}
+html[data-ui-mode="studio"] .studio-sidebar::-webkit-scrollbar,
+html[data-ui-mode="studio"] .studio-sidebar *::-webkit-scrollbar,
+html[data-ui-mode="studio"] #settingsPanel *::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+html[data-ui-mode="studio"] .studio-sidebar{overflow-x:hidden!important}
+html[data-ui-mode="studio"] .studio-side-link{min-width:0}
+html[data-ui-mode="studio"] .studio-side-link>span{min-width:0}
+#newSchoolPlanner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px auto 35px}
+#newSchoolPlanner .widget{min-width:0;border-radius:var(--user-radius,24px);transition:transform .55s cubic-bezier(.19,1,.22,1),box-shadow .55s cubic-bezier(.19,1,.22,1)}
+#newSchoolPlanner .widget:hover{transform:translateY(-3px);box-shadow:0 20px 55px rgba(0,0,0,.14)}
+#newSchoolPlanner .planner-go{margin-left:auto;font-size:.7rem;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;text-decoration:none;white-space:nowrap}
+#newSchoolPlanner .planner-list{padding:3px 0}
+#newSchoolPlanner .planner-task{display:flex;align-items:flex-start;gap:12px;padding:13px 6px;border-bottom:1px solid var(--line);font-size:.83rem}
+#newSchoolPlanner .planner-task:last-child{border:0}
+#newSchoolPlanner .planner-task input{width:19px;height:19px;accent-color:var(--text);flex-shrink:0}
+#newSchoolPlanner .planner-task span{min-width:0;overflow-wrap:anywhere}
+#newSchoolPlanner .planner-task small{display:block;color:var(--muted);margin-top:3px}
+#newSchoolPlanner .planner-task:has(input:checked) strong{text-decoration:line-through;color:var(--muted)}
+#newSchoolPlanner .planner-empty{padding:12px;color:var(--muted);font-size:.83rem;line-height:1.6}
+@media(max-width:780px){#newSchoolPlanner{grid-template-columns:1fr;gap:16px}}
+@media(max-width:600px){html[data-ui-mode="studio"] .top-shell{width:100%!important;max-width:100%!important;box-sizing:border-box!important}#newSchoolPlanner{margin:16px auto 26px}}
+@media(prefers-reduced-motion:reduce){#newSchoolPlanner .widget{transition:none}#newSchoolPlanner .widget:hover{transform:none}}
+</style>
+<style id="8apdf-school-planner-compact">
+/* Studio dashboard: make the school planner match the compact editorial widgets.
+   Presentation-only: existing Firestore, due-date, checkbox, storage and navigation JS is unchanged. */
+html[data-ui-mode="studio"] #newSchoolPlanner{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:18px!important;
+  margin:14px auto 30px!important;
+  padding-top:0!important;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner>.widget{
+  box-sizing:border-box;
+  align-self:start!important;
+  height:auto!important;
+  min-height:0!important;
+  min-width:0;
+  padding:19px 21px!important;
+  background:var(--surface)!important;
+  border:1px solid var(--line)!important;
+  border-radius:18px!important;
+  box-shadow:none!important;
+  overflow:hidden;
+  transform:none!important;
+  transition:border-color .2s ease,background .2s ease!important;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner>.widget:hover{
+  transform:none!important;
+  box-shadow:none!important;
+  border-color:var(--line-bold)!important;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .widget-header{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+  min-height:25px;
+  margin-bottom:14px!important;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .widget-header svg{
+  width:17px;
+  height:17px;
+  flex:none;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .widget-header strong{
+  min-width:0;
+  font-size:.84rem!important;
+  font-weight:720;
+  line-height:1.4;
+  letter-spacing:-.018em;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .widget-header .planner-go{
+  margin-left:auto!important;
+  min-height:30px;
+  padding:5px 3px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--muted)!important;
+  font-size:.70rem!important;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .widget-header .planner-go:hover{
+  color:var(--text)!important;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-list{
+  min-width:0;
+  min-height:0;
+  padding:0!important;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-task{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  min-width:0;
+  width:100%;
+  box-sizing:border-box;
+  margin:0!important;
+  padding:10px 3px!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;
+  background:transparent;
+  color:var(--text-soft);
+  font-size:.76rem!important;
+  line-height:1.5;
+  transition:background .17s ease,padding .17s ease;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-task:last-child{
+  border-bottom:0!important;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-task:hover{
+  background:var(--surface-high);
+  padding-left:9px!important;
+  padding-right:9px!important;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-task input[type="checkbox"]{
+  width:17px!important;
+  height:17px!important;
+  margin:3px 0 0;
+  flex:none;
+  accent-color:var(--text);
+  cursor:pointer;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-task>span{
+  flex:1;
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-task strong{
+  display:block;
+  color:var(--text);
+  font-size:.77rem!important;
+  font-weight:660;
+  line-height:1.5;
+  letter-spacing:-.015em;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-task small{
+  display:block;
+  margin-top:3px;
+  font-size:.67rem;
+  line-height:1.4;
+  color:var(--muted);
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-task:has(input:checked) strong{
+  color:var(--muted);
+  text-decoration:line-through;
+  text-decoration-thickness:1px;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner .planner-empty,
+html[data-ui-mode="studio"] #newSchoolPlanner .load-state{
+  min-height:0!important;
+  max-width:52ch;
+  margin:0;
+  padding:7px 3px 3px!important;
+  color:var(--muted);
+  font-size:.73rem!important;
+  line-height:1.65;
+  text-align:left;
+}
+html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkbox"]):focus-visible{
+  outline:2px solid var(--text-soft);
+  outline-offset:3px;
+}
+@media(max-width:850px){
+  html[data-ui-mode="studio"] #newSchoolPlanner{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+    margin:13px auto 24px!important;
+  }
+  html[data-ui-mode="studio"] #newSchoolPlanner>.widget{
+    padding:16px!important;
+    border-radius:15px!important;
+  }
+}
+@media(max-width:420px){
+  html[data-ui-mode="studio"] #newSchoolPlanner>.widget{padding:14px 13px!important}
+  html[data-ui-mode="studio"] #newSchoolPlanner .widget-header{gap:5px}
+  html[data-ui-mode="studio"] #newSchoolPlanner .widget-header strong{font-size:.76rem!important}
+  html[data-ui-mode="studio"] #newSchoolPlanner .planner-task strong{font-size:.73rem!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-ui-mode="studio"] #newSchoolPlanner :is(.widget,.planner-task){transition:none!important}
+}
+</style>
+<link rel="stylesheet" href="/premium-workspace.css?v=20261017-chat-fullbleed"/>
+<link rel="stylesheet" href="/music-launch.css?v=1">
+<link rel="stylesheet" href="/crimson-redesign.css?v=crimson-feature-preserve-20261115-2" id="crimson-ui-style">
+<link rel="stylesheet" href="/crimson-redesign-v3.css?v=20261115-superdesign-reference" id="crimson-ui-reference-style">
+<link rel="stylesheet" href="/crimson-v3-finishing.css?v=20261115-single-line-hero">
+<link rel="stylesheet" href="/crimson-v4-no-topbar.css?v=20261115-no-header">
+<link rel="stylesheet" href="/crimson-v5-hero-first.css?v=20261115-live-release">
+<link rel="stylesheet" href="/crimson-v6-polish.css?v=20261115-light-motion">
+<link rel="stylesheet" href="/crimson-v7-search.css?v=20261115-search-desktop">
+<link rel="stylesheet" href="/crimson-v8-home.css?v=20261115-v8-stats-widgets">
+<link rel="stylesheet" href="/crimson-v9-logo-motion.css?v=red-smooth-20261116">
+<link rel="stylesheet" href="/crimson-v10-onboarding.css?v=red-onboarding-20261116">
+<link rel="stylesheet" href="/crimson-v11-welcome.css?v=red-welcome-20261116">
+<link rel="stylesheet" href="/features/student-polish.css?v=20261204-2">
+<style id="8apdf-stable-refresh">
+html[data-ap-boot]{scroll-behavior:auto!important}
+html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSidebar,html[data-ap-boot] .hero,html[data-ap-boot] .hero-inner,html[data-ap-boot] .studio-side-link,html[data-ap-boot] .pdf-card,html[data-ap-boot] .notice-card{transition:none!important;scroll-behavior:auto!important}
+</style>
 </head>
-<body><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
+<body><div id="crimsonSky" aria-hidden="true"><i class="crimson-grid"></i><i class="crimson-orb"></i><i class="crimson-star"></i><i class="crimson-star two"></i></div><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
 <div class="welcome-content">
 <div class="crimson-welcome-mark" aria-hidden="true"><img src="/assets/app-icon-192.png?v=red-logo-20261116" width="100" height="100" alt=""/></div>
 
@@ -856,7 +1225,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
-<script defer src="/features/app-core.js?v=manual-only-20261204"></script>
+<script defer src="/features/app-core.js?v=stable-refresh-20261204"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=performance-20261030"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=performance-20261030"></script>
@@ -910,44 +1279,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 </script>
 <script src="/short-links-ui.js" defer></script>
 <script id="8apdf-sidebar-toggle-controller" defer src="/features/sidebar-toggle.js?v=manual-only-20261204"></script>
-<style id="8apdf-ai-and-overlap-fix">
-/* Layering: dialogs must always sit over a fixed left workspace sidebar. */
-.sheet.open{z-index:1700!important;inset:0!important;position:fixed!important;box-sizing:border-box;max-width:100vw;isolation:isolate}
-.sheet.open .dialog{min-width:0;max-width:min(100%,calc(100vw - 24px));max-height:min(92dvh,940px);box-sizing:border-box}
-.sheet.open:has(.timetable-table) .dialog{width:min(1340px,calc(100vw - 40px))!important;max-width:calc(100vw - 24px)!important}
-.sheet.open .timetable-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
-html[data-ui-mode="studio"] .my-short-links{width:calc(100% - var(--studio-side-width));margin-left:var(--studio-side-width)!important;max-width:none;box-sizing:border-box;padding-left:clamp(20px,3.1vw,54px)!important;padding-right:clamp(20px,3.1vw,54px)!important;transition:margin-left .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
-html[data-ui-mode="classic"] .my-short-links{margin-inline:auto!important;width:min(100%,1380px);box-sizing:border-box}
-.my-short-links .sl-manager-card{min-width:0;overflow:hidden}.my-short-links .sl-manager-actions{gap:8px}.my-short-links .sl-manager-actions button{min-width:0;overflow-wrap:anywhere}
-@media(max-width:810px){html[data-ui-mode="studio"] .my-short-links{margin-left:0!important;width:100%!important;padding:28px 17px 55px!important}.sheet.open:has(.timetable-table) .dialog{width:calc(100vw - 20px)!important}}
-/* AI PDF finder — compact, theme-aware and carefully isolated from the main site. */
-.pdf-ai-layer[hidden]{display:none!important}.pdf-ai-layer{position:fixed;inset:0;z-index:2300;display:flex;justify-content:flex-end;isolation:isolate;font-family:var(--ui-font,Inter,system-ui,sans-serif);color:var(--text)}
-.pdf-ai-shade{position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:0;cursor:default}
-.pdf-ai-pane{position:relative;margin-left:auto;width:min(535px,100%);height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg-alt,var(--bg));border-left:1px solid var(--line-bold);box-shadow:-25px 0 85px #0007;animation:pdfAiEnter .38s cubic-bezier(.22,1,.36,1);color:var(--text)}
-@keyframes pdfAiEnter{from{transform:translateX(30px);opacity:.5}to{transform:translateX(0);opacity:1}}
-.pdf-ai-top{display:flex;align-items:center;gap:12px;padding:19px 20px 16px;border-bottom:1px solid var(--line);flex-shrink:0}
-.pdf-ai-avatar{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;background:var(--surface-high);border:1px solid var(--line-bold);color:var(--text);font-size:1.05rem}
-.pdf-ai-top h2{font-family:inherit!important;margin:0;font-size:1rem;letter-spacing:-.035em;font-weight:760}.pdf-ai-top p{margin:4px 0 0;color:var(--muted);font-size:.7rem}
-.pdf-ai-close{margin-left:auto;width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:var(--surface-high);border:1px solid var(--line-bold);color:var(--text);font-size:1.4rem;cursor:pointer}
-.pdf-ai-feed{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 30px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}
-.pdf-ai-message{max-width:97%;align-self:flex-start;line-height:1.58;font-size:.85rem;padding:14px 15px;border-radius:19px;border:1px solid var(--line);background:var(--surface);overflow-wrap:anywhere;animation:pdfAiBubble .25s ease both}
-.pdf-ai-message.user{align-self:flex-end;max-width:88%;background:var(--text);color:var(--bg);border-color:var(--text)}
-.pdf-ai-message strong{font-weight:770}.pdf-ai-message p{margin:0 0 9px}.pdf-ai-message p:last-child{margin-bottom:0}
-@keyframes pdfAiBubble{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.pdf-ai-results{display:grid;gap:9px;margin-top:12px}.pdf-ai-result{padding:13px;border:1px solid var(--line-bold);border-radius:14px;background:var(--surface-high)}
-.pdf-ai-result h3{font:730 .81rem/1.4 var(--ui-font,inherit);margin:0 0 6px;color:var(--text);overflow-wrap:anywhere}.pdf-ai-result small{color:var(--muted);display:block;font-size:.69rem;line-height:1.5}
-.pdf-ai-result-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.pdf-ai-result-actions button{padding:9px 12px;border-radius:10px;border:1px solid var(--line-bold);background:var(--surface);color:var(--text);font-weight:720;font-size:.7rem;font-family:inherit;cursor:pointer}
-.pdf-ai-result-actions button:first-child{background:var(--button);color:var(--button-text);border-color:transparent}.pdf-ai-result-actions button:hover{filter:brightness(.93)}
-.pdf-ai-quick{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start;margin:4px 0 0}.pdf-ai-quick button{border:1px solid var(--line-bold);border-radius:999px;background:var(--surface-high);color:var(--text);padding:9px 12px;font-size:.71rem;cursor:pointer}
-.pdf-ai-bottom{padding:12px 17px max(15px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg-alt);flex-shrink:0}
-.pdf-ai-compose{border:1px solid var(--line-bold);border-radius:16px;background:var(--surface-high);display:flex;align-items:flex-end;gap:7px;padding:7px 7px 7px 14px}
-.pdf-ai-compose textarea{resize:none;max-height:108px;min-height:42px;line-height:1.4;padding:11px 0;background:transparent;color:var(--text);border:0;outline:0;width:100%;font:inherit;font-size:.85rem}
-.pdf-ai-submit{border:0;border-radius:11px;background:var(--button);color:var(--button-text);width:43px;height:43px;flex-shrink:0;font-size:1.2rem;cursor:pointer}
-.pdf-ai-caption{color:var(--muted);font-size:.66rem;text-align:center;margin:8px 0 0;line-height:1.4}
-body.pdf-ai-open{overflow:hidden!important}.pdf-ai-layer button:focus-visible{outline:2px solid var(--text);outline-offset:2px}.pdf-ai-layer .pdf-ai-compose textarea:focus,.pdf-ai-layer .pdf-ai-compose textarea:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important}
-@media(max-width:600px){.pdf-ai-pane{width:100%;border-left:0}.pdf-ai-top{padding:15px}.pdf-ai-feed{padding:17px 14px}.pdf-ai-bottom{padding-inline:11px}}
-@media(prefers-reduced-motion:reduce){.pdf-ai-pane,.pdf-ai-message,.my-short-links{animation:none!important;transition:none!important}}
-</style>
+
 <aside class="pdf-ai-layer" id="pdfAiLayer" role="dialog" aria-modal="true" aria-labelledby="pdfAiHeading" hidden>
  <button type="button" class="pdf-ai-shade" id="pdfAiShade" aria-label="Close PDF finder"></button>
  <section class="pdf-ai-pane">
@@ -973,326 +1305,39 @@ body.pdf-ai-open{overflow:hidden!important}.pdf-ai-layer button:focus-visible{ou
  </section>
 </aside>
 <script id="8apdf-chatbot-client" defer src="/features/ai-chat-client.js?v=thinking-20261125-v2"></script>
-<link rel="stylesheet" href="/features/study-chat.css?v=20261125-2">
+
 <script defer src="/features/study-chat.js?v=20261125-2"></script>
 <script id="8apdf-workspace-navigation" defer src="/features/workspace-navigation.js?v=manual-only-20261204"></script>
 
 <script id="8apdf-page-router" defer src="/features/page-router.js?v=performance-20261030"></script>
 
-<style id="8apdf-compact-term-airy-mobile">
-/* Intentionally only visual: existing term filtering and persisted selection stay unchanged. */
-html #schoolTermBar.school-term-toolbar {
-  display:flex;
-  width:max-content;
-  max-width:100%;
-  margin:4px 0 18px auto;
-  padding:0;
-  gap:9px;
-  min-height:0;
-  align-items:center;
-  justify-content:flex-end;
-  flex-wrap:nowrap;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-}
-html #schoolTermBar .school-term-title {
-  display:flex;
-  align-items:center;
-  width:auto;
-  flex:0 1 auto;
-  gap:0;
-  margin:0;
-  flex-wrap:nowrap;
-}
-html #schoolTermBar .school-term-title strong {
-  font-size:.73rem;
-  font-weight:690;
-  color:var(--muted);
-  white-space:nowrap;
-}
-html #schoolTermBar .school-term-kicker,
-html #schoolTermBar #termContext {display:none}
-html #schoolTermBar .school-term-segment {
-  display:inline-flex;
-  width:auto;
-  flex:0 0 auto;
-  gap:2px;
-  padding:3px;
-  margin:0;
-  background:var(--surface-high);
-  border:1px solid var(--line);
-  border-radius:11px;
-}
-html #schoolTermBar .school-term-segment button {
-  width:auto;
-  flex:0 0 auto;
-  min-width:0;
-  min-height:33px;
-  padding:7px 12px;
-  border-radius:8px;
-  font-size:.72rem;
-  line-height:1.05;
-  white-space:nowrap;
-}
-@media(max-width:585px){
-  html #schoolTermBar.school-term-toolbar {
-    width:max-content;
-    max-width:100%;
-    align-items:center;
-    margin:8px 0 22px auto;
-    padding:0;
-    gap:8px;
-  }
-  html #schoolTermBar .school-term-title{width:auto}
-  html #schoolTermBar .school-term-segment{width:auto}
-  html #schoolTermBar .school-term-segment button {
-    flex:0 0 auto;
-    min-height:37px;
-    padding:8px 13px;
-  }
-  /* Give the phone layout breathing room without making content narrower. */
-  html[data-ui-mode="studio"] .hero{padding-bottom:28px!important}
-  html[data-ui-mode="studio"] .hero .suggestions{gap:9px}
-  html[data-ui-mode="studio"] .feature-strip{gap:13px!important;margin-top:28px!important}
-  html[data-ui-mode="studio"] .section{padding:40px 0 49px!important}
-  html[data-ui-mode="studio"] .section-heading{margin-bottom:23px}
-  html[data-ui-mode="studio"] .filters{gap:9px;padding-bottom:19px}
-  html[data-ui-mode="studio"] .pdf-grid,
-  html[data-ui-mode="studio"] .notice-grid{row-gap:19px!important}
-  html[data-ui-mode="studio"] .pdf-card{
-    padding:22px!important;
-    gap:11px!important;
-  }
-  html[data-ui-mode="studio"] .pdf-card h3{line-height:1.54!important}
-  html[data-ui-mode="studio"] .pdf-card .description{line-height:1.65!important}
-  html[data-ui-mode="studio"] .widgets{gap:20px!important}
-}
-</style>
+
 
 
 <script id="8apdf-mobile-ai-viewport-controller" defer src="/features/mobile-ai-viewport.js?v=performance-20261030"></script>
 
-<style id="8apdf-classic-restored-polish">
-html,body{max-width:100%;overflow-x:hidden}
-html[data-ui-mode="studio"] .studio-sidebar,html[data-ui-mode="studio"] .studio-nav-group,html[data-ui-mode="studio"] .studio-side-end,html[data-ui-mode="studio"] .studio-sidebar *{scrollbar-width:none!important}
-html[data-ui-mode="studio"] .studio-sidebar::-webkit-scrollbar,
-html[data-ui-mode="studio"] .studio-sidebar *::-webkit-scrollbar,
-html[data-ui-mode="studio"] #settingsPanel *::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
-html[data-ui-mode="studio"] .studio-sidebar{overflow-x:hidden!important}
-html[data-ui-mode="studio"] .studio-side-link{min-width:0}
-html[data-ui-mode="studio"] .studio-side-link>span{min-width:0}
-#newSchoolPlanner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px auto 35px}
-#newSchoolPlanner .widget{min-width:0;border-radius:var(--user-radius,24px);transition:transform .55s cubic-bezier(.19,1,.22,1),box-shadow .55s cubic-bezier(.19,1,.22,1)}
-#newSchoolPlanner .widget:hover{transform:translateY(-3px);box-shadow:0 20px 55px rgba(0,0,0,.14)}
-#newSchoolPlanner .planner-go{margin-left:auto;font-size:.7rem;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;text-decoration:none;white-space:nowrap}
-#newSchoolPlanner .planner-list{padding:3px 0}
-#newSchoolPlanner .planner-task{display:flex;align-items:flex-start;gap:12px;padding:13px 6px;border-bottom:1px solid var(--line);font-size:.83rem}
-#newSchoolPlanner .planner-task:last-child{border:0}
-#newSchoolPlanner .planner-task input{width:19px;height:19px;accent-color:var(--text);flex-shrink:0}
-#newSchoolPlanner .planner-task span{min-width:0;overflow-wrap:anywhere}
-#newSchoolPlanner .planner-task small{display:block;color:var(--muted);margin-top:3px}
-#newSchoolPlanner .planner-task:has(input:checked) strong{text-decoration:line-through;color:var(--muted)}
-#newSchoolPlanner .planner-empty{padding:12px;color:var(--muted);font-size:.83rem;line-height:1.6}
-@media(max-width:780px){#newSchoolPlanner{grid-template-columns:1fr;gap:16px}}
-@media(max-width:600px){html[data-ui-mode="studio"] .top-shell{width:100%!important;max-width:100%!important;box-sizing:border-box!important}#newSchoolPlanner{margin:16px auto 26px}}
-@media(prefers-reduced-motion:reduce){#newSchoolPlanner .widget{transition:none}#newSchoolPlanner .widget:hover{transform:none}}
-</style>
 
-<style id="8apdf-school-planner-compact">
-/* Studio dashboard: make the school planner match the compact editorial widgets.
-   Presentation-only: existing Firestore, due-date, checkbox, storage and navigation JS is unchanged. */
-html[data-ui-mode="studio"] #newSchoolPlanner{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  align-items:start!important;
-  gap:18px!important;
-  margin:14px auto 30px!important;
-  padding-top:0!important;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner>.widget{
-  box-sizing:border-box;
-  align-self:start!important;
-  height:auto!important;
-  min-height:0!important;
-  min-width:0;
-  padding:19px 21px!important;
-  background:var(--surface)!important;
-  border:1px solid var(--line)!important;
-  border-radius:18px!important;
-  box-shadow:none!important;
-  overflow:hidden;
-  transform:none!important;
-  transition:border-color .2s ease,background .2s ease!important;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner>.widget:hover{
-  transform:none!important;
-  box-shadow:none!important;
-  border-color:var(--line-bold)!important;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .widget-header{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:7px;
-  min-height:25px;
-  margin-bottom:14px!important;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .widget-header svg{
-  width:17px;
-  height:17px;
-  flex:none;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .widget-header strong{
-  min-width:0;
-  font-size:.84rem!important;
-  font-weight:720;
-  line-height:1.4;
-  letter-spacing:-.018em;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .widget-header .planner-go{
-  margin-left:auto!important;
-  min-height:30px;
-  padding:5px 3px!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  color:var(--muted)!important;
-  font-size:.70rem!important;
-  font-weight:600;
-  white-space:nowrap;
-  cursor:pointer;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .widget-header .planner-go:hover{
-  color:var(--text)!important;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-list{
-  min-width:0;
-  min-height:0;
-  padding:0!important;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-task{
-  display:flex;
-  align-items:flex-start;
-  gap:12px;
-  min-width:0;
-  width:100%;
-  box-sizing:border-box;
-  margin:0!important;
-  padding:10px 3px!important;
-  border:0!important;
-  border-bottom:1px solid var(--line)!important;
-  border-radius:0!important;
-  background:transparent;
-  color:var(--text-soft);
-  font-size:.76rem!important;
-  line-height:1.5;
-  transition:background .17s ease,padding .17s ease;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-task:last-child{
-  border-bottom:0!important;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-task:hover{
-  background:var(--surface-high);
-  padding-left:9px!important;
-  padding-right:9px!important;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-task input[type="checkbox"]{
-  width:17px!important;
-  height:17px!important;
-  margin:3px 0 0;
-  flex:none;
-  accent-color:var(--text);
-  cursor:pointer;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-task>span{
-  flex:1;
-  min-width:0;
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-task strong{
-  display:block;
-  color:var(--text);
-  font-size:.77rem!important;
-  font-weight:660;
-  line-height:1.5;
-  letter-spacing:-.015em;
-  white-space:normal!important;
-  overflow-wrap:anywhere;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-task small{
-  display:block;
-  margin-top:3px;
-  font-size:.67rem;
-  line-height:1.4;
-  color:var(--muted);
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-task:has(input:checked) strong{
-  color:var(--muted);
-  text-decoration:line-through;
-  text-decoration-thickness:1px;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner .planner-empty,
-html[data-ui-mode="studio"] #newSchoolPlanner .load-state{
-  min-height:0!important;
-  max-width:52ch;
-  margin:0;
-  padding:7px 3px 3px!important;
-  color:var(--muted);
-  font-size:.73rem!important;
-  line-height:1.65;
-  text-align:left;
-}
-html[data-ui-mode="studio"] #newSchoolPlanner :is(.planner-go,input[type="checkbox"]):focus-visible{
-  outline:2px solid var(--text-soft);
-  outline-offset:3px;
-}
-@media(max-width:850px){
-  html[data-ui-mode="studio"] #newSchoolPlanner{
-    grid-template-columns:minmax(0,1fr)!important;
-    gap:12px!important;
-    margin:13px auto 24px!important;
-  }
-  html[data-ui-mode="studio"] #newSchoolPlanner>.widget{
-    padding:16px!important;
-    border-radius:15px!important;
-  }
-}
-@media(max-width:420px){
-  html[data-ui-mode="studio"] #newSchoolPlanner>.widget{padding:14px 13px!important}
-  html[data-ui-mode="studio"] #newSchoolPlanner .widget-header{gap:5px}
-  html[data-ui-mode="studio"] #newSchoolPlanner .widget-header strong{font-size:.76rem!important}
-  html[data-ui-mode="studio"] #newSchoolPlanner .planner-task strong{font-size:.73rem!important}
-}
-@media(prefers-reduced-motion:reduce){
-  html[data-ui-mode="studio"] #newSchoolPlanner :is(.widget,.planner-task){transition:none!important}
-}
-</style>
+
+
 <script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=manual-only-20261204"></script>
 
 <script id="8apdf-friends-launch">document.addEventListener('click',function(event){if(event.target.closest('[data-open-friends-chat]'))location.assign('/chat')});</script>
 
 <script defer src="/site-polish.js?v=unread-stable-20261013"></script><script defer src="/test-recognition-client.js?v=20261013"></script><script defer src="/push-notifications.js?v=20261017-lockscreen-v2"></script>
-<link rel="stylesheet" href="/premium-workspace.css?v=20261017-chat-fullbleed"/>
+
 <script defer src="/premium-workspace.js?v=next-day-label-20261103"></script>
 <script defer src="/workspace-pages.js?v=20261017-chat-fullbleed"></script>
 <script defer src="/school-calendar-client.js?v=calendar-day1-20261104"></script>
 <!-- Native MP3 background player: saved song selection and ordered three-track playlist. -->
 <script defer src="/drive-music.js?v=manual-only-20261204"></script>
-<link rel="stylesheet" href="/music-launch.css?v=1">
+
 <script defer src="/music-launch.js?v=1"></script>
 <script defer src="/features/static-cache-register.js?v=perf-20261030"></script>
 
 
-<link rel="stylesheet" href="/crimson-redesign.css?v=crimson-feature-preserve-20261115-2" id="crimson-ui-style"><link rel="stylesheet" href="/crimson-redesign-v3.css?v=20261115-superdesign-reference" id="crimson-ui-reference-style"><link rel="stylesheet" href="/crimson-v3-finishing.css?v=20261115-single-line-hero"><link rel="stylesheet" href="/crimson-v4-no-topbar.css?v=20261115-no-header"><link rel="stylesheet" href="/crimson-v5-hero-first.css?v=20261115-live-release"><link rel="stylesheet" href="/crimson-v6-polish.css?v=20261115-light-motion"><link rel="stylesheet" href="/crimson-v7-search.css?v=20261115-search-desktop"><link rel="stylesheet" href="/crimson-v8-home.css?v=20261115-v8-stats-widgets"><link rel="stylesheet" href="/crimson-v9-logo-motion.css?v=red-smooth-20261116"><link rel="stylesheet" href="/crimson-v10-onboarding.css?v=red-onboarding-20261116"><link rel="stylesheet" href="/crimson-v11-welcome.css?v=red-welcome-20261116">
-<script defer src="/crimson-v6-motion.js?v=red-smooth-20261116"></script><script defer src="/crimson-v8-overview.js?v=red-nextday-20261116"></script>
-<link rel="stylesheet" href="/features/student-polish.css?v=20261204-2">
+
+<script defer src="/crimson-v6-motion.js?v=stable-refresh-20261204"></script><script defer src="/crimson-v8-overview.js?v=red-nextday-20261116"></script>
+
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
 </body>
 </html>
