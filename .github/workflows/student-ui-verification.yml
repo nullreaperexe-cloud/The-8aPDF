@@ -28,9 +28,12 @@ jobs:
           node tests/catalogue-ui.test.cjs
           node tests/music-choice.test.cjs
           node tests/performance-engine.test.cjs
+          node tests/theme-refresh.test.cjs
       - name: Existing admin build (only build script in repository)
         run: npm run build:admin
       - run: npx playwright install --with-deps chromium
+      - name: Theme conflict refresh browser regression
+        run: node tests/theme-refresh-browser.mjs
       - name: Student UI browser regression
         run: node tests/student-ui-browser.mjs
       - name: Name-only and silent landing browser regression

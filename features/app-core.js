@@ -163,14 +163,20 @@ function selectedTheme(){
  if(old){const family=Number(old[2])%comboFamilies.length,variant=old[1]==='light'?'mist':'midnight';return allThemes.find(t=>t.id==='combo-'+family+'-'+variant)||monoThemes[1]}
  return allThemes.find(t=>t.id==='pure-black')||monoThemes[1];
 }
-function applySitePalette(){
- const t=selectedTheme(),root=document.documentElement;
+function effectiveTheme(override=window.__8apdfThemePreference?.()){
+ return override==='light'||override==='pure-black'?allThemes.find(t=>t.id===override):selectedTheme();
+}
+function applySitePalette(override=window.__8apdfThemePreference?.()){
+ const t=effectiveTheme(override),root=document.documentElement;
  if(root.dataset.theme!==t.id)root.dataset.theme=t.id;if(root.dataset.tone!==t.tone)root.dataset.tone=t.tone;if(root.style.colorScheme!==t.tone)root.style.colorScheme=t.tone;
  const values=paletteFor(t);
  paletteVars.forEach(key=>{if(root.style.getPropertyValue(key)!==values[key])root.style.setProperty(key,values[key])});
- const meta=document.querySelector('meta[name="theme-color"]');if(meta&&meta.content!==values['--bg'])meta.content=values['--bg'];
+ const canvas=root.dataset.uiMode==='studio'?(t.tone==='light'?'#f8f5f7':'#050304'):values['--bg'];
+ if(root.style.backgroundColor!==canvas)root.style.backgroundColor=canvas;
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta&&meta.content!==canvas)meta.content=canvas;
  const label=$('#selectedThemeName');if(label&&label.textContent!==t.name)label.textContent=t.name;
 }
+if(typeof window!=='undefined')window.__8apdfApplyEffectiveTheme=applySitePalette;
 let activePaletteFilter='all',lastSelectedPreset=allThemes.some(t=>t.id===settings.lastPresetTheme)?settings.lastPresetTheme:(allThemes.some(t=>t.id===settings.theme)?settings.theme:'pure-black');
 function renderRoleEditors(){
  const host=$('#themeRoleGrid');if(!host)return;
@@ -201,7 +207,7 @@ $('#paletteFilters').onclick=e=>{const button=e.target.closest('[data-palette-fi
 $('#paletteSearch').oninput=renderPalette;
 $('#themeGrid').onclick=e=>{
  const button=e.target.closest('[data-theme-choice]');if(!button)return;
- settings.theme=button.dataset.themeChoice;lastSelectedPreset=settings.theme;settings.lastPresetTheme=settings.theme;setSettings();document.dispatchEvent(new Event('8apdf:palette-customized'));
+ settings.theme=button.dataset.themeChoice;lastSelectedPreset=settings.theme;settings.lastPresetTheme=settings.theme;document.dispatchEvent(new Event('8apdf:palette-customized'));setSettings();
 };
 $('#themeRoleGrid').addEventListener('input',e=>{
  const key=e.target.dataset.themeRole;
@@ -212,12 +218,12 @@ $('#themeRoleGrid').addEventListener('input',e=>{
  }
  settings.personalColors[key]=e.target.value.toLowerCase();
  settings.theme='personal-mix';
- setSettings();document.dispatchEvent(new Event('8apdf:palette-customized'));
+ document.dispatchEvent(new Event('8apdf:palette-customized'));setSettings();
 });
 $('#themeRoleReset').onclick=()=>{
  settings.theme=allThemes.some(t=>t.id===lastSelectedPreset)?lastSelectedPreset:'pure-black';
  delete settings.personalColors;
- setSettings();document.dispatchEvent(new Event('8apdf:palette-customized'));toast('Restored selected five-color preset');
+ document.dispatchEvent(new Event('8apdf:palette-customized'));setSettings();toast('Restored selected five-color preset');
 };
 function toast(message){let el=document.createElement('div');el.className='toast';el.textContent=message;$('#toastArea').append(el);setTimeout(()=>el.remove(),3600)}
 function scrollToSection(sel){const e=$(sel);if(e)e.scrollIntoView({behavior:settings.motion||document.documentElement.dataset.apBoot?'instant':'smooth',block:'start'})}
@@ -298,10 +304,10 @@ function setSettings(){
 try{setSettings()}catch(error){console.error('8aPDF appearance setup failed; study library will still start',error)}$('#profileBtn').textContent=state.name[0].toUpperCase();
 function openSettings(){closeCommand();$('#settingsPanel').classList.add('open');renderPalette();$('#settingsPanel').setAttribute('aria-hidden','false');$('#drawerMask').classList.add('open')}
 function closeSettings(){ $('#settingsPanel').classList.remove('open');$('#settingsPanel').setAttribute('aria-hidden','true');$('#drawerMask').classList.remove('open') }
-$('#settingsBtn').onclick=openSettings;$('#closeSettings').onclick=closeSettings;$('#saveSettings').onclick=()=>{closeSettings();toast('Appearance saved on this device')};$('#drawerMask').onclick=closeSettings;$('#resetSettings').onclick=()=>{settings={...defaults};setSettings();window.__8apdfUltraLow?.setMode('auto');toast('Default appearance restored')};
+$('#settingsBtn').onclick=openSettings;$('#closeSettings').onclick=closeSettings;$('#saveSettings').onclick=()=>{closeSettings();toast('Appearance saved on this device')};$('#drawerMask').onclick=closeSettings;$('#resetSettings').onclick=()=>{settings={...defaults};document.dispatchEvent(new Event('8apdf:palette-customized'));setSettings();window.__8apdfUltraLow?.setMode('auto');toast('Default appearance restored')};
 $$('[data-density-choice]').forEach(b=>b.onclick=()=>{settings.density=b.dataset.densityChoice;setSettings()});$$('[data-card-choice]').forEach(b=>b.onclick=()=>{settings.layout=b.dataset.cardChoice;setSettings()});
 for(const [id,key] of [['sidebarToggle','sidebar'],['readingToggle','reading'],['motionToggle','motion'],['largeTextToggle','large'],['contrastToggle','contrast']])$('#'+id).onchange=e=>{settings[key]=e.target.checked;setSettings()};
-$('#compactToggle').onchange=e=>{settings.density=e.target.checked?'compact':'comfortable';setSettings()};$('#fontRange').oninput=e=>{settings.fontSize=+e.target.value;setSettings()};$('#themeShortcut').onclick=()=>{settings.theme=selectedTheme().tone==='light'?'pure-black':'light';setSettings()};
+$('#compactToggle').onchange=e=>{settings.density=e.target.checked?'compact':'comfortable';setSettings()};$('#fontRange').oninput=e=>{settings.fontSize=+e.target.value;setSettings()};$('#themeShortcut').onclick=()=>{settings.theme=effectiveTheme().tone==='light'?'pure-black':'light';document.dispatchEvent(new Event('8apdf:palette-customized'));setSettings()};
 function closeModal(){$('#modal').classList.remove('open');$('#modal').setAttribute('aria-hidden','true');document.body.classList.remove('no-scroll')}
 function showModal(title,html,actions=''){$('#modalTitle').textContent=title;$('#modalContent').innerHTML=html;$('#modalActions').innerHTML=actions;$('#modal').classList.toggle('announcement-modal',!!$('#modalContent').querySelector('.intelligent-notice'));$('#modal').classList.add('open');$('#modal').setAttribute('aria-hidden','false');document.body.classList.add('no-scroll')}
 $('#modalClose').onclick=closeModal;$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
