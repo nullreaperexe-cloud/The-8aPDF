@@ -3,10 +3,10 @@
 const root=document.documentElement,host=document.getElementById('limitedAura'),media=matchMedia('(prefers-reduced-motion: reduce)');
 const active=()=>root.dataset.uiMode==='studio'&&root.dataset.tone==='dark';
 const canAnimate=()=>active()&&!media.matches&&root.dataset.motion!=='off'&&root.dataset.ultraLow!=='on';
-let frame,observer,raf=0;
+let frame,observer,raf=0,auraScheduled=false;
 const revealed=new Set();
 const tracked=new WeakSet(),pending=new Set();
-const targetSelector='.limited-nav,.limited-hero-intro .animate-on-scroll,#home .feature-strip>.feature,#crimsonLiveSummary>.crimson-live-stat,#library .section-heading,#library .school-term-toolbar,#announcements .section-heading,#experienceHub .experience-heading,#experienceHub .experience-tile,#newSchoolPlanner>.widget,#pdfGrid>.pdf-card,#announcementGrid>.notice-card,.studio-preview-links,.footer-grid>div';
+const targetSelector='#home .feature-strip>.feature,#crimsonLiveSummary>.crimson-live-stat,#library .section-heading,#library .school-term-toolbar,#announcements .section-heading,#experienceHub .experience-heading,#experienceHub .experience-tile,#newSchoolPlanner>.widget,#pdfGrid>.pdf-card,#announcementGrid>.notice-card,.studio-preview-links,.footer-grid>div';
 function identity(el){const action=el.querySelector('[data-pdf][data-id],[data-ann],[data-bookmark]');const id=action&&[action.dataset.id,action.dataset.ann,action.dataset.bookmark].find(Boolean);return id?(el.classList.contains('notice-card')?'notice:':'pdf:')+id:null}
 function reveal(el){el.classList.add('animate');const k=identity(el);if(k)revealed.add(k);observer?.unobserve(el);pending.delete(el)}
 function scan(){
@@ -18,19 +18,19 @@ function scan(){
   if(el.matches('.limited-hero-intro .animate-on-scroll'))el.classList.remove('animate-on-scroll');
   const key=identity(el);
   // Each new card gets an entrance, even when the catalogue was repainted before scrolling.
-  if(key&&revealed.has(key)&&!el.matches('#pdfGrid>.pdf-card,#announcementGrid>.notice-card'))continue;
+  if(key&&revealed.has(key)){el.classList.add('animate');continue;}
   const parent=el.parentElement;const n=groups.get(parent)||0;groups.set(parent,n+1);
-  el.style.setProperty('--limited-delay',Math.min(.72,.12*(n+1))+'s');
+  el.style.setProperty('--limited-delay',Math.min(.12,.04*n)+'s');
   el.classList.add('limited-reveal');pending.add(el);observer.observe(el);
  }
 }
 function schedule(){if(!raf&&observer)raf=requestAnimationFrame(scan)}
 function update(){
- if(canAnimate()&&!frame&&host){frame=document.createElement('iframe');frame.title='Decorative animated background';frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');frame.setAttribute('sandbox','allow-scripts');frame.src='/features/limited-aura.html';host.append(frame)}
+ if(canAnimate()&&!frame&&host&&!auraScheduled){auraScheduled=true;const start=()=>{auraScheduled=false;if(!canAnimate()||frame)return;const next=document.createElement('iframe');next.title='Decorative animated background';next.tabIndex=-1;next.setAttribute('aria-hidden','true');next.setAttribute('sandbox','allow-scripts');next.style.background='#000';next.addEventListener('load',()=>{next.dataset.loaded='true'},{once:true});next.src='/features/limited-aura.html?v=dark-start-1';frame=next;host.append(next)};requestAnimationFrame(()=>requestAnimationFrame(()=>{if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:700});else setTimeout(start,100)}))}
  if(!canAnimate()&&frame){frame.remove();frame=null}
  if(!canAnimate()){delete root.dataset.limitedMotion;observer?.disconnect();observer=null;document.querySelectorAll('.limited-reveal').forEach(reveal);return}
  if(observer||!('IntersectionObserver' in window))return;
- observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)reveal(e.target)},{threshold:.08,rootMargin:'0px 0px -5% 0px'});
+ observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)reveal(e.target)},{threshold:.01,rootMargin:'0px 0px 70px 0px'});
  root.dataset.limitedMotion='on';scan();
 }
 const nav=document.querySelector('.limited-nav'), menu=nav?.querySelector('[data-limited-click="studioSidebarToggle"]');
