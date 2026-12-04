@@ -2,7 +2,7 @@
 
 <html id="limited-ui" data-ui-mode="studio" data-density="comfortable" data-fluid="on" data-glass="on" data-layout="grid" data-motion="on" data-onboard="complete" data-theme="pure-black" data-tone="dark" lang="en">
 <head>
-<meta content="#050304" name="theme-color"/>
+<meta content="#000000" name="theme-color"/>
 <meta name="color-scheme" content="dark light">
 <script id="8apdf-ui-early">
 document.documentElement.dataset.crimsonUi='on';
@@ -11,7 +11,7 @@ document.documentElement.dataset.crimsonUi='on';
  const root=document.documentElement;root.dataset.apBoot='1';
  const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}};
  const studio=()=>{try{return localStorage.getItem('8apdf_ui_mode_v1')!=='classic'}catch{return true}};
- const preferred=()=>{if(!studio())return null;const t=read('8apdf_ws_v4_preferences').theme||'pure-black';return t==='original'?null:t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'pure-black'):t==='light'?'light':'pure-black'};
+ const preferred=()=> 'pure-black';
  window.__8apdfThemePreference=preferred;
  const advanced=read('8apdf_classic_glass_settings_v2');
  const prefs=read('8apdf_ws_v4_preferences');
@@ -45,9 +45,9 @@ document.documentElement.dataset.crimsonUi='on';
  root.dataset.ultraLow=choice==='on'?'on':'off';
 })();
 /* ULTRA LOW BOOT END */
-try{document.documentElement.dataset.uiMode=localStorage.getItem('8apdf_ui_mode_v1')==='classic'?'classic':'studio';document.documentElement.dataset.studioNav='closed'}catch{document.documentElement.dataset.uiMode='studio';document.documentElement.dataset.studioNav='closed'}
+document.documentElement.dataset.uiMode='studio';document.documentElement.dataset.studioNav='closed';document.documentElement.dataset.novaUi='off';try{localStorage.setItem('8apdf_ui_mode_v1','studio');localStorage.setItem('8apdf_optional_novaos_v1','0')}catch{}
 /* Before first paint, pick the exact existing overlay; do not show the hero underneath. */
-try{const read=k=>{for(const kind of ['localStorage','sessionStorage']){try{const value=window[kind].getItem(k)?.trim();if(value)return value}catch{}}return ''};const n=read('eightapdf_user_name_v2')||read('eightapdf_user_name');if(n)delete document.documentElement.dataset.entryPending;else document.documentElement.dataset.entryPending='name'}catch{document.documentElement.dataset.entryPending='name'}
+delete document.documentElement.dataset.entryPending;
 setTimeout(()=>{if(!document.documentElement.dataset.entryPending)return;document.getElementById('welcomeScreen')?.classList.remove('show');delete document.documentElement.dataset.entryPending},12000);
 </script>
 <style id="8apdf-ultra-low-first-paint">html[data-ultra-low="on"]{--duration:0ms!important;--fluid-speed:0ms!important;scroll-behavior:auto!important}
@@ -619,7 +619,7 @@ html[data-motion="off"] #welcomeScreen::after{animation:none!important}/* first-
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 
-<script defer src="/name-onboarding.js?v=optional-20261204"></script>
+<script defer src="/name-onboarding.js?v=limited4"></script>
 
 
 <script defer src="/announcement-format.js?v=20261030"></script>
@@ -665,7 +665,7 @@ body.pdf-ai-open{overflow:hidden!important}.pdf-ai-layer button:focus-visible{ou
 @media(max-width:600px){.pdf-ai-pane{width:100%;border-left:0}.pdf-ai-top{padding:15px}.pdf-ai-feed{padding:17px 14px}.pdf-ai-bottom{padding-inline:11px}}
 @media(prefers-reduced-motion:reduce){.pdf-ai-pane,.pdf-ai-message,.my-short-links{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="/features/study-chat.css?v=20261125-2">
+<link rel="stylesheet" href="/features/study-chat.css?v=limited4">
 <style id="8apdf-compact-term-airy-mobile">
 /* Intentionally only visual: existing term filtering and persisted selection stay unchanged. */
 html #schoolTermBar.school-term-toolbar {
@@ -975,8 +975,9 @@ html[data-ap-boot]{scroll-behavior:auto!important}
 html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSidebar,html[data-ap-boot] .hero,html[data-ap-boot] .hero-inner,html[data-ap-boot] .studio-side-link,html[data-ap-boot] .pdf-card,html[data-ap-boot] .notice-card{transition:none!important;scroll-behavior:auto!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="/features/limited-ui.css?v=3">
+<link rel="stylesheet" href="/features/limited-ui.css?v=4">
 <script defer src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
+<link rel="stylesheet" href="/features/limited-workspace.css?v=4">
 </head>
 <body><div id="crimsonSky" aria-hidden="true"><i class="crimson-grid"></i><i class="crimson-orb"></i><i class="crimson-star"></i><i class="crimson-star two"></i></div><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
 <div class="welcome-content">
@@ -1033,7 +1034,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <header class="top-shell shell"><div class="top-nav">
 
 <a aria-label="8aPDF home" class="brand" href="#home"><span class="anime-logo-mark anime-top-logo" aria-hidden="true"></span><span>8aPDF</span></a>
-<nav aria-label="Primary navigation" class="nav-links"><button class="nav-link active" data-go="home">Home</button><button class="nav-link" data-go="library">Study Material</button><button class="nav-link" data-go="announcements">Teacher Messages</button><button class="nav-link" data-go="timetable">Timetable</button><a href="/database" class="nav-link">Live Database</a></nav>
+<nav aria-label="Primary navigation" class="nav-links"><button class="nav-link active" data-go="home">Home</button><button class="nav-link" data-go="library">Study Material</button><button class="nav-link" data-go="announcements">Announcements</button><button class="nav-link" data-go="timetable">Timetable</button></nav>
 <div class="nav-right"><button aria-label="Open smart search" class="top-search" id="topSearch"><span style="display:flex;align-items:center;gap:8px"><svg><use href="#i-search"></use></svg>Search anything...</span><kbd>⌘ K</kbd></button><button aria-label="Notifications" class="round-btn" id="notificationsBtn" title="Notifications"><svg><use href="#i-bell"></use></svg></button><button aria-label="Toggle light and dark" class="round-btn" id="themeShortcut" title="Switch dark and light"><svg><use href="#i-moon"></use></svg></button><button aria-label="Open settings" class="round-btn" id="settingsBtn" title="Customize experience"><svg><use href="#i-settings"></use></svg></button><button aria-label="Edit profile" class="avatar" id="profileBtn" title="Your profile">S</button><button aria-label="Open menu" class="round-btn menu-toggle" id="menuBtn" title="Menu"><svg><use href="#i-menu"></use></svg></button></div>
 </div></header>
 
@@ -1045,8 +1046,8 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
     <button type="button" data-go="home" class="studio-side-link active" aria-label="Home"><svg><use href="#i-home"/></svg><span>Home</span></button>
     <button type="button" data-go="library" class="studio-side-link" aria-label="PDF Library"><svg><use href="#i-file"/></svg><span>Study Material</span></button>
     <button type="button" data-go="latest" class="studio-side-link" aria-label="Latest PDFs"><svg><use href="#i-clock"/></svg><span>Latest Uploads</span></button>
-    <button type="button" data-go="announcements" class="studio-side-link" aria-label="Announcements"><svg><use href="#i-megaphone"/></svg><span>Teacher Messages</span></button>
-    <a href="/database" class="studio-side-link" aria-label="Live Database"><svg><use href="#i-file"/></svg><span>Live Database</span></a>
+    <button type="button" data-go="announcements" class="studio-side-link" aria-label="Announcements"><svg><use href="#i-megaphone"/></svg><span>Announcements</span></button>
+    
     <button type="button" data-go="saved" class="studio-side-link" aria-label="Saved PDFs"><svg><use href="#i-bookmark"/></svg><span>Saved PDFs</span></button>
   </div>
   <div class="studio-nav-group studio-friends-group"><span class="studio-nav-caption">CONNECT</span><a href="/chat" class="studio-side-link" aria-label="Chat with your friends"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11.5a7.8 7.8 0 0 1-8.1 7.5 9.2 9.2 0 0 1-3.5-.7L4 20l1.1-4.4A7.2 7.2 0 0 1 4 11.5 7.8 7.8 0 0 1 12 4a7.8 7.8 0 0 1 8 7.5Z"/></svg><span>Chat with Your Friends</span><kbd>NEW</kbd></a></div>
@@ -1054,7 +1055,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
   <div class="studio-nav-group studio-subject-group"><span class="studio-nav-caption">SUBJECTS</span><div class="studio-subject-list" id="studioSubjects" aria-label="Filter PDFs by subject"></div></div>
   <div class="studio-nav-group studio-nav-secondary"><span class="studio-nav-caption">TOOLS &amp; SUPPORT</span>
     <button type="button" data-go="timetable" class="studio-side-link" aria-label="Timetable"><svg><use href="#i-calendar"/></svg><span>Timetable</span></button>
-    <button type="button" id="studioFocusLink" class="studio-side-link" aria-label="Focus Studio"><svg><use href="#i-clock"/></svg><span>Focus Studio</span></button>
+    
     <button type="button" id="studioShortLinksLink" class="studio-side-link" aria-label="My Short Links"><svg><use href="#i-share"/></svg><span>My Short Links</span></button>
 <button type="button" data-go="tasks" class="studio-side-link" aria-label="Automatic school To-Do"><svg><use href="#i-bookmark"/></svg><span>Auto To-Do</span></button>
     <button type="button" data-go="zip" class="studio-side-link" aria-label="Export PDF ZIP"><svg><use href="#i-download"/></svg><span>Download PDFs as ZIP</span></button>
@@ -1072,11 +1073,11 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
   <button type="button" data-go="home" class="studio-mobile-item active"><svg><use href="#i-home"/></svg><span>Home</span></button>
   <button type="button" data-go="library" class="studio-mobile-item"><svg><use href="#i-file"/></svg><span>PDFs</span></button>
   <button type="button" id="studioMobileSearch" class="studio-mobile-item"><svg><use href="#i-search"/></svg><span>Search</span></button>
-  <button type="button" data-go="announcements" class="studio-mobile-item"><svg><use href="#i-megaphone"/></svg><span>Updates</span></button>
+  <button type="button" data-go="announcements" class="studio-mobile-item"><svg><use href="#i-megaphone"/></svg><span>Announcements</span></button>
   <button type="button" id="studioMobileMore" class="studio-mobile-item"><svg><use href="#i-menu"/></svg><span>More</span></button>
 </nav>
 <div class="studio-more-panel" id="studioMorePanel" hidden><div class="studio-more-title">Quick navigation <button type="button" id="studioCloseMore" aria-label="Close quick navigation">×</button></div>
-  <button type="button" data-open-friends-chat>Chat with Your Friends</button><button type="button" data-go="tasks">Study To-Do</button><button type="button" data-go="saved">Saved PDFs</button><button type="button" data-go="timetable">Timetable</button><button type="button" id="studioMobileDriveMusic">♫ Music Library</button><button type="button" id="studioMoreFocus">Focus Studio</button><button type="button" id="studioMoreLinks">My Short Links</button><a href="/database" style="display:block;padding:12px;color:inherit;text-decoration:none" aria-label="Live Database">Live Database</a><button type="button" data-go="settings">Customize & UI styles</button><button type="button" data-go="about">About 8aPDF & Automation</button>
+  <button type="button" data-open-friends-chat>Chat with Your Friends</button><button type="button" data-go="tasks">Study To-Do</button><button type="button" data-go="saved">Saved PDFs</button><button type="button" data-go="timetable">Timetable</button><button type="button" id="studioMobileDriveMusic">♫ Music Library</button><button type="button" id="studioMoreLinks">My Short Links</button><button type="button" data-go="settings">Settings</button><button type="button" data-go="about">About 8aPDF</button>
 </div>
 <div class="aura-background-component" id="limitedAura" aria-hidden="true"></div>
 <header class="limited-nav" aria-label="8aPDF navigation">
@@ -1084,7 +1085,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
   <nav class="limited-pill" aria-label="Primary navigation">
     <button class="nav-link active" data-go="home">Home</button><button class="nav-link" data-go="library">PDFs</button><button class="nav-link" data-go="announcements">Announcements</button><button class="nav-link" type="button" data-limited-tests>Tests</button><button class="nav-link" data-go="timetable">Timetable</button>
   </nav>
-  <div class="limited-utils"><button type="button" data-limited-click="topSearch" aria-label="Search"><iconify-icon icon="solar:magnifer-linear"></iconify-icon><span>Search</span></button><button type="button" data-limited-click="studioAssistantLink" aria-label="AI Assistant"><iconify-icon icon="solar:magic-stick-3-linear"></iconify-icon><span>AI</span></button><button type="button" data-limited-click="settingsBtn" aria-label="Settings"><iconify-icon icon="solar:settings-linear"></iconify-icon><span>Settings</span></button><button type="button" data-limited-click="crimsonThemeToggle" aria-label="Toggle theme"><iconify-icon icon="solar:sun-linear"></iconify-icon></button><button type="button" data-limited-click="studioSidebarToggle" aria-controls="studioSidebar" aria-expanded="false" aria-label="Open full navigation"><iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon><span>Menu</span></button></div>
+  <div class="limited-utils"><button type="button" data-limited-click="topSearch" aria-label="Search"><iconify-icon icon="solar:magnifer-linear"></iconify-icon><span>Search</span></button><button type="button" data-limited-click="studioAssistantLink" aria-label="AI Assistant"><iconify-icon icon="solar:magic-stick-3-linear"></iconify-icon><span>AI</span></button><button type="button" data-limited-click="settingsBtn" aria-label="Settings"><iconify-icon icon="solar:settings-linear"></iconify-icon><span>Settings</span></button><button type="button" data-limited-click="studioSidebarToggle" aria-controls="studioSidebar" aria-expanded="false" aria-label="Open full navigation"><iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon><span>Menu</span></button></div>
 </header>
 <main>
 <section class="hero" id="home"><div class="shell hero-inner"><div class="premium-hero-scene"><div class="premium-hero-copy"><div class="limited-hero-intro"><div class="limited-badge animate-on-scroll"><span></span> THE NEXT GENERATION STUDY PLATFORM</div><h1 class="limited-title animate-on-scroll">Everything you need.<br><span>One place to study.</span></h1><p class="limited-lead animate-on-scroll">Access your study materials, teacher announcements, upcoming tests, and powerful AI study tools — all in one seamless experience.</p><div class="limited-actions animate-on-scroll"><button type="button" class="limited-cta limited-primary" data-go="library"><span class="limited-cta-text"><span>Explore Library</span><span aria-hidden="true">Start Learning</span></span><iconify-icon icon="solar:arrow-right-linear"></iconify-icon></button><button type="button" class="limited-cta" data-go="announcements"><span class="limited-cta-text"><span>Latest Announcements</span><span aria-hidden="true">Stay Updated</span></span><iconify-icon icon="solar:arrow-right-linear"></iconify-icon></button></div></div><div class="crimson-hero-display" role="heading" aria-level="1"><span class="crimson-title-top">Study Intelligence</span><span class="crimson-title-bottom">for the <span class="crimson-future">Future<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q50 11 100 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></span></div><div id="studyTypingHeadline" class="premium-welcome study-typing-heading crimson-inline-typing" aria-label="Live study updates"><span id="premiumWelcome"><span id="studyTypingText" aria-hidden="true">Welcome</span><span class="study-typing-caret" aria-hidden="true"></span></span></div><p class="hero-description">Access high-quality PDFs, notes, circulars and announcements —<br class="desktop-only"/> all in one place. Simple. Organized. Always Updated.</p><form class="big-search" id="searchForm" role="search"><svg><use href="#i-search"></use></svg><input aria-label="Search study materials" autocomplete="off" id="searchInput" placeholder="Search PDFs, notes, subjects or announcements..." type="search"/><span class="shortcut">⌘ K</span><button aria-label="Search" class="search-submit" type="submit"><svg><use href="#i-arrow"></use></svg></button></form></div><span class="premium-hero-note" aria-hidden="true">A BRIGHTER<br/>TOMORROW<br/>BUILDS TODAY.</span></div>
@@ -1154,7 +1155,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
  <div class="studio-placeholder"><span>🔗</span><div><strong>Your public short links, in one place.</strong><p>On the live website you'll be able to open, copy, share and delete links. A local HTML file cannot access your live Vercel database.</p></div><button type="button" id="studioLinksBack">Back to library</button></div>
 </section>
 </main>
-<footer class="footer" id="about"><div class="shell"><div class="footer-grid"><div><a class="brand" href="#home"><span class="anime-logo-mark anime-footer-logo" aria-hidden="true"></span>8aPDF</a><p>Your trusted source for school study materials, circulars and important announcements.</p></div><div><h4>Quick Links</h4><a class="footer-link" href="#home">Home</a><a class="footer-link" href="#library">Study Material</a><a class="footer-link" data-go="announcements" href="#announcements">Announcements</a><a class="footer-link" data-go="timetable" href="#">Timetable</a><a class="footer-link" data-go="about" href="#about">About</a></div><div><h4>Help &amp; Support</h4><a class="footer-link" href="#library">How to Download</a><a class="footer-link" href="#" id="supportLink">Report an Issue</a><a class="footer-link" href="/about">About 8aPDF</a><a class="footer-link" data-go="settings" href="#">Appearance Settings</a></div><div><h4>Stay Updated</h4><p>Turn on notifications for newly added PDFs while the website is open.</p><button class="solid" id="footerBell">Notification Settings</button></div></div><div class="footer-bottom"><span>© <span id="year"></span> 8aPDF. All rights reserved.</span><span>Made for Students · Full-Site Themes Preview</span></div></div></footer>
+<footer class="footer" id="about"><div class="shell"><div class="footer-grid"><div><a class="brand" href="#home"><span class="anime-logo-mark anime-footer-logo" aria-hidden="true"></span>8aPDF</a><p>Your trusted source for school study materials, circulars and important announcements.</p></div><div><h4>Quick Links</h4><a class="footer-link" href="#home">Home</a><a class="footer-link" href="#library">Study Material</a><a class="footer-link" data-go="announcements" href="#announcements">Announcements</a><a class="footer-link" data-go="timetable" href="#">Timetable</a><a class="footer-link" data-go="about" href="#about">About</a></div><div><h4>Help &amp; Support</h4><a class="footer-link" href="#library">How to Download</a><a class="footer-link" href="#" id="supportLink">Report an Issue</a><a class="footer-link" href="/about">About 8aPDF</a><a class="footer-link" data-go="settings" href="#">Appearance Settings</a></div><div><h4>Study workspace</h4><p>Explore the library, announcements and study tools at your own pace.</p><button class="solid" id="footerBell" hidden>Notification Settings</button></div></div><div class="footer-bottom"><span>© <span id="year"></span> 8aPDF. All rights reserved.</span><span>Made for Students · Full-Site Themes Preview</span></div></div></footer>
 <div class="drawer-mask" id="drawerMask"></div>
 <aside aria-hidden="true" aria-label="Customize Experience" role="dialog" aria-modal="true" class="settings" id="settingsPanel"><nav class="setting-nav" id="settingsNav" aria-label="Settings categories">
  <div class="setting-nav-brand"><span class="setting-nav-logo anime-logo-mark" aria-hidden="true"></span><span><strong>8aPDF</strong><small>Preferences</small></span></div>
@@ -1170,12 +1171,12 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 </nav>
 <div class="setting-page-main"><div class="setting-heading"><div class="settings-page-title"><small>8aPDF / Personal</small><strong id="settingsPageTitle">General</strong><p id="settingsPageSubtitle">Choose your preferred workspace and everyday layout.</p></div><button aria-label="Close settings" class="round-btn" id="closeSettings"><svg><use href="#i-x"></use></svg></button></div><div class="setting-body">
 
-<div class="setting-group studio-ui-setting" id="studioUiSetting">
+<div class="setting-group studio-ui-setting" id="studioUiSetting" hidden>
  <div class="palette-title"><span class="setting-label">Website Layout</span><span class="palette-count">TWO INTERFACES</span></div>
  <p class="setting-explainer">Switch between the new clean sidebar workspace and the original Classic 8aPDF look. All your PDFs and tools stay available.</p>
  <div class="studio-mode-picker" role="group" aria-label="Website layout">
   <button type="button" data-set-ui="studio" aria-pressed="true"><strong>New Workspace</strong><small>Sidebar · focused · familiar</small></button>
-  <button type="button" data-set-ui="classic" aria-pressed="false"><strong>Classic 8aPDF</strong><small>Original navigation and layout</small></button>
+  
  </div>
 </div>
 <div class="setting-group" id="liquidGlassGroup">
@@ -1247,10 +1248,10 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
-<script defer src="/features/app-core.js?v=theme-lock-20261204-card-date-order"></script>
+<script defer src="/features/app-core.js?v=limited4"></script>
 
-<script id="8apdf-experience-script" defer src="/features/study-experience.js?v=performance-20261030"></script>
-<script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=performance-20261030"></script>
+<script id="8apdf-experience-script" defer src="/features/study-experience.js?v=limited4"></script>
+<script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=limited4"></script>
 <script id="8apdf-local-share-preview">
 (()=>{'use strict';
  if(!['file:','about:'].includes(location.protocol))return;
@@ -1320,7 +1321,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <div class="pdf-ai-main">
   <div class="pdf-ai-top"><button type="button" class="ai-nav-menu" id="pdfAiNavToggle" aria-label="Toggle AI navigation" aria-expanded="false">☰</button><span class="pdf-ai-avatar" aria-hidden="true">✦</span><div><h2 id="pdfAiHeading">8aPDF Study AI</h2><p id="pdfAiState">Instant local search · zero Groq calls</p></div><button type="button" id="pdfAiClose" class="pdf-ai-close" aria-label="Close AI finder">×</button></div>
   <div class="pdf-ai-feed" id="pdfAiFeed" role="log" aria-live="polite" aria-relevant="additions">
-   <div class="pdf-ai-welcome" id="pdfAiWelcome"><span class="ai-welcome-logo anime-logo-mark" aria-hidden="true"></span><span class="ai-welcome-kicker">8aPDF · YOUR STUDY ASSISTANT</span><h1>How can I help you study?</h1><p>Find PDFs, ask about teacher messages, upcoming tests and notebook submissions. Instant local answers. Enable Thinking only when you want Groq assistance.</p><div class="pdf-ai-quick" id="pdfAiQuick"><button type="button" data-ai-prompt="Science chapter 3">Science Ch 3</button><button type="button" data-ai-prompt="Latest Computer PDFs">Computer PDFs</button><button type="button" data-ai-prompt="Hindi Term 2 PDFs">Hindi Term 2</button><button type="button" data-ai-prompt="Which test is coming next?">Upcoming Test</button><button type="button" data-ai-prompt="Any notebook submissions coming up?">Notebook Submission</button><button type="button" data-ai-prompt="Show latest teacher announcements">Teacher Messages</button></div></div>
+   <div class="pdf-ai-welcome" id="pdfAiWelcome"><span class="ai-welcome-logo anime-logo-mark" aria-hidden="true"></span><span class="ai-welcome-kicker">8aPDF / STUDY INTELLIGENCE</span><h1>Make learning<br><span>feel effortless.</span></h1><p>Find school resources, understand a topic, or solve a question. Your study tools, in one intelligent workspace.</p><div class="pdf-ai-quick" id="pdfAiQuick"><button type="button" data-ai-prompt="Science chapter 3">Science Ch 3</button><button type="button" data-ai-prompt="Latest Computer PDFs">Computer PDFs</button><button type="button" data-ai-prompt="Hindi Term 2 PDFs">Hindi Term 2</button><button type="button" data-ai-prompt="Which test is coming next?">Upcoming Test</button><button type="button" data-ai-prompt="Any notebook submissions coming up?">Notebook Submission</button><button type="button" data-ai-prompt="Show latest teacher announcements">Teacher Messages</button></div></div>
   </div>
   <div class="pdf-ai-bottom"><form class="pdf-ai-compose" id="pdfAiForm"><textarea id="pdfAiInput" rows="1" maxlength="400" placeholder="Ask about PDFs, tests, homework and teacher messages…" aria-label="Ask 8aPDF Study AI"></textarea><button class="pdf-ai-submit" type="submit" aria-label="Send question">➜</button></form><p class="pdf-ai-caption" id="pdfAiHint">Local Finder · no Groq requests</p></div>
  </div>
@@ -1329,7 +1330,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script id="8apdf-chatbot-client" defer src="/features/ai-chat-client.js?v=thinking-20261125-v2"></script>
 
 <script defer src="/features/study-chat.js?v=20261125-2"></script>
-<script id="8apdf-workspace-navigation" defer src="/features/workspace-navigation.js?v=manual-only-20261204"></script>
+<script id="8apdf-workspace-navigation" defer src="/features/workspace-navigation.js?v=limited4"></script>
 
 <script id="8apdf-page-router" defer src="/features/page-router.js?v=performance-20261030"></script>
 
@@ -1341,17 +1342,17 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 
 
 
-<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=theme-lock-20261204"></script>
+<script id="8apdf-school-planner" defer src="/features/school-planner.js?v=performance-20261030"></script><script defer src="/timetable-tracker.js?v=approved-20261011v1"></script><script defer src="/compact-notices.js?v=20261013-cycle"></script><script defer src="/study-typing.js?v=daily-intro-20261030-v1"></script><script defer src="/study-intelligence.js?v=compact-20261013"></script><script defer src="/workspace-upgrade.js?v=limited4"></script>
 
 <script id="8apdf-friends-launch">document.addEventListener('click',function(event){if(event.target.closest('[data-open-friends-chat]'))location.assign('/chat')});</script>
 
 <script defer src="/site-polish.js?v=unread-stable-20261013"></script><script defer src="/test-recognition-client.js?v=20261013"></script><script defer src="/push-notifications.js?v=20261017-lockscreen-v2"></script>
 
-<script defer src="/premium-workspace.js?v=next-day-label-20261103"></script>
-<script defer src="/workspace-pages.js?v=20261017-chat-fullbleed"></script>
+<script defer src="/premium-workspace.js?v=limited4"></script>
+<script defer src="/workspace-pages.js?v=limited4"></script>
 <script defer src="/school-calendar-client.js?v=calendar-day1-20261104"></script>
 <!-- Native MP3 background player: saved song selection and ordered three-track playlist. -->
-<script defer src="/drive-music.js?v=manual-only-20261204"></script>
+<script defer src="/drive-music.js?v=limited4"></script>
 
 <script defer src="/music-launch.js?v=1"></script>
 <script defer src="/features/static-cache-register.js?v=perf-20261030"></script>
@@ -1361,6 +1362,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/crimson-v6-motion.js?v=stable-refresh-20261204"></script><script defer src="/crimson-v8-overview.js?v=red-nextday-20261116"></script>
 
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
-<script defer src="/features/limited-ui.js?v=3"></script>
+<script defer src="/features/limited-ui.js?v=4"></script>
+<script defer src="/features/limited-workspace.js?v=4"></script>
 </body>
 </html>

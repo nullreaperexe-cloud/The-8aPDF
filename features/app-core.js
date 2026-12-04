@@ -167,11 +167,11 @@ function effectiveTheme(override=window.__8apdfThemePreference?.()){
  return override==='light'||override==='pure-black'?allThemes.find(t=>t.id===override):selectedTheme();
 }
 function applySitePalette(override=window.__8apdfThemePreference?.()){
- const t=effectiveTheme(override),root=document.documentElement;
+ const t=effectiveTheme('pure-black'),root=document.documentElement;
  if(root.dataset.theme!==t.id)root.dataset.theme=t.id;if(root.dataset.tone!==t.tone)root.dataset.tone=t.tone;if(root.style.colorScheme!==t.tone)root.style.colorScheme=t.tone;
  const values=paletteFor(t);
  paletteVars.forEach(key=>{if(root.style.getPropertyValue(key)!==values[key])root.style.setProperty(key,values[key])});
- const canvas=root.dataset.uiMode==='studio'?(t.tone==='light'?'#f8f5f7':'#050304'):values['--bg'];
+ const canvas='#000000';
  if(root.style.backgroundColor!==canvas)root.style.backgroundColor=canvas;
  const meta=document.querySelector('meta[name="theme-color"]');if(meta&&meta.content!==canvas)meta.content=canvas;
  const label=$('#selectedThemeName');if(label&&label.textContent!==t.name)label.textContent=t.name;
@@ -496,37 +496,9 @@ $('#recentWidget').onclick=e=>{let b=e.target.closest('[data-openpdf]');if(!b)re
 function showLibrary(){ $('#library').style.display='';$('#announcements').style.display='none';$$('[data-go]').forEach(x=>{if(x.classList.contains('nav-link'))x.classList.toggle('active',x.dataset.go==='library')}) }
 function showAnnouncements(){ $('#announcements').style.display='';$('#library').style.display='none';renderAnnouncements();scrollToSection('#announcements');$$('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.go==='announcements')) }
 
-function showAbout8aPDF(){
- const features=[
- ['📚 PDF Study Library','Browse school materials by subject, search for topics, and filter by Term 1 or Term 2.'],
- ['🔍 Fast Search','Find titles, subjects and chapters using the library search and shortcuts.'],
- ['🤖 AI PDF Finder','Ask for school PDFs in a dedicated chat workspace; local matches work without a paid AI request. Optional Groq assistance depends on server setup.'],
- ['📄 Preview & Download','Open a PDF preview, download it, or share it directly from its study-material card.'],
- ['🔗 Smart Share & Short Links','Choose the original PDF link or create a custom short URL. Your browser can manage its own newly created short links.'],
- ['📢 School Announcements','See published school notices, updates, events and circulars in one place.'],
- ['📅 School Timetable','View the six-day rotating timetable in a readable interactive table.'],
- ['🔖 Bookmarks & Recent PDFs','Save useful materials and return to recently opened items on this device.'],
- ['⏱ Focus Studio','Use focus sessions, revision tools and personal study goals with progress kept locally.'],
- ['🎨 Personalize Your Workspace','Switch Studio/Classic layouts, dark/light palettes, Liquid Glass, typography and accessibility preferences.'],
- ['🔔 Optional Notifications','Choose whether to allow website notifications when your browser supports them.']
- ];
- const cards=features.map(([title,desc])=>'<article class="about-feature"><strong>'+title+'</strong><p>'+desc+'</p></article>').join('');
- const content='<div class="about-8apdf">'+
- '<div class="about-hero"><span class="about-eyebrow">8aPDF · YOUR STUDY WORKSPACE</span>'+
- '<h3>Everything you need to study, in one place.</h3>'+
- '<p>Made for students: a searchable school library, announcements, a real timetable, flexible themes and helpful study tools.</p></div>'+
- '<div class="about-section-label">WEBSITE FEATURES</div><div class="about-feature-grid">'+cards+'</div>'+
- '<div class="about-automation"><span class="about-eyebrow">AUTOMATED SCHOOL UPDATES</span>'+
- '<h3>Designed for round-the-clock monitoring.</h3>'+
- '<p>Our EduSecure GitHub workflow is configured to check for updates approximately every 5 minutes while its worker runs, with an hourly backup schedule and automatic hand-off between worker runs. Actual availability depends on GitHub Actions and successful workflow runs.</p>'+
- '<div class="about-automation-actions"><a class="about-automation-button" href="https://github.com/nullreaperexe-cloud/edusecure-pdf-sync/actions/workflows/sync.yml" target="_blank" rel="noopener noreferrer">↗ View Automation Runs on GitHub</a>'+
- '<span>Public workflow history lets you inspect runs and their results. A configured schedule alone does not guarantee 100% uptime.</span></div></div>'+
- '</div>';
- const closeSidebar=document.getElementById('studioSidebarClose');
- if(document.documentElement.dataset.studioMobileMenu==='open'&&closeSidebar)closeSidebar.click();
- showModal('About 8aPDF',content);
-}
-function nav(go){closeSettings();if(go==='tasks'){window.__8apdfOpenTasks?.();return}if(go==='zip'){window.__8apdfZipExport?.();return}if(go==='about'){showAbout8aPDF();return}if(go==='timetable'){showTimetable();return}if(go==='settings'){openSettings();return}if(go==='announcements'){showAnnouncements();return}if(go==='saved'){showLibrary();state.savedOnly=true;state.filter='All Subjects';state.query='';$('#searchInput').value='';state.visible=12;renderMaterials();scrollToSection('#library');return}if(go==='search'){openCommand();return}if(go==='latest'){state.savedOnly=false;state.visible=12;state.filter='All Subjects';state.query='';$('#searchInput').value='';state.sort='new';$('#sortSelect').value='new';showLibrary();renderMaterials();scrollToSection('#library');return}if(go==='home'){if(state.savedOnly){state.savedOnly=false;state.visible=12;renderMaterials()}showLibrary();scrollToSection('#home');$$('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.go==='home'));return}if(go==='library'){state.savedOnly=false;state.visible=12;showLibrary();renderMaterials();scrollToSection('#library')}}
+function showAbout8aPDF(){location.assign('/about');}
+
+function nav(go){closeSettings();if(go==='tasks'){window.__8apdfOpenTasks?.();return}if(go==='zip'){window.__8apdfZipExport?.();return}if(go==='about'){location.assign('/about');return}if(go==='timetable'){showTimetable();return}if(go==='settings'){openSettings();return}if(go==='announcements'){showAnnouncements();return}if(go==='saved'){showLibrary();state.savedOnly=true;state.filter='All Subjects';state.query='';$('#searchInput').value='';state.visible=12;renderMaterials();scrollToSection('#library');return}if(go==='search'){openCommand();return}if(go==='latest'){state.savedOnly=false;state.visible=12;state.filter='All Subjects';state.query='';$('#searchInput').value='';state.sort='new';$('#sortSelect').value='new';showLibrary();renderMaterials();scrollToSection('#library');return}if(go==='home'){if(state.savedOnly){state.savedOnly=false;state.visible=12;renderMaterials()}showLibrary();scrollToSection('#home');$$('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.go==='home'));return}if(go==='library'){state.savedOnly=false;state.visible=12;showLibrary();renderMaterials();scrollToSection('#library')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;e.preventDefault();nav(b.dataset.go)});
 // Published teacher announcements come from 8aPDF Supabase.
 const AFormat=window.__8aPDFAnnouncementFormat;
@@ -598,14 +570,8 @@ function closeOriginalWelcome(){
   document.body.classList.remove('locked');
   clearTimeout(welcomeTimer);
 }
-function offerNotificationAfterWelcome(){
-  try {
-    const seen=localStorage.getItem('8apdf-classic-notification-choice');
-    if(seen || !('Notification' in window) || Notification.permission!=='default')return;
-    localStorage.setItem('8apdf-classic-notification-choice','1');
-  }catch{return}
-  window.__8apdfNotices?.publish({source:'permission',id:'allow-browser-notifications',title:'Stay updated',body:'Tap to enable optional browser alerts',open:askNotification});
-}
+function offerNotificationAfterWelcome(){}
+
 function originalShowWelcome(name,notifyAfter=false){
   $('#welcomeTitle').textContent='Welcome, '+name;
   document.body.classList.add('locked');

@@ -17,9 +17,10 @@ function scan(){
   if(tracked.has(el))continue;tracked.add(el);
   if(el.matches('.limited-hero-intro .animate-on-scroll'))el.classList.remove('animate-on-scroll');
   const key=identity(el);
-  if(key&&revealed.has(key))continue;
+  // Each new card gets an entrance, even when the catalogue was repainted before scrolling.
+  if(key&&revealed.has(key)&&!el.matches('#pdfGrid>.pdf-card,#announcementGrid>.notice-card'))continue;
   const parent=el.parentElement;const n=groups.get(parent)||0;groups.set(parent,n+1);
-  el.style.setProperty('--limited-delay',Math.min(.6,.1*(n+1))+'s');
+  el.style.setProperty('--limited-delay',Math.min(.72,.12*(n+1))+'s');
   el.classList.add('limited-reveal');pending.add(el);observer.observe(el);
  }
 }
@@ -29,7 +30,7 @@ function update(){
  if(!canAnimate()&&frame){frame.remove();frame=null}
  if(!canAnimate()){delete root.dataset.limitedMotion;observer?.disconnect();observer=null;document.querySelectorAll('.limited-reveal').forEach(reveal);return}
  if(observer||!('IntersectionObserver' in window))return;
- observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)reveal(e.target)},{threshold:.15,rootMargin:'0px 0px -10% 0px'});
+ observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)reveal(e.target)},{threshold:.08,rootMargin:'0px 0px -5% 0px'});
  root.dataset.limitedMotion='on';scan();
 }
 const nav=document.querySelector('.limited-nav'), menu=nav?.querySelector('[data-limited-click="studioSidebarToggle"]');

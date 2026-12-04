@@ -20,27 +20,5 @@ byId('pdfAiNewChat').addEventListener('click',()=>{
 byId('pdfAiOpenSettings').addEventListener('click',()=>{chatLayer.classList.remove('ai-nav-expanded');byId('settingsBtn').click()});
 byId('pdfAiNavToggle').addEventListener('click',()=>{const open=chatLayer.classList.toggle('ai-nav-expanded');byId('pdfAiNavToggle').setAttribute('aria-expanded',String(open))});
 byId('pdfAiClose').addEventListener('click',()=>chatLayer.classList.remove('ai-nav-expanded'));
-// Reuse existing live settings controls and persistence, just organize into responsive full-page categories.
-const panel=byId('settingsPanel'),body=panel?.querySelector('.setting-body');
-if(panel&&body){
- const names={
- general:['General','Choose your default workspace, navigation and everyday layout.'],
- appearance:['Appearance','Personalize the complete website color palette.'],
- glass:['Liquid Glass','Control glass depth, ambient light and fluid motion.'],
- interface:['Interface & Layout','Fine-tune typography, spacing, shape and animations.'],
- study:['Study Experience','Personal productivity tools and focus preferences.'],
- accessibility:['Accessibility','Comfortable reading, text sizes and motion controls.']};
- const groups=[...body.children].filter(x=>x.classList?.contains('setting-group'));
- // Existing groups in original page order; never remove or recreate any input or listener.
- const categories=['general','general','glass','glass','appearance','appearance','general','interface','study','accessibility','interface','interface' ];
- if(groups.length===categories.length){groups.forEach((g,i)=>{g.dataset.settingsCategory=categories[i]});
-   function pick(page){if(!names[page])return;for(const g of groups)g.hidden=(g.dataset.settingsCategory!==page);
-     panel.querySelectorAll('[data-settings-page]').forEach(b=>{const active=b.dataset.settingsPage===page;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});
-     byId('settingsPageTitle').textContent=names[page][0];byId('settingsPageSubtitle').textContent=names[page][1];body.scrollTop=0;
-   }
-   panel.querySelectorAll('[data-settings-page]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.settingsPage)));
-   pick('general');
- }else{console.warn('8aPDF settings grouping changed; showing original controls safely.');}
- byId('settingsBack').addEventListener('click',()=>byId('closeSettings').click());
-}
+byId('settingsBack')?.addEventListener('click',()=>byId('closeSettings')?.click());
 })();

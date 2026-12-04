@@ -127,3 +127,10 @@ html#limited-ui[data-limited-motion="on"] .limited-reveal:focus-within{animation
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(.limited-brand img,.studio-mark,.anime-logo-mark,.crimson-welcome-mark img){filter:grayscale(1)!important}
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-nav .nav-link{background-color:transparent;box-shadow:none!important}
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-nav .nav-link.active{background:#ffffff12!important}
+
+/* Slow reveal: cards use transitions to avoid legacy animation shorthand conflicts. */
+html#limited-ui[data-limited-motion="on"] .limited-reveal{animation-duration:1.25s!important;animation-timing-function:cubic-bezier(.15,.83,.66,1)!important}
+html#limited-ui[data-limited-motion="on"] :is(#library,#announcements){content-visibility:visible!important;contain-intrinsic-size:none!important}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"][data-limited-motion="on"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).limited-reveal{animation:none!important;opacity:0!important;translate:0 34px!important;filter:blur(7px)!important;transition:opacity 1.45s cubic-bezier(.15,.83,.66,1),translate 1.45s cubic-bezier(.15,.83,.66,1),filter 1.45s cubic-bezier(.15,.83,.66,1),background .4s,border-color .4s,transform .4s!important;transition-delay:var(--limited-delay,0s)!important}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"][data-limited-motion="on"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).limited-reveal.animate,html#limited-ui[data-ui-mode="studio"][data-tone="dark"][data-limited-motion="on"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).limited-reveal:focus-within{opacity:1!important;translate:0 0!important;filter:none!important}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-cta-text>span{transition-duration:.55s}

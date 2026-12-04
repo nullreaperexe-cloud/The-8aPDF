@@ -1,0 +1,57 @@
+
+/* Single dark workspace; legacy controls are retained solely for controller compatibility. */
+html#limited-ui #studioUiSetting,html#limited-ui #themeShortcut,html#limited-ui #crimsonThemeToggle,html#limited-ui #experienceHub,html#limited-ui #focusOverlay,html#limited-ui #workspaceHomeActions,html#limited-ui #footerBell,html#limited-ui #notificationsBtn,html#limited-ui #nameModal,html#limited-ui #welcomeScreen{display:none!important}
+html#limited-ui #settingsPanel .setting-body>.setting-group,html#limited-ui #settingsPanel .setting-nav>[data-settings-page]{display:none!important}
+html#limited-ui .limited-overlay-aura{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;filter:hue-rotate(90deg);opacity:.72;overflow:hidden}
+html#limited-ui .limited-overlay-aura iframe{width:100%;height:100%;border:0;pointer-events:none}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfAiLayer,#settingsPanel,#workspacePage,#dmWorkspace){background:#000!important;overflow:hidden;isolation:isolate}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfAiLayer .pdf-ai-pane,#settingsPanel .setting-page-main,#workspacePageFrames){position:relative;z-index:1;background:transparent!important}
+html#limited-ui #workspacePage .workspace-page-header{position:relative;z-index:2;background:#0808088c!important;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff1a!important}
+html#limited-ui #workspacePageFrames iframe{background:transparent!important}
+html#limited-ui #pdfAiLayer .pdf-ai-pane{border:0!important;box-shadow:none!important}
+html#limited-ui #pdfAiLayer :is(.pdf-ai-main,.pdf-ai-feed,.pdf-ai-bottom){background:transparent!important}
+html#limited-ui #pdfAiLayer .pdf-ai-nav{background:#080808a6!important;backdrop-filter:blur(24px);border-right:1px solid #ffffff1a!important;padding:22px 16px}
+html#limited-ui #pdfAiLayer .pdf-ai-top{background:#08080860!important;border-color:#ffffff1a!important;padding:18px 24px!important}
+html#limited-ui #pdfAiLayer :is(.ai-nav-logo,.ai-welcome-logo){display:none!important}
+html#limited-ui #pdfAiLayer .ai-nav-brand{padding:10px 12px 20px}
+html#limited-ui #pdfAiLayer .ai-nav-brand strong{font-size:22px;letter-spacing:-.06em;font-weight:600}
+html#limited-ui #pdfAiLayer .ai-nav-item{border:1px solid transparent!important;border-radius:10px!important;color:#bcbcbc!important;background:transparent!important;font-weight:500!important}
+html#limited-ui #pdfAiLayer .ai-nav-item.ai-nav-active{background:#3b82f61c!important;border-color:#3b82f640!important;color:#bfdbfe!important}
+html#limited-ui #pdfAiLayer .study-chat-modes{width:min(650px,calc(100% - 32px));align-self:center;border:1px solid #ffffff20!important;border-radius:999px!important;padding:5px!important;margin:17px auto 7px;background:#090909b0!important;backdrop-filter:blur(20px)}
+html#limited-ui #pdfAiLayer .study-chat-modes button{border-radius:999px!important;border:0!important;font-weight:500!important;padding:12px!important;background:transparent!important;color:#bbb!important}
+html#limited-ui #pdfAiLayer .study-chat-modes button[aria-pressed=true]{background:#fff!important;color:#000!important}
+html#limited-ui #pdfAiLayer #pdfAiThinking{align-self:center;background:#090909c0!important;border:1px solid #ffffff26!important;color:#ccc!important;padding:8px 15px!important;font-weight:500!important}
+html#limited-ui #pdfAiLayer #pdfAiThinking[aria-pressed=true]{background:#3b82f623!important;border-color:#60a5fa!important;color:#bfdbfe!important}
+html#limited-ui #pdfAiLayer .pdf-ai-welcome{max-width:780px!important;margin:auto!important;padding:30px 18px!important}
+html#limited-ui #pdfAiLayer .pdf-ai-welcome h1{font-size:clamp(36px,6vw,76px)!important;line-height:1.04!important;letter-spacing:-.07em!important;font-weight:500!important;color:#fff!important;margin:20px 0!important}
+html#limited-ui #pdfAiLayer .pdf-ai-welcome h1 span{color:#ffffff99}
+html#limited-ui #pdfAiLayer .ai-welcome-kicker{display:inline-block;padding:7px 13px;border:1px solid #ffffff24;border-radius:999px;color:#bfdbfe!important;font-size:10px!important;letter-spacing:.15em}
+html#limited-ui #pdfAiLayer .pdf-ai-welcome p{color:#bbb!important;max-width:540px}
+html#limited-ui #pdfAiLayer .pdf-ai-quick button{background:#101010b8!important;border:1px solid #ffffff22!important;border-radius:999px!important;padding:10px 15px!important;color:#ddd!important}
+html#limited-ui #pdfAiLayer .pdf-ai-compose{background:#0a0a0adc!important;border:1px solid #ffffff30!important;border-radius:23px!important;box-shadow:0 16px 65px #0007!important;backdrop-filter:blur(22px)}
+html#limited-ui #pdfAiLayer .pdf-ai-compose textarea{background:transparent!important}
+html#limited-ui #pdfAiLayer .pdf-ai-submit{background:#fff!important;color:#000!important;border-color:#fff!important;border-radius:13px!important}
+html#limited-ui #pdfAiLayer .pdf-ai-message{background:#101010bb!important;border:1px solid #ffffff1a!important;backdrop-filter:blur(12px)}
+html#limited-ui #pdfAiLayer .pdf-ai-message.user{background:#15243bc9!important;border-color:#3b82f63d!important}
+html#limited-ui #settingsPanel .setting-nav{position:relative;z-index:2;background:#090909a6!important;backdrop-filter:blur(20px);border-right:1px solid #ffffff1a!important}
+html#limited-ui #settingsPanel .setting-body{background:transparent!important;padding:24px clamp(16px,4vw,55px)!important}
+html#limited-ui #settingsPanel .setting-heading{background:#0808087a!important;border-color:#ffffff1a!important}
+html#limited-ui #settingsPanel #settingsPageTitle{font-weight:500!important;font-size:clamp(26px,4vw,44px)!important;letter-spacing:-.055em!important}
+html#limited-ui #limitedSettings{max-width:900px;margin:0 auto;display:grid;gap:15px}
+html#limited-ui #limitedSettings .limited-setting-hero{padding:22px 0 12px}
+html#limited-ui #limitedSettings .limited-setting-hero h2{font-size:clamp(30px,5vw,52px);letter-spacing:-.065em;font-weight:500;margin:9px 0}
+html#limited-ui #limitedSettings .limited-setting-hero p{color:#aaa;font-size:14px;line-height:1.6}
+html#limited-ui .limited-setting-section{background:#101010bc;border:1px solid #ffffff1e;border-radius:18px;padding:20px;backdrop-filter:blur(16px)}
+html#limited-ui .limited-setting-section h3{font-weight:500;font-size:18px;margin:0 0 8px}
+html#limited-ui .limited-setting-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-top:1px solid #ffffff12}
+html#limited-ui .limited-setting-row:first-of-type{border:0}
+html#limited-ui .limited-setting-row strong{display:block;font-size:14px;font-weight:500}
+html#limited-ui .limited-setting-row small{display:block;color:#999;font-size:12px;line-height:1.5;margin-top:5px}
+html#limited-ui .limited-setting-row input[type=checkbox]{appearance:auto;width:20px;height:20px;accent-color:#60a5fa;flex:none}
+html#limited-ui .limited-setting-row input[type=range]{width:min(150px,35%);accent-color:#60a5fa}
+html#limited-ui .limited-setting-row button{background:#ffffff0c;color:#fff;border:1px solid #ffffff25;border-radius:10px;padding:10px 13px;white-space:nowrap}
+html#limited-ui .limited-setting-row button:hover{border-color:#60a5fa}
+html#limited-ui .limited-setting-status{color:#93c5fd;font-size:12px;min-height:18px}
+@media(max-width:760px){html#limited-ui #pdfAiLayer .study-chat-modes{width:calc(100% - 16px)}html#limited-ui #pdfAiLayer .study-chat-modes button{padding:9px 5px!important;font-size:11px!important}html#limited-ui #settingsPanel .setting-body{padding:16px!important}html#limited-ui #settingsPanel .setting-nav{display:none!important}html#limited-ui .limited-setting-section{padding:15px}}
+
+html#limited-ui[data-limited-speed="normal"][data-limited-motion="on"] .limited-reveal{animation-duration:.85s!important}html#limited-ui[data-limited-speed="normal"][data-limited-motion="on"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).limited-reveal{transition-duration:.85s!important}

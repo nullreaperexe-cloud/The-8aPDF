@@ -4,7 +4,7 @@
  if(location.protocol==='file:')ROOT.dataset.localPreview='yes';
  const STORE='8apdf_ui_mode_v1';
  function activeStyle(mode){
-  mode=mode==='classic'?'classic':'studio';ROOT.dataset.uiMode=mode;
+  mode='studio';ROOT.dataset.uiMode=mode;
   $$('#studioUiSetting [data-set-ui]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.setUi===mode));});
   try{localStorage.setItem(STORE,mode)}catch{}
   document.dispatchEvent(new CustomEvent('8apdf:ui-mode-changed',{detail:{mode}}));
@@ -23,7 +23,7 @@
   if(section){section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});return}
  }
  for(const id of ['studioShortLinksLink','studioMoreLinks'])$('#'+id).addEventListener('click',openShortLinks);
- for(const id of ['studioFocusLink','studioMoreFocus'])$('#'+id).addEventListener('click',()=>{
+ for(const id of ['studioFocusLink','studioMoreFocus'])$('#'+id)?.addEventListener('click',()=>{
   $('#studioMorePanel').hidden=true;
   const open=$('#openFocusStudio');if(open)open.click();
   else {const hub=$('#experienceHub');if(hub)hub.scrollIntoView({behavior:'smooth'})}

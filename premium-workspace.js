@@ -38,12 +38,9 @@
   panel.setAttribute('role','dialog');panel.setAttribute('aria-label','More study tools');
   const links=[
    ['All Subjects',()=>{$('studioSidebarToggle').click()}],
-   ['Important Messages',()=>window.__8apdfOpenPage?.('/important-messages')],
    ['Study Chatbot',()=>$('studioAssistantLink').click()],
    ['All PDFs & To-Do',()=>document.querySelector('#wsExtraLinks [data-ws-action="todo"]')?.click()],
    ['Download PDFs as ZIP',()=>document.querySelector('#wsExtraLinks [data-ws-action="zip"]')?.click()],
-   ['Edit Home Widgets',()=>document.querySelector('#wsExtraLinks [data-ws-action="widgets"]')?.click()],
-   ['Reminders',()=>window.__8apdfOpenPage?.('/school-reminders')]
   ];
   links.forEach(([label,action])=>{
    const b=document.createElement('button');b.type='button';b.textContent=label;
@@ -61,9 +58,7 @@
    $('dashboardWidgets').after(extra);extra.append(recents);if(notes){notes.id='premiumNotesWidget';extra.append(notes)}
   }
   greeting();overview();summaryPosition();finishMore();routeTab();packWidgets();
-  const reminder=document.createElement('button');reminder.type='button';reminder.className='studio-side-link';reminder.id='premiumReminders';reminder.innerHTML='<svg aria-hidden="true"><use href="#i-bell"/></svg><span>School Reminders</span>';
-  reminder.onclick=()=>window.__8apdfOpenPage?.('/school-reminders');
-  document.querySelector('.studio-nav-secondary').append(reminder);
+
   const searchClose=document.createElement('button');searchClose.className='premium-search-close';searchClose.type='button';searchClose.setAttribute('aria-label','Close search');searchClose.textContent='Close search ×';
   searchClose.onclick=()=>{$('command').click();$('studioMobileSearch').focus()};
   $('command').querySelector('.command-card').prepend(searchClose);

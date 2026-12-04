@@ -186,5 +186,57 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/classic",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/classic.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/novaos.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/database",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/live-database",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/important-messages",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/school-reminders",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/notification-settings",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/html/",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

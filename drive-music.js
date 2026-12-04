@@ -1,11 +1,11 @@
 /* Tiny music launcher: no song DOM, images, audio or styles load until opened. */
 (()=>{'use strict';
  let loading=null;
- const css=['base.css','frame.css','components.css','mobile.css'];
+ const css=['base.css','frame.css','components.css','mobile.css','limited.css'];
  function style(name){
   return new Promise(resolve=>{
    const link=document.createElement('link');link.rel='stylesheet';
-   link.href='/music-library/'+name+'?v=20261101-layout2';
+   link.href='/music-library/'+name+'?v=limited4';
    link.onload=resolve;link.onerror=resolve;document.head.append(link);
   });
  }
