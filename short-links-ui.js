@@ -121,7 +121,12 @@
   const footerLinks=document.querySelector('.footer-grid');
   if(footerLinks){const target=footerLinks.querySelector('div:nth-child(2)');if(target){const a=document.createElement('a');a.href='#myShortLinks';a.className='footer-link';a.textContent='My Short Links';target.append(a)}}
   document.addEventListener('8apdf:short-links-synced',loadLinks);
-  loadLinks();
+  // Keep the manager and sharing controls available, but do not query private links on homepage startup.
+  const triggers=[document.getElementById('studioShortLinksLink'),document.getElementById('studioMoreLinks'),document.querySelector('.footer-grid a[href="#myShortLinks"]')];
+  let initialRequested=false;
+  const requestInitial=()=>{if(initialRequested)return;initialRequested=true;loadLinks();};
+  for(const trigger of triggers)trigger?.addEventListener('click',requestInitial,{once:true});
+  import('/features/performance/visibility.js?v=1').then(m=>m.whenNear(manager,requestInitial)).catch(()=>{if(location.hash==='#myShortLinks')requestInitial();});
   const normalize=x=>String(x||'').trim().toLowerCase();
   const valid=x=>/^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/.test(x)&&!x.includes('--');
   function close(){mask.classList.remove('sl-open');document.body.style.removeProperty('overflow');current=null;clearTimeout(timer);lastFocus?.focus?.({preventScroll:true});}
