@@ -33,7 +33,7 @@ function syncDeviceTheme(){
  const root=document.documentElement,value=workspaceTheme();
  // The same palette engine owns theme, tone, canvas, color-scheme and theme-color.
  if(typeof window.__8apdfApplyEffectiveTheme==='function')window.__8apdfApplyEffectiveTheme(value);
- else if(value){const tone=value==='light'?'light':'dark';root.dataset.theme=value;root.dataset.tone=tone;root.style.colorScheme=tone;root.style.backgroundColor=tone==='light'?'#f8f5f7':'#050304'}
+ else if(value){const tone=value==='light'?'light':'dark';if(root.dataset.theme!==value)root.dataset.theme=value;if(root.dataset.tone!==tone)root.dataset.tone=tone;if(root.style.colorScheme!==tone)root.style.colorScheme=tone;root.style.backgroundColor=tone==='light'?'#f8f5f7':'#050304'}
  if(root.dataset.glass!=='off')root.dataset.glass='off';if(root.dataset.fluid!=='off')root.dataset.fluid='off';
  const boost=pref.boost?'on':'off';if(root.dataset.wsBoost!==boost)root.dataset.wsBoost=boost;
 }
