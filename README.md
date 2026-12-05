@@ -29,7 +29,7 @@ Built from a student's perspective, it puts the next useful action within reach:
 The new visual identity pairs an animated blue-violet aura with a near-black interface, restrained typography, soft card motion and a neon anime emblem. The design is intended to make the experience feel focused rather than crowded.
 
 <div align="center">
-  <a href="https://8apdf.me/"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3CZYkli0TzOZNClTn6i3k8b4sCK/a1c81e4a-80f3-4ba5-a56a-e9c90f31e04d.png" alt="Actual 8aPDF homepage: neon aura, navigation, study search, library and announcement links" width="100%" /></a>
+  <a href="https://8apdf.me/"><img src="./assets/screenshots/homepage.png" alt="Actual 8aPDF homepage: neon aura, navigation, study search, library and announcement links" width="100%" /></a>
   <br />
   <sub>FIG. 01 — The entrance to 8aPDF. Actual desktop interface, captured December 2026.</sub>
 </div>
@@ -37,7 +37,7 @@ The new visual identity pairs an animated blue-violet aura with a near-black int
 ## 02 / From searching to studying
 
 <div align="center">
-  <a href="https://8apdf.me/pdfs"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3CZYkli0TzOZNClTn6i3k8b4sCK/4e349c14-7168-4722-b170-fc483c05bd4b.png" alt="Actual 8aPDF PDF library: term filters, newest-first sorting, subject badges, previews, downloads, sharing and AI summaries" width="100%" /></a>
+  <a href="https://8apdf.me/pdfs"><img src="./assets/screenshots/pdf-library.png" alt="Actual 8aPDF PDF library: term filters, newest-first sorting, subject badges, previews, downloads, sharing and AI summaries" width="100%" /></a>
   <br />
   <sub>FIG. 02 — The PDF library. Actual desktop interface, captured December 2026.</sub>
 </div>
