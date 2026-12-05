@@ -17,14 +17,17 @@ export async function login(email,password) {
   return session;
 }
 export async function signup(email,password) { return authCall('signup?redirect_to='+encodeURIComponent(location.origin+'/admin'),{email,password}); }
-export async function recover(email) { return authCall('recover?redirect_to='+encodeURIComponent(location.origin+'/admin'),{email}); }
+export async function recover(email) { return authCall('recover?redirect_to='+encodeURIComponent(((location.hostname==='8apdf.me'||location.hostname==='www.8apdf.me')?'https://www.8apdf.me/admin':location.origin+'/admin')),{email}); }
 export function authCallback() {
   const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.has('error_description') || hash.has('error_code')) { const message=hash.get('error_description')||'This recovery link is invalid or expired. Request a new link.'; history.replaceState(null,'','/admin'); throw Error(message); }
   if (hash.has('access_token')) {
+    const recovery=hash.get('type')==='recovery';
+    if(recovery&&(!hash.get('access_token')||!hash.get('refresh_token'))){history.replaceState(null,'','/admin');throw Error('Incomplete recovery link. Request a new password reset link.');}
     store({access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token'),expires_at:Math.floor(Date.now()/1000)+Number(hash.get('expires_in')||3600)});
-    const recovery=hash.get('type')==='recovery'; history.replaceState(null,'','/admin'); return recovery;
+    history.replaceState(null,'','/admin'); return recovery;
   }
-  if (hash.has('error_description')) { const message=hash.get('error_description'); history.replaceState(null,'','/admin'); throw Error(message); }
+  if(hash.get('type')==='recovery'){history.replaceState(null,'','/admin');throw Error('Invalid recovery link. Request a new password reset link.');}
   return false;
 }
 export async function accessToken() {
