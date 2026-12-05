@@ -5,6 +5,7 @@ on:
     paths:
       - 'index.html'
       - 'features/app-core.js'
+      - 'workspace-upgrade.js'
       - 'features/compact-study-ui.css'
       - 'crimson-v8-overview.js'
       - 'tests/compact-study-ui-browser.mjs'

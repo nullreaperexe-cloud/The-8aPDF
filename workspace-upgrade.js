@@ -129,14 +129,6 @@ window.__8apdfSummarizePdf=summarize;
 function summaryClick(e){if(!STUDIO())return;const btn=e.target.closest('[data-pdf="summary"]');if(!btn)return;e.preventDefault();e.stopImmediatePropagation();const id=btn.dataset.id;const doc=docs().find(x=>String(x.id)===String(id));if(!doc)return show('PDF Summary','<div class="ws-notice">Library is still loading. Try again when it connects.</div>');summarize(doc)}
 function interceptSettings(e){/* Main settings owns all settings routes. */}
 function notifyUpdates(e){if(Array.isArray(e.detail))messages=e.detail;if(modal&&!modal.hidden&&$('wsTaskList'))renderTodo()}
-const summaryActionIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.5 14.4 9.6 21.5 12l-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4Z"/></svg>';
-function ensureSummaryAction(card){
- const actions=card.querySelector('.card-actions');if(!actions)return;
- let action=card.querySelector('[data-pdf="summary"]');
- if(!action){const id=card.querySelector('[data-pdf="preview"]')?.dataset.id||card.querySelector('[data-pdf]')?.dataset.id;if(!id)return;actions.insertAdjacentHTML('beforeend',`<button type="button" class="action wide pdf-summary-utility" data-pdf="summary" data-id="${esc(id)}">${summaryActionIcon} Summarize PDF</button>`);return;}
- if(!action.classList.contains('action'))action.classList.add('action','wide');
- if(action.parentElement!==actions){action.innerHTML=summaryActionIcon+' Summarize PDF';actions.append(action);}
-}
 function appInit(){if(!$('studioSidebar')||!$('dashboardWidgets'))return;buildSidebar();if(STUDIO()){document.querySelectorAll('.studio-sidebar [data-go="announcements"] span').forEach(el=>el.textContent="Announcements");document.querySelectorAll('.studio-mobile-nav [data-go="announcements"] span').forEach(el=>el.textContent="Announcements");}home();applyWidgets();syncDeviceTheme();
  // Other modules may move Latest PDFs / Quick Notes to a second widget group.
  const main=document.querySelector('main');
@@ -146,7 +138,7 @@ function appInit(){if(!$('studioSidebar')||!$('dashboardWidgets'))return;buildSi
   });
   widgetHostObserver.observe(main,{childList:true});
  }
-document.addEventListener('8apdf:teacher-data',notifyUpdates);try{messages=get('8a_cache_messages',[])}catch{};document.addEventListener('8apdf:library-updated',()=>{if(modal&&!modal.hidden&&$('wsTaskList'))renderTodo()});document.addEventListener('click',summaryClick,true);document.addEventListener('click',interceptSettings,true);document.querySelectorAll('.pdf-card').forEach(ensureSummaryAction);if(window.MutationObserver){const grid=$('pdfGrid');const o=new MutationObserver(()=>grid?.querySelectorAll('.pdf-card').forEach(ensureSummaryAction));if(grid)o.observe(grid,{childList:true})}
+document.addEventListener('8apdf:teacher-data',notifyUpdates);try{messages=get('8a_cache_messages',[])}catch{};document.addEventListener('8apdf:library-updated',()=>{if(modal&&!modal.hidden&&$('wsTaskList'))renderTodo()});document.addEventListener('click',summaryClick,true);document.addEventListener('click',interceptSettings,true);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&musicEngine?.context?.state==='running')musicEngine.context.suspend().catch(()=>{});else if(!document.hidden&&musicEngine?.context?.state==='suspended')musicEngine.context.resume().catch(()=>{})});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',appInit,{once:true});else appInit();

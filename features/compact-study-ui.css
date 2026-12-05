@@ -29,58 +29,62 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .cr
   overflow-wrap: anywhere;
 }
 
-/* Existing data-pdf delegation remains untouched. */
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card {
-  padding: 18px !important;
-  min-height: 0 !important;
+/* PDF cards: classic stacked primary actions with unobtrusive header tools. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .pdf-top {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start !important;
+  gap: 8px !important;
 }
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .description {
-  min-height: 38px !important;
-  margin-bottom: 10px !important;
+#pdfGrid .pdf-card-badges, #pdfGrid .pdf-card-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .meta-line {
-  padding-top: 10px !important;
-  padding-bottom: 8px !important;
+#pdfGrid .pdf-card-badges { flex-wrap: wrap; }
+#pdfGrid .pdf-card-badges .doc-tile { flex-shrink: 0; }
+#pdfGrid .pdf-card-badges .tag {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
+#pdfGrid .pdf-card-controls { justify-content: flex-end; flex-shrink: 0; }
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .pdf-card-controls .bookmark {
+  display: grid !important;
+  place-items: center;
+  margin: 0 !important;
+  flex: 0 0 40px;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 9px !important;
+  padding: 0 !important;
+}
+#pdfGrid .pdf-card-controls .bookmark svg { width: 18px; height: 18px; }
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions {
   display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 6px !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 9px !important;
   min-width: 0 !important;
   width: 100% !important;
   padding: 0 !important;
   margin-top: 4px !important;
 }
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .action {
+  width: 100% !important;
   min-width: 0 !important;
   min-height: 42px !important;
   height: 42px !important;
-  padding: 0 6px !important;
+  padding: 0 10px !important;
   margin: 0 !important;
-  gap: 5px !important;
-  white-space: nowrap !important;
+  gap: 7px !important;
 }
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .action.pdf-compact-utility {
-  grid-column: auto !important;
-  width: 42px !important;
-  min-width: 42px !important;
-  padding: 0 !important;
-}
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions [data-pdf="share"] { justify-self: end; }
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions [data-pdf="summary"] { justify-self: start; }
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .pdf-compact-utility svg {
-  width: 18px !important;
-  height: 18px !important;
-}
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .action:focus-visible,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card :is(.card-actions .action,.pdf-card-controls .bookmark):focus-visible,
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm .search-submit:focus-visible {
   outline: 2px solid #93c5fd !important;
   outline-offset: -3px !important;
-}
-@media (min-width: 1250px) {
-  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) 42px 42px !important;
-  }
 }
 @media (max-width: 810px) {
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary {
@@ -89,9 +93,6 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm .sear
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-stat {
     padding: 8px !important;
     gap: 8px !important;
-  }
-  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card {
-    padding: 16px !important;
   }
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm.big-search {
     box-sizing: border-box !important;
@@ -139,7 +140,7 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm .sear
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .action,
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card :is(.card-actions .action,.pdf-card-controls .bookmark),
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm,
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-stat {
     transition: none !important;

@@ -82,17 +82,27 @@ try {
   assert.equal(metrics.statCols,width<=810?2:4);
   await nav(page,'library');await waitCards(page,'#pdfGrid .pdf-card',12);
   const card=page.locator('#pdfGrid .pdf-card').first();
-  for(const action of ['preview','download','share','summary']){
+  for(const action of ['preview','download','share']){
    const button=card.locator('[data-pdf="'+action+'"]');
    assert.equal(await button.count(),1);
    const rect=await button.boundingBox();
    assert(rect&&rect.width>=40&&rect.height>=40,'Action tap target '+action+' at '+width);
-   if(action==='share'||action==='summary'){
+   if(action==='share'){
     assert.equal((await button.textContent()).trim(),'');
     assert(await button.getAttribute('title'));assert(await button.getAttribute('aria-label'));
     assert(rect.width<=44,'Utility button too wide at '+width);
    }
   }
+  assert.equal(await card.locator('[data-pdf="summary"]').count(),0,'No summary button');
+  const geometry=await card.evaluate(el=>{
+   const p=el.querySelector('[data-pdf="preview"]').getBoundingClientRect();
+   const d=el.querySelector('[data-pdf="download"]').getBoundingClientRect();
+   const s=el.querySelector('[data-pdf="share"]').getBoundingClientRect();
+   const h=el.querySelector('.pdf-top').getBoundingClientRect();
+   return {stacked:d.top>=p.bottom-1&&Math.abs(d.left-p.left)<=1&&Math.abs(d.width-p.width)<=1,
+    header:s.top>=h.top-1&&s.bottom<=h.bottom+1&&s.right<=h.right+1&&s.left>=h.left+h.width/2};
+  });
+  assert(geometry.stacked&&geometry.header,'Card action layout at '+width+': '+JSON.stringify(geometry));
   assert(await card.locator('.tag').count());assert(await card.locator('.meta-line').count());assert(await card.locator('[data-bookmark]').count());
   await nav(page,'home');
   console.log('PASS responsive checks at '+width+'px');
@@ -109,17 +119,11 @@ try {
  await card.locator('[data-pdf="share"]').click();
  assert(await page.evaluate(()=>window.__testShared));
  // Keyboard focus on icon controls and reduced-motion computed styles.
- await card.locator('[data-pdf="download"]').focus();await page.keyboard.press('Tab');
+ await card.locator('[data-bookmark]').focus();await page.keyboard.press('Shift+Tab');
  const share=card.locator('[data-pdf="share"]');
  assert(await share.evaluate(el=>document.activeElement===el&&getComputedStyle(el).outlineStyle!=='none'));
  assert(await share.evaluate(el=>getComputedStyle(el).transitionDuration.split(',').every(v=>parseFloat(v)===0)));
- await page.keyboard.press('Tab');
- const summary=card.locator('[data-pdf="summary"]');
- assert(await summary.evaluate(el=>document.activeElement===el&&getComputedStyle(el).outlineStyle!=='none'));
- // Summary action opens the existing modal; AI network result is intentionally not tested.
- await summary.click();
- await page.locator('#wsDialogTitle').waitFor({state:'visible'});
- assert.match(await page.locator('#wsDialogTitle').textContent(),/summary|summar/i);
+ assert.equal(await page.locator('#pdfGrid [data-pdf="summary"]').count(),0);
  await ctx.close();
  console.log('PASS stats, search, PDF action delegation and keyboard checks');
 }finally{await browser.close();await new Promise(done=>server.close(done))}
