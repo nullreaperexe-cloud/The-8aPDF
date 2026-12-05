@@ -299,3 +299,8 @@ html#limited-ui #limitedAura.local-aura,html#limited-ui .limited-overlay-aura.lo
 html#limited-ui #limitedAura.local-aura::before,#mockAura.local-aura::before{top:-13%;opacity:.9}
 html#limited-ui #limitedAura.local-aura::after,#mockAura.local-aura::after{top:-10%;opacity:.9}
 @media(prefers-reduced-motion:reduce){.local-aura::before,.local-aura::after{animation:none!important}}
+
+/* Original scene only. Keep black until the verified canvas is ready. */
+html#limited-ui body>#limitedAura,#mockAura,html#limited-ui .limited-overlay-aura{background:#000!important;filter:hue-rotate(90deg)!important}
+:is(#limitedAura,#mockAura,.limited-overlay-aura)::before,:is(#limitedAura,#mockAura,.limited-overlay-aura)::after{content:none!important;animation:none!important}
+:is(#limitedAura,#mockAura,.limited-overlay-aura)>iframe:not([data-aura-ready="true"]){visibility:hidden!important;opacity:0!important}

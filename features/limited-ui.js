@@ -29,8 +29,7 @@ function update(){
  const enabled=canAnimate();
  if(host&&!enabled){frame?.();frame=null;host.classList.remove('local-aura')}
  if(host&&enabled&&!frame){
-  host.classList.add('local-aura');
-  frame=window.__8apdfAura?.mount(host)||(()=>host.classList.remove('local-aura'));
+  frame=window.__8apdfAura?.mount(host)||(()=>{});
  }
  if(!canAnimate()){delete root.dataset.limitedMotion;observer?.disconnect();observer=null;document.querySelectorAll('.limited-reveal').forEach(reveal);return}
  if(observer||!('IntersectionObserver' in window))return;

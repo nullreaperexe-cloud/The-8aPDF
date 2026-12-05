@@ -2,6 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/features/aura-source.json",
+      "destination": "https://storage.googleapis.com/unicornstudio-production/embeds/vTTCp5g4cVl9nwjlT56Z"
+    },
+    {
+      "source": "/features/aura-runtime.js",
+      "destination": "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.1.4/dist/unicornStudio.umd.js"
+    },
+    {
       "source": "/mocktest",
       "destination": "/mocktest.html"
     },

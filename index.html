@@ -978,7 +978,7 @@ html[data-ap-boot]{scroll-behavior:auto!important}
 html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSidebar,html[data-ap-boot] .hero,html[data-ap-boot] .hero-inner,html[data-ap-boot] .studio-side-link,html[data-ap-boot] .pdf-card,html[data-ap-boot] .notice-card{transition:none!important;scroll-behavior:auto!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="/features/limited-ui.css?v=verified-aura-20261205">
+<link rel="stylesheet" href="/features/limited-ui.css?v=original-aura-20261205">
 <script defer src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
 <link rel="stylesheet" href="/features/limited-workspace.css?v=settings-clarity-20261205">
 <link rel="stylesheet" href="/features/feature-controls.css?v=static-toggle-only-v3-20261205">
@@ -993,7 +993,12 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 html#limited-ui #limitedAura.local-aura,html#limited-ui .limited-overlay-aura.local-aura,#mockAura.local-aura{filter:none!important;background:radial-gradient(ellipse 67% 55% at 43% 7%,#233a6f 0%,#131d40 34%,transparent 79%),radial-gradient(ellipse 58% 48% at 89% 10%,#38245f 0%,#17132f 45%,transparent 80%),#000!important}
 html#limited-ui #limitedAura.local-aura::before,#mockAura.local-aura::before{top:-13%;opacity:.9}
 html#limited-ui #limitedAura.local-aura::after,#mockAura.local-aura::after{top:-10%;opacity:.9}
-@media(prefers-reduced-motion:reduce){.local-aura::before,.local-aura::after{animation:none!important}}</style></head>
+@media(prefers-reduced-motion:reduce){.local-aura::before,.local-aura::after{animation:none!important}}</style><style id="original-aura-only">
+/* Original scene only. Keep black until the verified canvas is ready. */
+html#limited-ui body>#limitedAura,#mockAura,html#limited-ui .limited-overlay-aura{background:#000!important;filter:hue-rotate(90deg)!important}
+:is(#limitedAura,#mockAura,.limited-overlay-aura)::before,:is(#limitedAura,#mockAura,.limited-overlay-aura)::after{content:none!important;animation:none!important}
+:is(#limitedAura,#mockAura,.limited-overlay-aura)>iframe:not([data-aura-ready="true"]){visibility:hidden!important;opacity:0!important}
+</style></head>
 <body><div id="crimsonSky" aria-hidden="true"><i class="crimson-grid"></i><i class="crimson-orb"></i><i class="crimson-star"></i><i class="crimson-star two"></i></div><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
 <svg class="orbital-art orbital-d" viewBox="0 0 1792 856" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="orb-d-top"><stop stop-color="#2f126b" stop-opacity="0"/><stop offset=".36" stop-color="#5020d1" stop-opacity=".6"/><stop offset=".67" stop-color="#ab79ff"/><stop offset=".78" stop-color="#f1deff"/><stop offset=".88" stop-color="#7133ff"/><stop offset="1" stop-color="#251046" stop-opacity="0"/></linearGradient>
@@ -1113,7 +1118,7 @@ html#limited-ui #limitedAura.local-aura::after,#mockAura.local-aura::after{top:-
 <div class="studio-more-panel" id="studioMorePanel" hidden><div class="studio-more-title">Quick navigation <button type="button" id="studioCloseMore" aria-label="Close quick navigation">×</button></div>
   <button type="button" data-open-friends-chat>Chat with Your Friends</button><button type="button" data-go="tasks">Study To-Do</button><button type="button" data-go="saved">Saved PDFs</button><a href="/mocktest" class="studio-side-link" data-feature-route="mocktest">Mock Tests</a><button type="button" data-go="timetable">Timetable</button><button type="button" id="studioMobileDriveMusic">♫ Music Library</button><button type="button" id="studioMoreLinks">My Short Links</button><button type="button" data-go="settings">Settings</button><button type="button" data-go="about">About 8aPDF</button>
 </div>
-<div class="aura-background-component local-aura" id="limitedAura" aria-hidden="true"></div>
+<div class="aura-background-component" id="limitedAura" aria-hidden="true"></div>
 <header class="limited-nav" aria-label="8aPDF navigation">
   <button class="limited-menu-trigger" type="button" data-limited-click="studioSidebarToggle" aria-controls="studioSidebar" aria-expanded="false" aria-label="Open full navigation"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"></use></svg></button>
   <nav class="limited-pill" aria-label="Primary navigation">
@@ -1286,7 +1291,7 @@ html#limited-ui #limitedAura.local-aura::after,#mockAura.local-aura::after{top:-
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
 <script defer src="/features/feature-controls.js?v=static-toggle-only-v3-20261205"></script>
 <script defer src="/features/offline-engine.js?v=2"></script>
-<script defer src="/features/app-core.js?v=verified-aura-20261205"></script>
+<script defer src="/features/app-core.js?v=original-aura-20261205"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=limited4"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=limited4"></script>
@@ -1400,8 +1405,8 @@ html#limited-ui #limitedAura.local-aura::after,#mockAura.local-aura::after{top:-
 <script defer src="/crimson-v6-motion.js?v=unified-motion-20261205"></script><script defer src="/crimson-v8-overview.js?v=live-status-20261205"></script>
 
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
-<script defer src="/features/aura-loader.js?v=verified-1"></script>
-<script defer src="/features/limited-ui.js?v=verified-aura-20261205"></script>
-<script defer src="/features/limited-workspace.js?v=verified-aura-20261205"></script>
+<script defer src="/features/aura-loader.js?v=original-1"></script>
+<script defer src="/features/limited-ui.js?v=original-aura-20261205"></script>
+<script defer src="/features/limited-workspace.js?v=original-aura-20261205"></script>
 </body>
 </html>
