@@ -1,4 +1,4 @@
-/* Native Web Push + versioned static asset caching. HTML, APIs, PDFs and user data are never cached. */
+/* Native Web Push + public study workspace offline support. Private admin/auth/chat routes are network-only. */
 'use strict';
 const PUSH_WORKER_VERSION = 'lockscreen-v2';
 async function reportDisplay(token, stage, error) {
@@ -18,44 +18,58 @@ function safePath(value) {
     return url.origin === self.location.origin ? url.pathname + url.search + url.hash : '/';
   } catch { return '/'; }
 }
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', event => event.waitUntil((async()=>{
-  if(typeof caches!=='undefined'){
-   const keys=await caches.keys();
-   await Promise.all(keys.filter(k=>k.startsWith('8apdf-static-')&&k!==STATIC_ASSET_CACHE).map(k=>caches.delete(k)));
-  }
-  await self.clients.claim();
+/* Offline engine: only public app shell, explicit public assets, normalized catalogue and validated public PDF bytes. */
+const STATIC_ASSET_CACHE='8apdf-static-offline-v3';
+const PDF_CACHE='8apdf-public-pdfs-v1';
+const SHELL='/index.html';
+const PAGES=new Set(['/','/index.html','/pdfs','/announcements','/updates','/settings','/tasks','/tests','/pdf-explorer','/school-calendar']);
+const TOOL_PAGES=new Set(['/mocktest','/mocktest.html','/school-calendar.html','/pdf-explorer.html']);
+const ASSETS=["/performance-home.css?v=20261030-announcement-fit-v3","/premium-workspace.css?v=20261017-chat-fullbleed","/favicon.png?v=neon-brand-20261205","/assets/apple-touch-icon-180.png?v=neon-brand-20261205","/manifest.webmanifest?v=launcher-fullbleed-20261205","/title-clarity.css?v=20261103-unlimited-v2","/assets/study-landscape.webp","/assets/study-landscape-mobile.webp","/name-onboarding.js?v=orbital-name-isolated2","/announcement-format.js?v=20261030","/site-unified-font.css?v=unified-20261030-v1","/crimson-v10-onboarding.css?v=red-onboarding-20261116-limited2","/crimson-v11-welcome.css?v=red-welcome-20261116-limited2","/features/study-chat.css?v=limited4","/music-launch.css?v=1","/crimson-redesign.css?v=crimson-feature-preserve-20261115-2-limited2","/crimson-redesign-v3.css?v=20261115-superdesign-reference-limited2","/crimson-v3-finishing.css?v=20261115-single-line-hero-limited2","/crimson-v4-no-topbar.css?v=20261115-no-header-limited2","/crimson-v5-hero-first.css?v=20261115-live-release-limited2","/crimson-v6-polish.css?v=20261115-light-motion-limited2","/crimson-v7-search.css?v=20261115-search-desktop-limited2","/crimson-v8-home.css?v=20261115-v8-stats-widgets-limited2","/crimson-v9-logo-motion.css?v=neon-brand-20261205","/features/student-polish.css?v=20261204-2","/features/limited-ui.css?v=neon-brand-20261205","/features/limited-workspace.css?v=settings-clarity-20261205","/features/feature-controls.css?v=static-toggle-only-v3-20261205","/features/ai/composer-polish.css?v=1","/features/compact-study-ui.css?v=20261205-transparent","/features/premium-motion.css?v=20261205-visual-depth","/features/premium-motion.js?v=20261205-visual-depth","/features/orbital-welcome.css?v=20261205-1","/features/orbital-name.css?v=20261205-isolated2","/assets/brand-wordmark.webp?v=neon-brand-20261205","/features/ultra-low-mode.js?v=default-off-20261030","/shared/title-clarity.js?v=20261101-complete-v1","/features/catalogue-ui.js?v=20261204","/features/feature-controls.js?v=static-toggle-only-v3-20261205","/features/offline-engine.js?v=1","/features/app-core.js?v=offline-engine-20261205","/features/study-experience.js?v=limited4","/features/studio-controls.js?v=limited4","/short-links-ui.js?v=isolated-20261205","/features/sidebar-toggle.js?v=mobile-drawer-20261205-1","/features/ai-chat-client.js?v=modular-20261204","/features/study-chat.js?v=feature-controls-20261205","/features/workspace-navigation.js?v=limited4","/features/page-router.js?v=performance-20261030","/features/mobile-ai-viewport.js?v=modular-20261204","/features/school-planner.js?v=performance-20261030","/timetable-tracker.js?v=approved-20261011v1","/compact-notices.js?v=20261013-cycle","/study-intelligence.js?v=compact-20261013","/workspace-upgrade.js?v=no-card-summary-20261205","/site-polish.js?v=unread-stable-20261013","/test-recognition-client.js?v=20261013","/push-notifications.js?v=20261017-lockscreen-v2","/premium-workspace.js?v=limited4","/workspace-pages.js?v=toggle-center-20261205","/school-calendar-client.js?v=calendar-day1-20261104","/drive-music.js?v=feature-controls-20261205","/music-launch.js?v=1","/features/static-cache-register.js?v=offline-engine-20261205","/crimson-v6-motion.js?v=unified-motion-20261205","/crimson-v8-overview.js?v=live-status-20261205","/features/student-polish.js?v=20261204-2","/features/limited-ui.js?v=7-modular","/features/limited-workspace.js?v=static-toggle-only-v3-20261205","/assets/apple-touch-icon-180.png","/features/mocktest.css?v=2","/features/mocktest.js?v=2","/pdf-explorer.css","/tool-theme.js","/school-calendar-view.js","/features/limited-tools.css?v=4","/features/limited-tools.js?v=4","/pdf-explorer.css?v=20261013-cards","/pdf-explorer.js?v=feature-controls-20261205","/supabase-materials.js","/supabase-announcements.js","/shared/pdf-card.js","/assets/app-icon-192.png?v=neon-brand-20261205","/assets/app-icon-512.png?v=neon-brand-20261205","/assets/maskable-icon-192.png?v=launcher-fullbleed-20261205","/assets/maskable-icon-512.png?v=launcher-fullbleed-20261205","/features/limited-aura.html?v=dark-start-1"];
+const assetPaths=new Set(ASSETS.map(p=>p.split('?')[0]));
+const publicAsset=p=>assetPaths.has(p)||/^\/(?:features|shared)\/[a-zA-Z0-9_/-]+\.(?:js|css)$/.test(p)&&!p.includes('/admin');
+const noCache=p=>/^\/(?:admin(?:[/.]|$)|api(?:\/|$)|chat(?:[/.]|$)|database(?:[/.]|$)|live-database(?:[/.]|$)|notification-settings(?:[/.]|$))/.test(p);
+const absolute=p=>new URL(p,self.location.origin).href;
+const pdfKey=url=>absolute('/__8apdf_offline/pdf?url='+encodeURIComponent(url));
+const recoveryQuery=url=>['code','access_token','refresh_token','token','token_hash','error','invite'].some(k=>url.searchParams.has(k));
+const safePdfUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&((u.hostname==='xudhjwojgxblbsebkzso.supabase.co'&&u.pathname.startsWith('/storage/v1/object/public/study-pdfs/'))||(u.hostname==='edusecure.org'&&/\.pdf$/i.test(u.pathname)));}catch{return false}};
+async function fetchTimed(request,ms=8000){const c=new AbortController();const timer=setTimeout(()=>c.abort(),ms);try{return await fetch(request,{signal:c.signal})}finally{clearTimeout(timer)}}
+async function cacheAsset(cache,path){try{const response=await fetchTimed(new Request(absolute(path),{cache:'reload',credentials:'same-origin'}),12000);if(response.ok&&response.type!=='opaque'&&!response.redirected){await cache.put(absolute(path),response);return true}}catch{}return false}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(STATIC_ASSET_CACHE);
+ if(!await cacheAsset(cache,SHELL))throw Error('Offline app shell unavailable');
+ const queue=[...new Set(['/mocktest.html','/school-calendar.html','/pdf-explorer.html',...ASSETS])];
+ await Promise.all(Array.from({length:5},async()=>{while(queue.length){await cacheAsset(cache,queue.shift())}}));
+ await self.skipWaiting();
 })()));
-
-/* Cache only explicitly versioned code/style resources, never HTML, API, chat, PDF or personal data. */
-const STATIC_ASSET_CACHE='8apdf-static-v1';
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(k=>k.startsWith('8apdf-static-')&&k!==STATIC_ASSET_CACHE).map(k=>caches.delete(k)));
+ await self.clients.claim();
+})()));
+function offlineMessage(message,status=503){return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>8aPDF Offline</title><body style="background:#09090b;color:#fff;font:16px system-ui;padding:32px"><h1>8aPDF Offline</h1><p>'+message+'</p><a style="color:#93c5fd" href="/">Back to study workspace</a></body>',{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})}
+async function navigation(request,url){
+ const cache=await caches.open(STATIC_ASSET_CACHE);
+ const p=url.pathname.replace(/\/$/,'')||'/';
+ const key=PAGES.has(p)?SHELL:p==='/mocktest'?'/mocktest.html':p;
+ try{const response=await fetchTimed(request,5500);if(response.ok&&response.headers.get('content-type')?.includes('text/html')&&!response.redirected){try{await cache.put(absolute(key),response.clone())}catch{}}return response}catch{return await cache.match(absolute(key))||offlineMessage('Connect once to finish downloading the offline workspace.')}
+}
+async function staticAsset(request){const cache=await caches.open(STATIC_ASSET_CACHE);try{const res=await fetchTimed(request,5000);if(res.ok&&res.type!=='opaque'&&!res.redirected){try{await cache.put(request,res.clone())}catch{}}return res}catch{return await cache.match(request)||Response.error()}}
+async function pdfResponse(request,url){
+ const target=url.searchParams.get('url');if(!safePdfUrl(target))return offlineMessage('This PDF is not available for offline storage.',404);
+ const cache=await caches.open(PDF_CACHE);const saved=await cache.match(pdfKey(target));
+ if(!saved)return offlineMessage('This PDF has not been downloaded for offline use. Connect to the internet and open it again.',404);
+ const download=url.searchParams.get('download')==='1';
+ const headers=new Headers(saved.headers);headers.set('Content-Type','application/pdf');headers.set('X-Content-Type-Options','nosniff');headers.set('Cache-Control','no-store');headers.set('Content-Disposition',download?'attachment; filename="study-material.pdf"':'inline');
+ const range=request.headers.get('range');
+ if(range){const m=/^bytes=(\d*)-(\d*)$/.exec(range);const bytes=await saved.arrayBuffer();const size=bytes.byteLength;if(!m||(!m[1]&&!m[2]))return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});const from=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));const to=m[1]?(m[2]?Math.min(size-1,Number(m[2])):size-1):size-1;if(from>to||from>=size)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});headers.set('Content-Range','bytes '+from+'-'+to+'/'+size);headers.set('Content-Length',String(to-from+1));headers.set('Accept-Ranges','bytes');return new Response(bytes.slice(from,to+1),{status:206,headers})}
+ return new Response(saved.body,{status:200,headers});
+}
 self.addEventListener('fetch',event=>{
- const request=event.request;
- if(request.method!=='GET'||request.mode==='navigate')return;
- let url;
- try{url=new URL(request.url)}catch{return}
- if(url.origin!==self.location.origin||url.pathname.startsWith('/api/')||
-    !/\.(?:js|css)$/i.test(url.pathname)||!url.searchParams.has('v'))return;
- event.respondWith((async()=>{
-  if(typeof caches==='undefined')return fetch(request);
-  try{
-   const cache=await caches.open(STATIC_ASSET_CACHE);
-   const saved=await cache.match(request);
-   if(saved){
-    event.waitUntil(fetch(request).then(res=>{
-     if(res.ok&&res.type!=='opaque')return cache.put(request,res.clone());
-    }).catch(()=>{}));
-    return saved;
-   }
-   const response=await fetch(request);
-   if(response.ok&&response.type!=='opaque')event.waitUntil((async()=>{
-    await cache.put(request,response.clone());
-    const keys=await cache.keys();
-    await Promise.all(keys.length>100?keys.slice(0,keys.length-100).map(key=>cache.delete(key)):[]);
-   })().catch(()=>{}));
-   return response;
-  }catch{return fetch(request)}
- })());
+ const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);if(url.origin!==self.location.origin)return;
+ if(url.pathname==='/__8apdf_offline/pdf'){event.respondWith(pdfResponse(request,url));return}
+ if(noCache(url.pathname)||recoveryQuery(url))return;
+ if(request.mode==='navigate'){const p=url.pathname.replace(/\/$/,'')||'/';if(PAGES.has(p)||TOOL_PAGES.has(p))event.respondWith(navigation(request,url));return}
+ if(publicAsset(url.pathname))event.respondWith(staticAsset(request));
 });
 self.addEventListener('push', event => {
   event.waitUntil((async () => {

@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const root=document.documentElement,host=document.getElementById('limitedAura'),media=matchMedia('(prefers-reduced-motion: reduce)');
 const active=()=>root.dataset.uiMode==='studio'&&root.dataset.tone==='dark';
-const canAnimate=()=>active()&&!media.matches&&root.dataset.motion!=='off'&&root.dataset.ultraLow!=='on';
+const canAnimate=()=>active()&&navigator.onLine&&!media.matches&&root.dataset.motion!=='off'&&root.dataset.ultraLow!=='on';
 let frame,observer,raf=0,auraScheduled=false;
 const revealed=new Set();
 const tracked=new WeakSet(),pending=new Set();
@@ -41,5 +41,5 @@ document.addEventListener('focusin',e=>{const el=e.target.closest('.limited-reve
 new MutationObserver(()=>{update();syncMenu()}).observe(root,{attributes:true,attributeFilter:['data-tone','data-ui-mode','data-motion','data-ultra-low','data-studio-nav','data-studio-mobile-menu']});
 // Avoid whole-page reveal scans for chat text, toasts, timers and unrelated mutations.
 new MutationObserver(records=>{if(records.some(record=>{const target=record.target;return target.nodeType===1&&(target.closest('#pdfGrid,#announcementGrid,#newSchoolPlanner,#experienceHub,.feature-strip,#crimsonLiveSummary,.footer-grid')||[...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&(node.matches(targetSelector)||node.querySelector(targetSelector))))}))schedule()}).observe(document.body,{childList:true,subtree:true});
-media.addEventListener?.('change',update);window.addEventListener('resize',syncMenu,{passive:true});syncMenu();update();
+window.addEventListener('online',update);window.addEventListener('offline',update);media.addEventListener?.('change',update);window.addEventListener('resize',syncMenu,{passive:true});syncMenu();update();
 })();

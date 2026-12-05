@@ -987,7 +987,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <link rel="stylesheet" href="/features/premium-motion.css?v=20261205-visual-depth"><script defer src="/features/premium-motion.js?v=20261205-visual-depth"></script>
 <link rel="stylesheet" href="/features/orbital-welcome.css?v=20261205-1" fetchpriority="high">
 <link rel="stylesheet" href="/features/orbital-name.css?v=20261205-isolated2" fetchpriority="high">
-<style id="announcement-bookmark-style">html#limited-ui #announcementGrid .pdf-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}html#limited-ui #announcementGrid .pdf-card-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}html#limited-ui #announcementGrid .pdf-card-controls{display:flex;align-items:center;flex:none;margin-left:auto}html#limited-ui #announcementGrid .ann-bookmark{display:grid!important;place-items:center;width:40px;height:40px;min-width:40px;position:relative;z-index:3;touch-action:manipulation;cursor:pointer;color:#d1d5db!important;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important}html#limited-ui #announcementGrid .ann-bookmark svg{width:19px;height:19px;pointer-events:none}html#limited-ui #announcementGrid .ann-bookmark.saved{color:#93c5fd!important}html#limited-ui #announcementGrid .ann-bookmark.saved svg{fill:currentColor}html#limited-ui #announcementGrid .ann-bookmark:hover{color:white!important}html#limited-ui #announcementGrid .ann-bookmark.saved:hover{color:#bfdbfe!important}html#limited-ui #announcementGrid .ann-bookmark:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}</style><style id="toggle-only-settings-critical">html#limited-ui #settingsPanel .setting-body>:not(#limitedSettings){display:none!important}html#limited-ui #settingsPanel #limitedSettings{display:grid!important;grid-template-columns:minmax(0,1fr);width:100%;margin:0 auto}html#limited-ui #settingsPanel .setting-nav{display:none!important}html#limited-ui #settingsPanel.settings{grid-template-columns:minmax(0,1fr)!important}html#limited-ui #settingsPanel .setting-page-main{width:100%!important;grid-column:1/-1!important}</style></head>
+<style id="announcement-bookmark-style">html#limited-ui #announcementGrid .pdf-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}html#limited-ui #announcementGrid .pdf-card-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}html#limited-ui #announcementGrid .pdf-card-controls{display:flex;align-items:center;flex:none;margin-left:auto}html#limited-ui #announcementGrid .ann-bookmark{display:grid!important;place-items:center;width:40px;height:40px;min-width:40px;position:relative;z-index:3;touch-action:manipulation;cursor:pointer;color:#d1d5db!important;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important}html#limited-ui #announcementGrid .ann-bookmark svg{width:19px;height:19px;pointer-events:none}html#limited-ui #announcementGrid .ann-bookmark.saved{color:#93c5fd!important}html#limited-ui #announcementGrid .ann-bookmark.saved svg{fill:currentColor}html#limited-ui #announcementGrid .ann-bookmark:hover{color:white!important}html#limited-ui #announcementGrid .ann-bookmark.saved:hover{color:#bfdbfe!important}html#limited-ui #announcementGrid .ann-bookmark:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}</style><style id="toggle-only-settings-critical">html#limited-ui #settingsPanel .setting-body>:not(#limitedSettings){display:none!important}html#limited-ui #settingsPanel #limitedSettings{display:grid!important;grid-template-columns:minmax(0,1fr);width:100%;margin:0 auto}html#limited-ui #settingsPanel .setting-nav{display:none!important}html#limited-ui #settingsPanel.settings{grid-template-columns:minmax(0,1fr)!important}html#limited-ui #settingsPanel .setting-page-main{width:100%!important;grid-column:1/-1!important}</style><style id="offline-engine-style">#offlineEngineStatus[hidden]{display:none!important}#offlineEngineStatus{position:fixed;z-index:18000;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 28px);width:max-content;padding:10px 15px;border:1px solid #668bce55;border-radius:12px;color:#e6edff;background:#111827f2;font:12px/1.5 Geist,Inter,system-ui,sans-serif;box-shadow:0 6px 25px #0008;pointer-events:none}</style></head>
 <body><div id="crimsonSky" aria-hidden="true"><i class="crimson-grid"></i><i class="crimson-orb"></i><i class="crimson-star"></i><i class="crimson-star two"></i></div><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
 <svg class="orbital-art orbital-d" viewBox="0 0 1792 856" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="orb-d-top"><stop stop-color="#2f126b" stop-opacity="0"/><stop offset=".36" stop-color="#5020d1" stop-opacity=".6"/><stop offset=".67" stop-color="#ab79ff"/><stop offset=".78" stop-color="#f1deff"/><stop offset=".88" stop-color="#7133ff"/><stop offset="1" stop-color="#251046" stop-opacity="0"/></linearGradient>
@@ -1279,7 +1279,8 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
 <script defer src="/features/feature-controls.js?v=static-toggle-only-v3-20261205"></script>
-<script defer src="/features/app-core.js?v=toggle-center-20261205"></script>
+<script defer src="/features/offline-engine.js?v=1"></script>
+<script defer src="/features/app-core.js?v=offline-engine-20261205"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=limited4"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=limited4"></script>
@@ -1386,14 +1387,14 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/drive-music.js?v=feature-controls-20261205"></script>
 
 <script defer src="/music-launch.js?v=1"></script>
-<script defer src="/features/static-cache-register.js?v=perf-20261030"></script>
+<script defer src="/features/static-cache-register.js?v=offline-engine-20261205"></script>
 
 
 
 <script defer src="/crimson-v6-motion.js?v=unified-motion-20261205"></script><script defer src="/crimson-v8-overview.js?v=live-status-20261205"></script>
 
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
-<script defer src="/features/limited-ui.js?v=7-modular"></script>
-<script defer src="/features/limited-workspace.js?v=static-toggle-only-v3-20261205"></script>
+<script defer src="/features/limited-ui.js?v=offline-engine-20261205"></script>
+<script defer src="/features/limited-workspace.js?v=offline-engine-20261205"></script>
 </body>
 </html>
