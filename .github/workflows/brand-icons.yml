@@ -11,47 +11,84 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: brand-icons-main
+  cancel-in-progress: false
+
 jobs:
   generate-icons:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: Install PNG conversion dependency
-        run: python -m pip install --user Pillow==11.3.0
-
-      - name: Export the original anime logo as Google-compatible PNG
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: python -m pip install --user Pillow==11.3.0
+      - name: Import approved artwork and generate all platform icons
         run: |
           python - <<'PY'
           from pathlib import Path
           from PIL import Image
+          import hashlib, io, urllib.request, subprocess, re
 
+          def download(url, digest):
+              with urllib.request.urlopen(url, timeout=60) as response:
+                  data = response.read(8_000_000)
+              if hashlib.sha256(data).hexdigest() != digest:
+                  raise SystemExit("Approved artwork checksum mismatch")
+              return Image.open(io.BytesIO(data))
+
+          assets = Path("assets")
+          assets.mkdir(exist_ok=True)
           source = Path("anime-logo.webp")
-          if not source.is_file():
-              raise SystemExit("Missing official anime-logo.webp")
+          wordmark = assets / "brand-wordmark.webp"
+          if not wordmark.exists():
+              square = download("https://d2ol7oe51mr4n9.cloudfront.net/user_3CZYkli0TzOZNClTn6i3k8b4sCK/019c8e5e-dabc-4cc9-9754-989e6ce05aeb.png", "41a552ea867a388746b53b86ef7a2ed89e53c745ec06b11f56a3dd2dd690c387").convert("RGB")
+              square.resize((768,768), Image.Resampling.LANCZOS).save(source, quality=94, method=6)
+              horizontal = download("https://d2ol7oe51mr4n9.cloudfront.net/user_3CZYkli0TzOZNClTn6i3k8b4sCK/add5e740-f610-4851-8311-510d5317123b.png", "31550e04f19c6583ef139c7f2b723de3c53d0fb83b00b6228ad92cee94bfa275").convert("RGBA")
+              horizontal.thumbnail((900,300), Image.Resampling.LANCZOS)
+              horizontal.save(wordmark, quality=90, method=6)
           with Image.open(source) as original:
-              logo = original.convert("RGBA")
-          if logo.width != logo.height or logo.width < 48:
-              raise SystemExit("Official logo must be square and at least 48px")
+              logo = original.convert("RGB")
+          if logo.width != logo.height or logo.width < 512:
+              raise SystemExit("Brand source must be square and at least 512px")
 
-          # Preserve all pixels at the source 320x320 resolution.
-          logo.save("favicon.png", format="PNG", optimize=True)
-          logo.save("favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128)])
-          Path("assets").mkdir(exist_ok=True)
-          for size in (192, 512):
-              icon = logo.resize((size, size), Image.Resampling.LANCZOS)
-              icon.save(f"assets/app-icon-{size}.png", format="PNG", optimize=True)
+          def resized(size):
+              return logo.resize((size,size),Image.Resampling.LANCZOS)
+          resized(320).save("favicon.png", optimize=True)
+          resized(128).save("favicon.ico", sizes=[(16,16),(32,32),(48,48),(64,64),(128,128)])
+          resized(180).save(assets / "apple-touch-icon-180.png", optimize=True)
+          for size in (192,512):
+              resized(size).save(assets / f"app-icon-{size}.png", optimize=True)
+              # Keep the entire original artwork inside the central maskable safe circle.
+              canvas = Image.new("RGB",(size,size),(0,0,0))
+              inner = int(size * .56)
+              canvas.paste(resized(inner),((size-inner)//2,(size-inner)//2))
+              canvas.save(assets / f"maskable-icon-{size}.png", optimize=True)
+
+          version = "neon-brand-20261205"
+          for path in subprocess.check_output(["git","ls-files","-z"]).decode().split("\0"):
+              if not path or path.startswith(("tests/","node_modules/","HTML CODE/")) or not path.endswith((".html",".css",".js",".webmanifest")):
+                  continue
+              p=Path(path)
+              text=p.read_text(encoding="utf-8")
+              updated=re.sub(r'((?:/assets/(?:app-icon-(?:192|512)|maskable-icon-(?:192|512)|apple-touch-icon-180)\.png|/favicon\.(?:png|ico)|/anime-logo\.webp)(?:\?v=)[\w.-]+)', lambda m: m.group(0).split("?v=")[0]+"?v="+version, text)
+              updated=updated.replace("/manifest.webmanifest?v=dark-start-20261204","/manifest.webmanifest?v="+version)
+              updated=re.sub(r'(/assets/app-icon-(?:192|512)\.png)(?![\w.?-])',r'\g<1>?v='+version,updated)
+              if p.name=="index.html":
+                  updated=updated.replace('class="limited-brand" href="#home" data-go="home"><img src="/assets/app-icon-192.png?v='+version+'" alt="" width="32" height="32"><span>8aPDF<span class="limited-brand-dot">.</span></span></a>', 'class="limited-brand" href="#home" data-go="home" aria-label="8aPDF home"><img class="limited-wordmark" src="/assets/brand-wordmark.webp?v='+version+'" alt="8aPDF" width="114" height="38"></a>')
+                  updated=updated.replace("/features/limited-ui.css", "/features/limited-ui.css", 1)
+                  updated=re.sub(r'(/features/limited-ui\.css|/crimson-v9-logo-motion\.css)\?v=[\w.-]+',r'\g<1>?v='+version,updated)
+              if path=="features/limited-ui.css" and ".limited-brand img.limited-wordmark" not in updated:
+                  updated += '\n/* Neon brand: maintain full color and a compact, responsive header. */\nhtml#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(.studio-mark,.anime-logo-mark,.crimson-welcome-mark img){filter:none!important}\nhtml#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-brand img.limited-wordmark{width:114px;height:38px;object-fit:contain;border-radius:0;filter:none!important}\n@media(max-width:600px){html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-brand img.limited-wordmark{width:96px;height:32px}}\n'
+              if updated != text:
+                  p.write_text(updated,encoding="utf-8")
           PY
-
-      - name: Commit generated icons
+      - name: Commit generated brand assets and references
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add favicon.png favicon.ico assets/app-icon-192.png assets/app-icon-512.png
+          git add -A
           if git diff --cached --quiet; then
             echo "Brand icons already up to date"
             exit 0
           fi
-          git commit -m "Publish official anime logo as favicon and app icons"
+          git commit -m "Apply neon 8aPDF branding across website and install icons"
           git push origin HEAD:main
