@@ -1,0 +1,33 @@
+/* Reference-matched welcome; isolated from the study interface. */
+html#limited-ui #welcomeScreen{
+ position:fixed!important;inset:0!important;z-index:31000!important;display:grid!important;
+ place-items:center!important;width:100%!important;height:100%!important;height:100dvh!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;isolation:isolate!important;
+ background:#05040b!important;background-image:radial-gradient(ellipse at 52% 48%,#0c071b 0%,#05040b 48%,#030307 100%)!important;
+ color:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transition:opacity 300ms cubic-bezier(.22,.7,.2,1)!important;touch-action:none;
+}
+html#limited-ui #welcomeScreen::before,html#limited-ui #welcomeScreen::after{display:none!important;content:none!important}
+html#limited-ui #welcomeScreen.show{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+html#limited-ui #welcomeScreen.show.orbital-exit{opacity:0!important;pointer-events:none!important}
+html#limited-ui #welcomeScreen .orbital-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;display:block}
+html#limited-ui #welcomeScreen .orbital-m{display:none}
+html#limited-ui #welcomeScreen .orbital-ring,html#limited-ui #welcomeScreen .orbital-edges{transform-box:view-box;transform-origin:center}
+html#limited-ui #welcomeScreen.show .orbital-ring{animation:orbital-welcome-drift 2s cubic-bezier(.22,.65,.24,1) both}
+html#limited-ui #welcomeScreen.show .orbital-edges{animation:orbital-welcome-edge 2s ease-out both}
+html#limited-ui #welcomeScreen .welcome-content{display:grid!important;place-items:center!important;position:relative!important;z-index:1!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0 max(20px,env(safe-area-inset-left),env(safe-area-inset-right))!important;transform:none!important;opacity:1!important;transition:none!important}
+html#limited-ui #welcomeScreen .welcome-title{display:block!important;margin:0!important;padding:0!important;max-width:100%!important;text-align:center!important;color:#f7f7fb!important;-webkit-text-fill-color:#f7f7fb!important;background:none!important;font-family:Geist,Inter,Arial,sans-serif!important;font-size:clamp(38px,5.7vw,108px)!important;font-weight:600!important;line-height:1.11!important;letter-spacing:-.046em!important;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 2px 28px #ba9fff19!important;transform:scaleX(1.05);transform-origin:center}
+html#limited-ui #welcomeScreen .welcome-person{font:inherit;letter-spacing:inherit;color:#a384ff!important;background:linear-gradient(110deg,#dec7ff 0%,#a880ff 48%,#6d4be9 100%)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important}
+html#limited-ui #welcomeScreen .welcome-logo,html#limited-ui #welcomeScreen .crimson-welcome-mark,html#limited-ui #welcomeScreen .welcome-subtitle{display:none!important}
+@keyframes orbital-welcome-drift{0%{transform:translate3d(-9px,6px,0) rotate(-2deg) scale(.985)}100%{transform:translate3d(8px,-5px,0) rotate(1deg) scale(1.015)}}
+@keyframes orbital-welcome-edge{from{transform:translate3d(-8px,5px,0) scale(1.012)}to{transform:translate3d(5px,-6px,0) scale(1.025)}}
+@media(max-width:650px) and (orientation:portrait){
+ html#limited-ui #welcomeScreen .orbital-d{display:none}
+ html#limited-ui #welcomeScreen .orbital-m{display:block}
+ html#limited-ui #welcomeScreen .welcome-title{font-size:clamp(28px,8.5vw,54px)!important;letter-spacing:-.045em!important;transform:none}
+}
+@media(max-height:420px) and (orientation:landscape){html#limited-ui #welcomeScreen .welcome-title{font-size:clamp(27px,5.4vw,64px)!important}}
+@media(prefers-reduced-motion:reduce){html#limited-ui #welcomeScreen,html#limited-ui #welcomeScreen *{animation:none!important;transition:none!important}html#limited-ui #welcomeScreen.show.orbital-exit{opacity:1!important}}
+html[data-motion="off"] #welcomeScreen .orbital-ring,html[data-motion="off"] #welcomeScreen .orbital-edges,html[data-ultra-low="on"] #welcomeScreen .orbital-ring,html[data-ultra-low="on"] #welcomeScreen .orbital-edges{animation:none!important}
+html#limited-ui[data-motion="off"] #welcomeScreen.show.orbital-exit,html#limited-ui[data-ultra-low="on"] #welcomeScreen.show.orbital-exit{opacity:1!important}

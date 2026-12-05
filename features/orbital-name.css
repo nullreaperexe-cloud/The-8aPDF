@@ -1,0 +1,51 @@
+/* Orbital identity: shared violet palette, a live name preview and keyboard-safe form. */
+html#limited-ui #nameModal.orbital-name{position:fixed!important;inset:0!important;z-index:30900!important;width:100%!important;height:100%!important;height:100dvh!important;display:none!important;align-items:stretch!important;justify-content:center!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;isolation:isolate;background:#05040b!important;background-image:radial-gradient(ellipse at 50% 38%,#140b2b 0%,#080611 41%,#040309 78%)!important;color:#f8f6ff!important;padding:0!important;margin:0!important;opacity:1!important;visibility:visible!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-family:Geist,Inter,Arial,sans-serif!important;box-sizing:border-box}
+html#limited-ui #nameModal.orbital-name.show{display:flex!important;pointer-events:auto!important}
+html#limited-ui #nameModal.orbital-name::before,html#limited-ui #nameModal.orbital-name::after{display:none!important;content:none!important}
+html#limited-ui #nameModal .identity-atmosphere{position:fixed!important;inset:0;overflow:hidden;pointer-events:none;z-index:0!important}
+html#limited-ui #nameModal .identity-orbit{position:absolute;left:50%;top:49%;width:min(1100px,105vw);height:min(590px,65vh);border-radius:50%;border:1px solid transparent;border-top-color:#9256f8;border-bottom-color:#6034d7;box-shadow:0 -5px 23px -12px #a575ff,0 7px 29px -14px #7e3eff;transform:translate(-50%,-50%) rotate(-19deg);opacity:.72;animation:identity-float 12s ease-in-out infinite alternate}
+html#limited-ui #nameModal .orbit-middle{width:min(920px,91vw);height:min(490px,54vh);opacity:.22;transform:translate(-50%,-50%) rotate(24deg);animation-delay:-4s}
+html#limited-ui #nameModal .orbit-outer{width:150vw;height:103vh;opacity:.33;transform:translate(-50%,-50%) rotate(-29deg);animation-delay:-7s}
+html#limited-ui #nameModal .identity-halo{position:absolute;inset:5%;background:radial-gradient(ellipse at 50% 56%,#6733de20,transparent 48%);transition:opacity .5s;opacity:.7}
+html#limited-ui #nameModal[data-named="true"] .identity-halo{opacity:1}
+html#limited-ui #nameModal .identity-stars{position:absolute;inset:0;background:radial-gradient(circle at 24% 24%,#b69aff 0 1px,transparent 2px),radial-gradient(circle at 77% 71%,#a685ff 0 1px,transparent 2px),radial-gradient(circle at 82% 18%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 17% 74%,#a685ff88 0 1px,transparent 2px);opacity:.65}
+html#limited-ui #nameModal .identity-layout{position:relative!important;z-index:2!important;display:flex;flex-direction:column;width:min(100%,1440px);min-height:100%;padding:max(24px,env(safe-area-inset-top)) max(30px,env(safe-area-inset-right),env(safe-area-inset-left)) max(20px,env(safe-area-inset-bottom));box-sizing:border-box}
+html#limited-ui #nameModal .identity-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+html#limited-ui #nameModal .identity-brand{display:flex;align-items:center;gap:9px;font:650 20px/1 Geist,Inter,sans-serif;letter-spacing:-.055em;color:#fff}
+html#limited-ui #nameModal .identity-brand-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid #b08afc77;border-radius:9px;font-size:19px;background:#9c72ff17;color:#e3d3ff}
+html#limited-ui #nameModal .identity-step{color:#c3afd9;font:500 10px/1.3 Geist,Inter,sans-serif;letter-spacing:.13em;white-space:nowrap;display:flex;align-items:center;gap:7px}
+html#limited-ui #nameModal .identity-step i{width:6px;height:6px;background:#b08aff;border-radius:50%;box-shadow:0 0 10px #a572ff}
+html#limited-ui #nameModal .identity-main{width:min(100%,570px);margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0;animation:identity-in .7s cubic-bezier(.2,.8,.2,1) both}
+html#limited-ui #nameModal .identity-emblem{width:82px;height:82px;margin-bottom:13px;filter:drop-shadow(0 0 18px #9661ff80);animation:identity-emblem 8s ease-in-out infinite}
+html#limited-ui #nameModal .identity-emblem svg{width:100%;height:100%;overflow:visible}
+html#limited-ui #nameModal .identity-kicker{color:#b69af5!important;font:500 10px/1.4 Geist,Inter,sans-serif;letter-spacing:.23em;margin:0 0 16px}
+html#limited-ui #nameModal #nameModalTitle{font:600 clamp(42px,5.1vw,76px)/1.03 Geist,Inter,Arial,sans-serif!important;letter-spacing:-.065em!important;margin:0!important;color:#f8f6ff!important;-webkit-text-fill-color:#f8f6ff!important;text-shadow:none!important}
+html#limited-ui #nameModal #nameModalTitle span,html#limited-ui #nameModal .identity-live span{background:linear-gradient(105deg,#e5cdff,#9870ff 65%,#7250ed);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent!important;color:#b99aff!important}
+html#limited-ui #nameModal .identity-desc{color:#c4b9d4!important;font:400 15px/1.5 Geist,Inter,sans-serif;margin:17px 0 27px}
+html#limited-ui #nameModal .identity-form{width:min(100%,410px);text-align:left;display:flex;flex-direction:column;gap:0}
+html#limited-ui #nameModal .identity-label{display:block;color:#bdb0d0;font:500 10px/1.4 Geist,Inter,sans-serif;letter-spacing:.15em;margin:0 0 9px 3px}
+html#limited-ui #nameModal .identity-field{position:relative;display:flex;align-items:center;gap:12px;min-width:0;border:1px solid #bba0ff42;border-radius:14px;background:#0e0a19e6;box-shadow:inset 0 1px #ffffff0a,0 9px 35px #0006;padding:0 15px;transition:border-color .25s,box-shadow .25s}
+html#limited-ui #nameModal .identity-field:focus-within{border-color:#b38aff;box-shadow:0 0 0 3px #9c65ff23,0 0 30px #9057ff30}
+html#limited-ui #nameModal .identity-field svg{width:20px;height:20px;color:#a68ccf;flex:none}
+html#limited-ui #nameModal #nameInput{width:100%!important;min-width:0!important;height:58px!important;margin:0!important;padding:0!important;border:0!important;outline:none!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;color:#f8f5ff!important;font:500 17px Geist,Inter,Arial,sans-serif!important}
+html#limited-ui #nameModal #nameInput::placeholder{color:#8c829d!important;opacity:1}
+html#limited-ui #nameModal .identity-field-spark{color:#b28cff;opacity:.42;transition:opacity .3s}
+html#limited-ui #nameModal[data-named="true"] .identity-field-spark{opacity:1;text-shadow:0 0 12px #bb91ff}
+html#limited-ui #nameModal .identity-feedback{min-height:18px;margin:9px 3px 15px;color:#aa9dbf!important;font:400 11px/1.5 Geist,Inter,sans-serif}
+html#limited-ui #nameModal .identity-enter{position:relative;overflow:hidden;width:100%;min-height:57px;border:1px solid #b99aff!important;border-radius:14px!important;background:linear-gradient(115deg,#d9bdff,#a57afa 55%,#8b61ef)!important;color:#170d2b!important;font:650 15px Geist,Inter,sans-serif!important;display:flex;justify-content:center;align-items:center;gap:12px;box-shadow:0 8px 30px #8753ef35;transition:transform .25s,box-shadow .25s,opacity .25s;cursor:pointer}
+html#limited-ui #nameModal .identity-enter svg{width:19px;height:19px}
+html#limited-ui #nameModal .identity-enter:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 40px #a875ff70}
+html#limited-ui #nameModal .identity-enter:not(:disabled):active{transform:scale(.985)}
+html#limited-ui #nameModal .identity-enter:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+html#limited-ui #nameModal .identity-enter:focus-visible{outline:2px solid #e7d4ff;outline-offset:4px}
+html#limited-ui #nameModal .identity-live{color:#a497b7;font:500 15px/1.4 Geist,Inter,sans-serif;margin-top:25px;max-width:100%;overflow-wrap:anywhere}
+html#limited-ui #nameModal .identity-live span{font-weight:600}
+html#limited-ui #nameModal .identity-foot{display:flex;align-items:center;justify-content:center;gap:7px;color:#9c90ae;font:400 11px Geist,Inter,sans-serif;text-align:center}
+html#limited-ui #nameModal .identity-foot svg{width:15px;height:15px}
+@keyframes identity-float{0%{translate:0 -10px;scale:1}100%{translate:0 11px;scale:1.05}}
+@keyframes identity-in{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes identity-emblem{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@media(max-width:650px){html#limited-ui #nameModal .identity-layout{padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-left),env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom))}html#limited-ui #nameModal #nameModalTitle{font-size:clamp(39px,10.2vw,58px)!important}html#limited-ui #nameModal .identity-orbit{width:145vw;height:42vh}html#limited-ui #nameModal .orbit-outer{width:190vw;height:90vh}html#limited-ui #nameModal .identity-main{padding:24px 0}html#limited-ui #nameModal .identity-emblem{width:68px;height:68px}html#limited-ui #nameModal .identity-desc{margin:14px 0 23px}}
+@media(max-height:550px){html#limited-ui #nameModal .identity-main{padding:18px 0}html#limited-ui #nameModal .identity-emblem{width:45px;height:45px;margin-bottom:4px}html#limited-ui #nameModal .identity-kicker{margin-bottom:6px}html#limited-ui #nameModal #nameModalTitle{font-size:clamp(32px,7vw,48px)!important}html#limited-ui #nameModal .identity-desc{margin:9px 0 15px}html#limited-ui #nameModal .identity-live{margin-top:13px}}
+@media(prefers-reduced-motion:reduce){html#limited-ui #nameModal *{animation:none!important;transition:none!important}}
+html#limited-ui[data-motion="off"] #nameModal *,html#limited-ui[data-ultra-low="on"] #nameModal *{animation:none!important;transition:none!important}
