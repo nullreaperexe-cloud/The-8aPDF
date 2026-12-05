@@ -148,3 +148,19 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm .sear
     transform: none !important;
   }
 }
+
+/* Icon-only card controls retain their 40px targets without visible tiles. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card .pdf-card-controls .bookmark,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card .pdf-card-controls .bookmark:hover,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card .pdf-card-controls .bookmark:active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card .pdf-card-controls .bookmark:hover { color: #fff !important; }
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card .pdf-card-controls .bookmark.saved { color: #93c5fd !important; }
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card .pdf-card-controls .bookmark.saved svg { fill: rgba(147,197,253,.22); }
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm.big-search { margin-top: 19px !important; }
+@media(max-width:810px) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm.big-search { margin-top: 29px !important; }
+}

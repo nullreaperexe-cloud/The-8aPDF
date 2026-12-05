@@ -19,17 +19,36 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,
   transition-delay: 0s !important;
 }
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest {
-  --ap-card-base: #10151e;
-  --ap-card-gradient: linear-gradient(155deg,rgba(46,99,185,.20),transparent 80%);
-  --ap-card-border: #315b98;
-  --ap-card-shadow: 0 0 0 1px rgba(59,130,246,.17), inset 0 1px 0 rgba(126,172,255,.07);
+  --ap-card-base: #11151b;
+  --ap-card-gradient: linear-gradient(155deg,rgba(46,99,185,.10),transparent 80%);
+  --ap-card-border: #29446b;
+  --ap-card-shadow: 0 0 0 1px rgba(59,130,246,.09), inset 0 1px 0 rgba(126,172,255,.035);
 }
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover,
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-motion-hover {
+/* Legacy :hover effects must not toggle independently of the stable hover state. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover {
   transform: none !important;
-  background-color: #152235 !important;
-  border-color: #4778b9 !important;
-  box-shadow: 0 14px 34px rgba(0,0,0,.35), 0 0 0 1px rgba(59,130,246,.20), inset 0 1px 0 rgba(147,197,253,.07) !important;
+  background: var(--ap-card-gradient) var(--ap-card-base) !important;
+  border-color: var(--ap-card-border) !important;
+  box-shadow: var(--ap-card-shadow) !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-motion-hover {
+  background-color: #151a22 !important;
+  border-color: #36577e !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.26), 0 0 0 1px rgba(59,130,246,.09) !important;
+}
+/* The old two cursor-dependent overlays caused redundant paint and flash.
+   One static gradient and one state-driven tint are enough. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::after,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover::before,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover::after {
+  content: none !important;
+  pointer-events: none !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card :is(.card-actions .action,.pdf-card-controls .bookmark),
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card :is(.card-actions .action,.pdf-card-controls .bookmark):hover,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid>.pdf-card :is(.card-actions .action,.pdf-card-controls .bookmark):active {
+  transform: none !important;
 }
 /* Keep the original reveal timings, and never delay the hover transition. */
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"][data-limited-motion="on"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).limited-reveal {

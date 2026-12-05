@@ -144,16 +144,34 @@ try {
  const el=document.querySelector('#pdfGrid .pdf-card');const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
  return el.classList.contains('ap-motion-hover')&&m.m42<-4.5&&Math.abs(m.m13)>.005;
 });
-const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue('--crimson-rotate-y'))));
- assert(tilt>0&&tilt<=2.5,'Subtle bounded tilt');
+// Real first-click pointer regression while the card is lifted.
+ for(const action of ['preview','download','share']){
+  const btn=card.locator('[data-pdf="'+action+'"]');
+  await page.evaluate(()=>{window.__opened=[];window.__testShared=null});
+  const box=await btn.boundingBox();assert(box);
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();
+  await page.waitForTimeout(160);
+  await page.mouse.up();
+  if(action==='share')assert(await page.evaluate(()=>window.__testShared),'Share works on first click with motion');
+  else assert.equal(await page.evaluate(()=>window.__opened.length),1,action+' works on first click with motion');
+ }
+ const bookmark=card.locator('[data-bookmark]');
+ assert.equal(await bookmark.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await card.locator('[data-pdf="share"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ await page.mouse.move(1,1);
+ await card.hover({position:{x:40,y:40}});
+ await page.waitForFunction(()=>!!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
+ const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue('--crimson-rotate-y'))));
+ assert(tilt>0&&tilt<=1.8,'Subtle bounded tilt');
  await page.mouse.move(1,1);
  await page.waitForFunction(()=>!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
  await page.waitForFunction(()=>{
  const el=document.querySelector('#pdfGrid .pdf-card');const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
  return Math.abs(m.m42)<.2&&!el.classList.contains('ap-motion-hover');
  });
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).borderTopColor==='rgb(49, 91, 152)');
- assert.equal(await card.evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(49, 91, 152)','Latest PDF blue outline at rest');
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).borderTopColor==='rgb(41, 68, 107)');
+ assert.equal(await card.evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(41, 68, 107)','Latest PDF blue outline at rest');
  assert(await card.evaluate(el=>getComputedStyle(el).backgroundImage.includes('46, 99, 185')),'Latest PDF blue gradient at rest');
  await nav(page,'announcements');await waitCards(page,'#announcementGrid .notice-card',9);
  const notice=page.locator('#announcementGrid .notice-card').first();
