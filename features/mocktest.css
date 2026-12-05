@@ -15,3 +15,11 @@
 .local-aura::after{width:85%;height:72%;right:-20%;top:-18%;background:radial-gradient(ellipse at 44% 40%,#6733a9a0 0%,#1c39775c 39%,transparent 72%);animation:localAuraDrift 21s ease-in-out infinite alternate-reverse}
 @keyframes localAuraDrift{from{transform:translate3d(-5%,0,0) rotate(-12deg) scale(.98)}to{transform:translate3d(9%,10%,0) rotate(13deg) scale(1.14)}}
 @media(prefers-reduced-motion:reduce){.local-aura::before,.local-aura::after{animation:none!important}}
+
+/* Do not expose a failed navigation even when a browser fires iframe load. */
+:is(#limitedAura,.limited-overlay-aura,#mockAura)>iframe:not([data-aura-ready="true"]){visibility:hidden!important;opacity:0!important}
+:is(#limitedAura,.limited-overlay-aura,#mockAura)>iframe[data-aura-ready="true"]{visibility:visible!important;opacity:1!important}
+html#limited-ui #limitedAura.local-aura,html#limited-ui .limited-overlay-aura.local-aura,#mockAura.local-aura{filter:none!important;background:radial-gradient(ellipse 67% 55% at 43% 7%,#233a6f 0%,#131d40 34%,transparent 79%),radial-gradient(ellipse 58% 48% at 89% 10%,#38245f 0%,#17132f 45%,transparent 80%),#000!important}
+html#limited-ui #limitedAura.local-aura::before,#mockAura.local-aura::before{top:-13%;opacity:.9}
+html#limited-ui #limitedAura.local-aura::after,#mockAura.local-aura::after{top:-10%;opacity:.9}
+@media(prefers-reduced-motion:reduce){.local-aura::before,.local-aura::after{animation:none!important}}

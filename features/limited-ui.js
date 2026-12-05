@@ -3,7 +3,7 @@
 const root=document.documentElement,host=document.getElementById('limitedAura'),media=matchMedia('(prefers-reduced-motion: reduce)');
 const active=()=>root.dataset.uiMode==='studio'&&root.dataset.tone==='dark';
 const canAnimate=()=>active()&&!media.matches&&root.dataset.motion!=='off'&&root.dataset.ultraLow!=='on';
-let frame,observer,raf=0,auraScheduled=false;
+let frame,observer,raf=0;
 const revealed=new Set();
 const tracked=new WeakSet(),pending=new Set();
 const targetSelector='#home .feature-strip>.feature,#crimsonLiveSummary>.crimson-live-stat,#library .section-heading,#library .school-term-toolbar,#announcements .section-heading,#experienceHub .experience-heading,#experienceHub .experience-tile,#newSchoolPlanner>.widget,#pdfGrid>.pdf-card,#announcementGrid>.notice-card,.studio-preview-links,.footer-grid>div';
@@ -26,10 +26,12 @@ function scan(){
 }
 function schedule(){if(!raf&&observer)raf=requestAnimationFrame(scan)}
 function update(){
- if(host)host.classList.toggle('local-aura',canAnimate()&&!navigator.onLine);
- if(!navigator.onLine&&frame){frame.remove();frame=null}
- if(canAnimate()&&navigator.onLine&&!frame&&host&&!auraScheduled){auraScheduled=true;const start=()=>{auraScheduled=false;if(!canAnimate()||!navigator.onLine||frame)return;const next=document.createElement('iframe');next.title='Decorative animated background';next.tabIndex=-1;next.setAttribute('aria-hidden','true');next.setAttribute('sandbox','allow-scripts');next.style.background='#000';next.addEventListener('load',()=>{next.dataset.loaded='true'},{once:true});next.src='/features/limited-aura.html?v=offline-aura-20261205'+(navigator.onLine?'':'&offline=1');frame=next;host.append(next)};requestAnimationFrame(()=>requestAnimationFrame(()=>{if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:700});else setTimeout(start,100)}))}
- if(!canAnimate()&&frame){frame.remove();frame=null}
+ const enabled=canAnimate();
+ if(host&&!enabled){frame?.();frame=null;host.classList.remove('local-aura')}
+ if(host&&enabled&&!frame){
+  host.classList.add('local-aura');
+  frame=window.__8apdfAura?.mount(host)||(()=>host.classList.remove('local-aura'));
+ }
  if(!canAnimate()){delete root.dataset.limitedMotion;observer?.disconnect();observer=null;document.querySelectorAll('.limited-reveal').forEach(reveal);return}
  if(observer||!('IntersectionObserver' in window))return;
  observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)reveal(e.target)},{threshold:.01,rootMargin:'0px 0px 70px 0px'});
@@ -43,6 +45,6 @@ document.addEventListener('focusin',e=>{const el=e.target.closest('.limited-reve
 new MutationObserver(()=>{update();syncMenu()}).observe(root,{attributes:true,attributeFilter:['data-tone','data-ui-mode','data-motion','data-ultra-low','data-studio-nav','data-studio-mobile-menu']});
 // Avoid whole-page reveal scans for chat text, toasts, timers and unrelated mutations.
 new MutationObserver(records=>{if(records.some(record=>{const target=record.target;return target.nodeType===1&&(target.closest('#pdfGrid,#announcementGrid,#newSchoolPlanner,#experienceHub,.feature-strip,#crimsonLiveSummary,.footer-grid')||[...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&(node.matches(targetSelector)||node.querySelector(targetSelector))))}))schedule()}).observe(document.body,{childList:true,subtree:true});
-function networkChanged(){if(frame){frame.remove();frame=null}update()}
+function networkChanged(){frame?.();frame=null;update()}
 window.addEventListener('online',networkChanged);window.addEventListener('offline',networkChanged);media.addEventListener?.('change',update);window.addEventListener('resize',syncMenu,{passive:true});syncMenu();update();
 })();
