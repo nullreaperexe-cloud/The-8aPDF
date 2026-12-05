@@ -9,10 +9,11 @@ const features=[
  ['search','Smart Search','Search the library and open quick search.','[data-go="search"],#searchForm,#topSearch,#studioSidebarSearch,#studioMobileSearch,[data-limited-click="topSearch"],#command','Study','library'],
  ['saved','Saved PDFs','Bookmark and reopen your saved materials.','[data-go="saved"],[data-bookmark],[data-limited-setting="saved"]','Study','library'],
  ['download','PDF Downloads','Download individual PDF files.','[data-pdf="download"]','Study','library'],
+ ['summary','PDF Summaries','Get an AI summary of a study document.','[data-pdf="summary"]','Study','library'],
  ['shortlinks','Sharing & Short Links','Share PDFs and manage your short links.','[data-pdf="share"],#studioShortLinksLink,#studioMoreLinks,#studioPreviewLinks,#myShortLinks,a[href="#myShortLinks"]','Study'],
- ['explorer','PDF Explorer','Explore PDFs in the dedicated workspace.','#pdfExplorerLink,[data-open-pdf-explorer],a[href^="/pdf-explorer"],[data-feature-route="explorer"]','Study'],
+ ['explorer','PDF Explorer','Explore PDFs in the dedicated workspace.','#pdfExplorerLink,[data-open-pdf-explorer],a[href^="/pdf-explorer"],[data-feature-route="explorer"]','Study','library'],
  ['zip','ZIP Export','Download a collection of PDFs together.','[data-go="zip"],[data-ws-action="zip"],#zipExport','Study','explorer'],
- ['tests','Tests','Find and prepare for school tests.','#testsLink,[data-limited-tests],a[href="/tests"],[data-feature-route="tests"]','Planning'],
+ ['tests','Tests','Find and prepare for school tests.','#testsLink,[data-limited-tests],a[href="/tests"],[data-feature-route="tests"]','Planning','library'],
  ['timetable','Timetable','View your school timetable.','[data-go="timetable"],#todayList','Planning'],
  ['calendar','School Calendar','See school dates and events.','#schoolCalendarLink,a[href="/school-calendar"],[data-feature-route="calendar"]','Planning'],
  ['tasks','Auto To-Do','Organize school work and tasks.','[data-go="tasks"],[data-ws-action="todo"],#newSchoolPlanner','Planning'],
@@ -138,10 +139,11 @@ function mount(){
   $('featureEnabledCount').textContent=features.filter(f=>enabled(f.id)).length+' / '+features.length+' on';
   for(const card of section.querySelectorAll('[data-control-for]'))card.dataset.featureActive=String(enabled(card.dataset.controlFor));
  }
- function change(){persist();renderVisibility();sync();$('featurePrefsStatus').textContent='Saved on this device.';document.dispatchEvent(new Event('8apdf:features-changed'))}
+ function stopDisabledMusic(){if(!enabled('music')){window.__8apdfDriveMusic?.pause?.();window.__8apdfDriveMusic?.minimize?.()}}
+ function change(){persist();renderVisibility();sync();stopDisabledMusic();$('featurePrefsStatus').textContent='Saved on this device.';document.dispatchEvent(new Event('8apdf:features-changed'))}
  section.addEventListener('change',e=>{const t=e.target;if(!t.dataset.featurePreference)return;const id=t.dataset.featureId,kind=t.dataset.featurePreference;prefs[kind][id]=t.checked;change()});
  $('featureReset').addEventListener('click',()=>{prefs={enabled:{},welcome:{home:true}};change()});
- window.addEventListener('storage',e=>{if(e.key!==KEY)return;prefs=read('localStorage',KEY,{});normalize();renderVisibility();sync();const id=routeFeature(location.href);if(id&&!enabled(id))location.replace('/');document.dispatchEvent(new Event('8apdf:features-changed'))});
+ window.addEventListener('storage',e=>{if(e.key!==KEY)return;prefs=read('localStorage',KEY,{});normalize();renderVisibility();sync();stopDisabledMusic();const id=routeFeature(location.href);if(id&&!enabled(id))location.replace('/');document.dispatchEvent(new Event('8apdf:features-changed'))});
  sync();if(initial)showWelcome(initial);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else queueMicrotask(mount);
