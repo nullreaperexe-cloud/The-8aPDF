@@ -283,3 +283,11 @@ html#limited-ui .limited-nav button > svg {
 
 /* Local fallback while the animated scene loads, no CDN dependency. */
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"]:not([data-motion="off"]):not([data-ultra-low="on"]) body>#limitedAura:not(:has(iframe[data-loaded="true"])),html#limited-ui .limited-overlay-aura:not(:has(iframe)){background:radial-gradient(ellipse 62% 39% at 43% 7%,#242b6470,transparent 76%),radial-gradient(ellipse 51% 41% at 90% 0%,#40266570,transparent 78%),#000}html#limited-ui .aura-background-component iframe{color-scheme:dark}
+
+/* A local GPU-light aura; no iframe, WebGL library or connection required. */
+.local-aura{isolation:isolate;filter:none!important;background:#000!important}
+.local-aura::before,.local-aura::after{content:"";position:absolute;pointer-events:none;border-radius:50%;will-change:transform;mix-blend-mode:screen;filter:blur(clamp(22px,3.5vw,52px))}
+.local-aura::before{width:95%;height:72%;left:-8%;top:-25%;background:radial-gradient(ellipse at 49% 48%,#253c9f99 0%,#29205e70 34%,transparent 72%);animation:localAuraDrift 17s ease-in-out infinite alternate}
+.local-aura::after{width:85%;height:72%;right:-20%;top:-18%;background:radial-gradient(ellipse at 44% 40%,#6733a9a0 0%,#1c39775c 39%,transparent 72%);animation:localAuraDrift 21s ease-in-out infinite alternate-reverse}
+@keyframes localAuraDrift{from{transform:translate3d(-5%,0,0) rotate(-12deg) scale(.98)}to{transform:translate3d(9%,10%,0) rotate(13deg) scale(1.14)}}
+@media(prefers-reduced-motion:reduce){.local-aura::before,.local-aura::after{animation:none!important}}
