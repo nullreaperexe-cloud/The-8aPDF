@@ -686,6 +686,8 @@ if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
   if(window.__8apdfUltraLow?.enabled||document.documentElement.dataset.glass!=='on'||document.documentElement.dataset.fluid!=='on')return;
   target=e.target.closest?.('.pdf-card,.feature,.widget,.top-nav,.big-search,.notice-card');
   if(!target)return;
+  // Limited cards use a dedicated tilt and do not render the legacy pointer sheen.
+  if(document.documentElement.id==='limited-ui'&&target.matches('.pdf-card,.notice-card'))return;
   x=e.clientX-target.getBoundingClientRect().left;
   if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;if(target)target.style.setProperty('--sheen-x',x+'px')})}
  },{passive:true});

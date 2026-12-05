@@ -124,6 +124,26 @@ try {
  assert(await share.evaluate(el=>document.activeElement===el&&getComputedStyle(el).outlineStyle!=='none'));
  assert(await share.evaluate(el=>getComputedStyle(el).transitionDuration.split(',').every(v=>parseFloat(v)===0)));
  assert.equal(await page.locator('#pdfGrid [data-pdf="summary"]').count(),0);
+ assert.equal(await page.locator('.limited-nav .limited-wordmark').count(),0);
+ assert.equal(await page.locator('#studioSidebar .studio-side-wordmark img').count(),1);
+ const center=await page.locator('.limited-pill').evaluate(el=>{
+  const a=el.getBoundingClientRect(),b=el.closest('.limited-nav').getBoundingClientRect();
+  return Math.abs(a.left+a.width/2-b.left-b.width/2);
+ });
+ assert(center<=2,'Desktop pill is centered');
+ // Motion preference must disable tilt on a hovered card.
+ await card.hover({position:{x:40,y:40}});
+ assert.equal(await card.evaluate(el=>getComputedStyle(el).transform),'none');
+ await page.mouse.move(1,1);
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await card.scrollIntoViewIfNeeded();
+ await card.hover({position:{x:40,y:40}});
+ await page.waitForFunction(()=>!!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).transform.startsWith('matrix3d'));
+ const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue('--crimson-rotate-y'))));
+ assert(tilt>0&&tilt<=2.5,'Subtle bounded tilt');
+ await page.mouse.move(1,1);
+ await page.waitForFunction(()=>!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
  await ctx.close();
- console.log('PASS stats, search, PDF action delegation and keyboard checks');
+ console.log('PASS stats, search, PDF action delegation, keyboard, sidebar branding and bounded hover tilt');
 }finally{await browser.close();await new Promise(done=>server.close(done))}

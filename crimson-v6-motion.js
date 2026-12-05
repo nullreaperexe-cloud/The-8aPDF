@@ -47,10 +47,45 @@ themeObserver.observe(root,{attributes:true,attributeFilter:['data-tone']});
 updateThemeButton();
 /* Cards and controls are visible immediately. Do not hide or replay entrance animations on refresh or catalogue replacement. CSS hover motion remains below. */
 /* CSS owns the transform transition on both themes; no inline transform jumps. */
-let current=null,last=null,frame=0;
-function settle(){if(!current)return;for(const key of ['--crimson-rotate-x','--crimson-rotate-y','--crimson-pointer-x','--crimson-pointer-y'])current.style.removeProperty(key);current=null;}
-function paint(){frame=0;if(!current||!last||!current.isConnected)return;const b=current.getBoundingClientRect();if(b.width<20||b.height<20)return;const x=Math.max(-.5,Math.min(.5,(last.x-b.left)/b.width-.5)),y=Math.max(-.5,Math.min(.5,(last.y-b.top)/b.height-.5));current.style.setProperty('--crimson-pointer-x',((x+.5)*100).toFixed(2)+'%');current.style.setProperty('--crimson-pointer-y',((y+.5)*100).toFixed(2)+'%');current.style.setProperty('--crimson-rotate-x',(-y*5).toFixed(2)+'deg');current.style.setProperty('--crimson-rotate-y',(x*5).toFixed(2)+'deg');}
-document.addEventListener('pointermove',event=>{if(!finePointer()){settle();return}const card=event.target.closest('#pdfGrid>.pdf-card,#announcementGrid>.notice-card');if(current!==card){settle();current=card}if(!current)return;last={x:event.clientX,y:event.clientY};if(!frame)frame=requestAnimationFrame(paint);},{passive:true});
-document.addEventListener('pointerout',event=>{if(current&&!current.contains(event.relatedTarget))settle();},{passive:true});
+// Cache the card's rest-sized bounds: reading its moving transform every
+// pointer event creates a feedback loop and makes the tilt jitter.
+let current=null,bounds=null,last=null,frame=0;
+const keys=['--crimson-rotate-x','--crimson-rotate-y','--crimson-pointer-x','--crimson-pointer-y'];
+const clamp=n=>Math.max(-.5,Math.min(.5,n));
+function settle(){
+ if(frame)cancelAnimationFrame(frame);
+ frame=0;
+ if(current)for(const key of keys)current.style.removeProperty(key);
+ current=null;bounds=null;last=null;
+}
+function enter(card){
+ settle();current=card;
+ const b=card.getBoundingClientRect(),width=card.offsetWidth,height=card.offsetHeight;
+ bounds={left:b.left+(b.width-width)/2,top:b.top+(b.height-height)/2,width,height};
+}
+function paint(){
+ frame=0;
+ if(!current||!last||!bounds||!current.isConnected||!finePointer()){settle();return}
+ if(bounds.width<20||bounds.height<20)return;
+ const x=clamp((last.x-bounds.left)/bounds.width-.5),y=clamp((last.y-bounds.top)/bounds.height-.5);
+ current.style.setProperty('--crimson-rotate-x',(-y*5).toFixed(2)+'deg');
+ current.style.setProperty('--crimson-rotate-y',(x*5).toFixed(2)+'deg');
+}
+document.addEventListener('pointermove',event=>{
+ if(event.pointerType!=='mouse'||!finePointer()){settle();return}
+ const card=event.target.closest?.('#pdfGrid>.pdf-card,#announcementGrid>.notice-card');
+ if(!card){settle();return}
+ if(current!==card)enter(card);
+ last={x:event.clientX,y:event.clientY};
+ if(!frame)frame=requestAnimationFrame(paint);
+},{passive:true});
+document.addEventListener('pointerout',event=>{
+ if(current&&(!event.relatedTarget||!current.contains(event.relatedTarget)))settle();
+},{passive:true});
+addEventListener('scroll',settle,{passive:true,capture:true});
+addEventListener('resize',settle,{passive:true});
 addEventListener('blur',settle);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)settle()});
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',settle);
+new MutationObserver(()=>{if(!finePointer())settle()}).observe(root,{attributes:true,attributeFilter:['data-motion','data-ultra-low']});
 })();
