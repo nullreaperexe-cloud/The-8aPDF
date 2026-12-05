@@ -26,6 +26,7 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,
 }
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover,
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-motion-hover {
+  transform: none !important;
   background-color: #152235 !important;
   border-color: #4778b9 !important;
   box-shadow: 0 14px 34px rgba(0,0,0,.35), 0 0 0 1px rgba(59,130,246,.20), inset 0 1px 0 rgba(147,197,253,.07) !important;
@@ -92,4 +93,17 @@ html[data-ap-motion-disabled] :is(.limited-tool-reveal,.limited-reveal) {
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"][data-limited-motion="on"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).limited-reveal,
   body.limited-tool :is(.explorer-card,.calendar-date,.calendar-summary,.calendar-selection),
   body.ap-about .grid article { transform:none!important; transition:none!important; }
+}
+
+/* Hover pseudo-classes in legacy sheets are more specific than a bare card.
+   Match them explicitly so motion preferences also hold while pointing. */
+html#limited-ui[data-ap-motion-disabled][data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card,.feature,.widget,.experience-tile,.planner-task,.todo-section,.limited-setting-section):hover,
+html[data-ap-motion-disabled] body.limited-tool :is(.explorer-card,.calendar-date,.calendar-summary,.calendar-selection):hover,
+html[data-ap-motion-disabled] body.ap-about .grid article:hover {
+  transform: none !important; transition: none !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card,.feature,.widget,.experience-tile,.planner-task,.todo-section,.limited-setting-section):hover,
+  body.limited-tool :is(.explorer-card,.calendar-date,.calendar-summary,.calendar-selection):hover,
+  body.ap-about .grid article:hover {transform:none!important;transition:none!important}
 }

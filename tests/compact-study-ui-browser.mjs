@@ -152,6 +152,7 @@ const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue
  const el=document.querySelector('#pdfGrid .pdf-card');const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
  return Math.abs(m.m42)<.2&&!el.classList.contains('ap-motion-hover');
  });
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).borderTopColor==='rgb(49, 91, 152)');
  assert.equal(await card.evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(49, 91, 152)','Latest PDF blue outline at rest');
  assert(await card.evaluate(el=>getComputedStyle(el).backgroundImage.includes('46, 99, 185')),'Latest PDF blue gradient at rest');
  await nav(page,'announcements');await waitCards(page,'#announcementGrid .notice-card',9);
