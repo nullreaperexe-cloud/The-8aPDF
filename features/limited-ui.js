@@ -45,5 +45,5 @@ new MutationObserver(()=>{update();syncMenu()}).observe(root,{attributes:true,at
 // Avoid whole-page reveal scans for chat text, toasts, timers and unrelated mutations.
 new MutationObserver(records=>{if(records.some(record=>{const target=record.target;return target.nodeType===1&&(target.closest('#pdfGrid,#announcementGrid,#newSchoolPlanner,#experienceHub,.feature-strip,#crimsonLiveSummary,.footer-grid')||[...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&(node.matches(targetSelector)||node.querySelector(targetSelector))))}))schedule()}).observe(document.body,{childList:true,subtree:true});
 function networkChanged(){frame?.();frame=null;update()}
-window.addEventListener('online',networkChanged);window.addEventListener('offline',networkChanged);media.addEventListener?.('change',update);window.addEventListener('resize',syncMenu,{passive:true});syncMenu();update();
+window.addEventListener('online',()=>{if(host?.dataset.auraState==='error')networkChanged()});media.addEventListener?.('change',update);window.addEventListener('resize',syncMenu,{passive:true});syncMenu();update();
 })();

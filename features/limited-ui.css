@@ -304,3 +304,7 @@ html#limited-ui #limitedAura.local-aura::after,#mockAura.local-aura::after{top:-
 html#limited-ui body>#limitedAura,#mockAura,html#limited-ui .limited-overlay-aura{background:#000!important;filter:hue-rotate(90deg)!important}
 :is(#limitedAura,#mockAura,.limited-overlay-aura)::before,:is(#limitedAura,#mockAura,.limited-overlay-aura)::after{content:none!important;animation:none!important}
 :is(#limitedAura,#mockAura,.limited-overlay-aura)>iframe:not([data-aura-ready="true"]){visibility:hidden!important;opacity:0!important}
+
+/* The original WebGL canvas is rendered directly, without a visibility-gated iframe. */
+:is(#limitedAura,#mockAura,.limited-overlay-aura)>.\38 apdf-original-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;pointer-events:none!important;z-index:0!important}
+:is(#limitedAura,#mockAura,.limited-overlay-aura)>.\38 apdf-original-canvas canvas{display:block!important;width:100%!important;height:100%!important;pointer-events:none!important}
