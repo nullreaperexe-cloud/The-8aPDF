@@ -391,9 +391,9 @@ function renderMaterials(){
  const ready=state.live||previewMode,grid=$('#pdfGrid');
  grid.setAttribute('aria-busy',String(!ready&&!state.error));
  grid.innerHTML=(!ready?(state.error?catalogue.message('PDF library unavailable','Check your connection and try again.','pdf'):catalogue.skeleton(6)):page.items.length?page.items.map((x,i)=>card(x,state.sort==='new'&&page.number===1&&i===0&&!state.savedOnly)).join(''):catalogue.message(state.savedOnly?'No saved PDFs':'No PDFs found',state.savedOnly?'Bookmark a PDF to find it here.':'Try another subject, term or search.'));
- if(ready&&state.error&&!previewMode)grid.insertAdjacentHTML('afterbegin',catalogue.message(navigator.onLine?'Could not refresh PDFs':'Offline library','Showing last synced documents.','pdf'));
+ // A cached catalogue remains usable during a refresh or network failure. No blocking banner.
  $('#pdfCount').textContent=ready?termDocuments().length+' PDFs · '+termTitle():state.error?'Library unavailable':'Loading PDFs…';
- $('#libraryStatus').textContent=ready?(state.savedOnly?'Saved PDFs':termTitle()+' · '+state.filter)+(state.query?' · Search active':'')+' · '+a.length+' results':state.error?'Connection failed':'Connecting to school PDFs…';
+ $('#libraryStatus').textContent=ready?(state.savedOnly?'Saved PDFs':termTitle()+' · '+state.filter)+(state.query?' · Search active':'')+' · '+a.length+' results'+(state.error&&!previewMode?' · Last synced':''):state.error?'Connection failed':'Connecting to school PDFs…';
  catalogue.pager('pdf',page,ready,a.length);renderSubjectFilters();renderRecent();
 }
 function normalizeDoc(d){
@@ -515,9 +515,9 @@ function renderAnnouncements(){
  renderAnnouncementFilters();
  const a=catalogue.unique(filteredAnnouncements().sort(compareAnnouncementDates));
  const page=catalogue.page(a,state.annVisible,9);state.annVisible=page.end;
- $('#announcementCount').textContent=state.annError?'Connection issue · '+a.length+' cached matches':state.annReady?a.length+' announcements · '+state.annCategory:'Connecting…';
+ $('#announcementCount').textContent=state.annReady?a.length+' announcements · '+state.annCategory+(state.annError?' · Last synced':''):state.annError?'Connection unavailable':'Connecting…';
  const grid=$('#announcementGrid');grid.setAttribute('aria-busy',String(!state.annReady&&!state.annError));
- const warning=state.annError?catalogue.message(navigator.onLine?'Could not refresh announcements':'Offline announcements',a.length?'Showing previously synced messages.':'Connect to sync messages.','ann'):'';
+ const warning=state.annError&&!state.annReady?catalogue.message('Announcements unavailable','Connect to sync messages.','ann'):'';
  grid.innerHTML=warning+(page.items.length?page.items.map((x,i)=>`<article class="notice-card${page.number===1&&i===0?' ap-latest':''}"><div class="pdf-top"><div class="pdf-card-badges"><span class="doc-tile">${ico('megaphone')}</span><span class="tag">${safe(x.category||'General')}</span>${page.number===1&&i===0?'<span class="ap-latest-label">Latest</span>':''}</div><div class="pdf-card-controls"><button type="button" class="bookmark ann-bookmark ${state.annSaved.includes(String(x.id))?'saved':''}" data-ann-bookmark="${safe(x.id)}" aria-pressed="${state.annSaved.includes(String(x.id))}" aria-label="${state.annSaved.includes(String(x.id))?'Remove saved announcement':'Save announcement'}" title="${state.annSaved.includes(String(x.id))?'Remove saved announcement':'Save announcement'}">${ico('bookmark')}</button></div></div><h3>${safe(window.__8apdfTitleClarity?.display(x)||x.title||'School announcement')}</h3><p>${safe(AFormat.preview(x,165))}</p><div class="meta-line">${ico('calendar')} ${safe(fmtDate(announcementTime(x))||'Date unavailable')}</div><button class="action primary" data-ann="${safe(x.id)}">Read Announcement ${ico('arrow')}</button></article>`).join(''):state.annError?'':state.annReady?catalogue.message(state.annCategory==='Saved'?'No saved announcements':'No announcements found',state.annCategory==='Saved'?'Save an announcement using its bookmark icon.':'Try another category or search.'):catalogue.skeleton(6));
  catalogue.pager('ann',page,state.annReady,a.length);
  renderAnnouncementsWidget();document.dispatchEvent(new CustomEvent("8apdf:teacher-data",{detail:state.announcements}));
@@ -704,8 +704,8 @@ async function refreshSupabaseMaterials(){
  if(!state.live&&!previewMode){state.error=false;renderMaterials()}
  try{
   const offline=window.__8apdfOffline;
-  if(!state.live){const cached=await offline?.read('materials');if(cached){state.materials=cached.items;state.live=true;state.error=true;renderMaterials();document.dispatchEvent(new Event('8apdf:library-updated'))}}
-  if(!navigator.onLine){if(!state.live)showOffline();return}
+  if(!state.live){const cached=await offline?.read('materials');if(cached){state.materials=cached.items;state.live=true;state.error=!navigator.onLine;renderMaterials();document.dispatchEvent(new Event('8apdf:library-updated'))}}
+  if(!navigator.onLine){state.error=true;renderMaterials();return}
   const {fetchAllStudyMaterials}=await import('/supabase-materials.js');
   const records=await fetchAllStudyMaterials();
   state.materials=records.filter(d=>d&&d.published!==false&&d.pdf_url).map(normalizeDoc)
@@ -729,8 +729,8 @@ async function refreshSupabaseAnnouncements(){
  if(!state.annReady){state.annError=false;renderAnnouncements()}
  try{
   const offline=window.__8apdfOffline;
-  if(!state.annReady){const cached=await offline?.read('announcements');if(cached){state.announcements=cached.items;state.annReady=true;state.annError=true;renderAnnouncements()}}
-  if(!navigator.onLine){if(!state.annReady){state.annError=true;renderAnnouncements()}return}
+  if(!state.annReady){const cached=await offline?.read('announcements');if(cached){state.announcements=cached.items;state.annReady=true;state.annError=!navigator.onLine;renderAnnouncements()}}
+  if(!navigator.onLine){state.annError=true;renderAnnouncements();return}
   const {fetchAllSupabaseAnnouncements,normalizeSupabaseAnnouncement}=await import('/supabase-announcements.js');
   const rows=await fetchAllSupabaseAnnouncements();
   state.announcements=rows.filter(x=>x&&x.published===true)
@@ -758,6 +758,7 @@ document.addEventListener('click',event=>{const button=event.target.closest('[da
 refreshSupabaseMaterials();
 refreshSupabaseAnnouncements();
 window.addEventListener('online',()=>{refreshSupabaseMaterials();refreshSupabaseAnnouncements()});
+window.addEventListener('offline',()=>{state.error=true;state.annError=true;renderMaterials();renderAnnouncements()});
 let lastBackgroundRefresh=Date.now();
  setInterval(()=>{if(document.hidden||!navigator.onLine)return;if(window.__8apdfUltraLow?.enabled&&Date.now()-lastBackgroundRefresh<360000)return;lastBackgroundRefresh=Date.now();refreshSupabaseMaterials();refreshSupabaseAnnouncements()},120000);
 // Admin saves refresh already-open student tabs immediately on this origin.

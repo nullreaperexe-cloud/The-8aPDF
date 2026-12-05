@@ -280,3 +280,6 @@ html#limited-ui .limited-nav button > svg {
     overflow-wrap: normal; font-size: clamp(9px, 2.45vw, 11px) !important;
   }
 }
+
+/* Local fallback while the animated scene loads, no CDN dependency. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"]:not([data-motion="off"]):not([data-ultra-low="on"]) body>#limitedAura:not(:has(iframe[data-loaded="true"])),html#limited-ui .limited-overlay-aura:not(:has(iframe)){background:radial-gradient(ellipse 62% 39% at 43% 7%,#242b6470,transparent 76%),radial-gradient(ellipse 51% 41% at 90% 0%,#40266570,transparent 78%),#000}html#limited-ui .aura-background-component iframe{color-scheme:dark}
