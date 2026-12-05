@@ -1,14 +1,7 @@
 /* Orbital identity: shared violet palette, a live name preview and keyboard-safe form. */
-html#limited-ui #nameModal.orbital-name{position:fixed!important;inset:0!important;z-index:30900!important;width:100%!important;height:100%!important;height:100dvh!important;display:none!important;align-items:stretch!important;justify-content:center!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;isolation:isolate;background:#05040b!important;background-image:radial-gradient(ellipse at 50% 38%,#140b2b 0%,#080611 41%,#040309 78%)!important;color:#f8f6ff!important;padding:0!important;margin:0!important;opacity:1!important;visibility:visible!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-family:Geist,Inter,Arial,sans-serif!important;box-sizing:border-box}
+html#limited-ui #nameModal.orbital-name{position:fixed!important;inset:0!important;z-index:30900!important;width:100%!important;height:100%!important;height:100dvh!important;display:none!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important;overscroll-behavior:none;isolation:isolate;background:#05040b!important;background-image:radial-gradient(ellipse at 52% 48%,#0c071b 0%,#05040b 48%,#030307 100%)!important;color:#f8f6ff!important;padding:0!important;margin:0!important;opacity:1!important;visibility:visible!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-family:Geist,Inter,Arial,sans-serif!important;box-sizing:border-box}
 html#limited-ui #nameModal.orbital-name.show{display:flex!important;pointer-events:auto!important}
 html#limited-ui #nameModal.orbital-name::before,html#limited-ui #nameModal.orbital-name::after{display:none!important;content:none!important}
-html#limited-ui #nameModal .identity-atmosphere{position:fixed!important;inset:0;overflow:hidden;pointer-events:none;z-index:0!important}
-html#limited-ui #nameModal .identity-orbit{position:absolute;left:50%;top:49%;width:min(1100px,105vw);height:min(590px,65vh);border-radius:50%;border:1px solid transparent;border-top-color:#9256f8;border-bottom-color:#6034d7;box-shadow:0 -5px 23px -12px #a575ff,0 7px 29px -14px #7e3eff;transform:translate(-50%,-50%) rotate(-19deg);opacity:.72;animation:identity-float 12s ease-in-out infinite alternate}
-html#limited-ui #nameModal .orbit-middle{width:min(920px,91vw);height:min(490px,54vh);opacity:.22;transform:translate(-50%,-50%) rotate(24deg);animation-delay:-4s}
-html#limited-ui #nameModal .orbit-outer{width:150vw;height:103vh;opacity:.33;transform:translate(-50%,-50%) rotate(-29deg);animation-delay:-7s}
-html#limited-ui #nameModal .identity-halo{position:absolute;inset:5%;background:radial-gradient(ellipse at 50% 56%,#6733de20,transparent 48%);transition:opacity .5s;opacity:.7}
-html#limited-ui #nameModal[data-named="true"] .identity-halo{opacity:1}
-html#limited-ui #nameModal .identity-stars{position:absolute;inset:0;background:radial-gradient(circle at 24% 24%,#b69aff 0 1px,transparent 2px),radial-gradient(circle at 77% 71%,#a685ff 0 1px,transparent 2px),radial-gradient(circle at 82% 18%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 17% 74%,#a685ff88 0 1px,transparent 2px);opacity:.65}
 html#limited-ui #nameModal .identity-layout{position:relative!important;z-index:2!important;display:flex;flex-direction:column;width:min(100%,1440px);min-height:100%;padding:max(24px,env(safe-area-inset-top)) max(30px,env(safe-area-inset-right),env(safe-area-inset-left)) max(20px,env(safe-area-inset-bottom));box-sizing:border-box}
 html#limited-ui #nameModal .identity-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 html#limited-ui #nameModal .identity-brand{display:flex;align-items:center;gap:9px;font:650 20px/1 Geist,Inter,sans-serif;letter-spacing:-.055em;color:#fff}
@@ -42,10 +35,37 @@ html#limited-ui #nameModal .identity-live{color:#a497b7;font:500 15px/1.4 Geist,
 html#limited-ui #nameModal .identity-live span{font-weight:600}
 html#limited-ui #nameModal .identity-foot{display:flex;align-items:center;justify-content:center;gap:7px;color:#9c90ae;font:400 11px Geist,Inter,sans-serif;text-align:center}
 html#limited-ui #nameModal .identity-foot svg{width:15px;height:15px}
-@keyframes identity-float{0%{translate:0 -10px;scale:1}100%{translate:0 11px;scale:1.05}}
 @keyframes identity-in{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
 @keyframes identity-emblem{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 @media(max-width:650px){html#limited-ui #nameModal .identity-layout{padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-left),env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom))}html#limited-ui #nameModal #nameModalTitle{font-size:clamp(39px,10.2vw,58px)!important}html#limited-ui #nameModal .identity-orbit{width:145vw;height:42vh}html#limited-ui #nameModal .orbit-outer{width:190vw;height:90vh}html#limited-ui #nameModal .identity-main{padding:24px 0}html#limited-ui #nameModal .identity-emblem{width:68px;height:68px}html#limited-ui #nameModal .identity-desc{margin:14px 0 23px}}
 @media(max-height:550px){html#limited-ui #nameModal .identity-main{padding:18px 0}html#limited-ui #nameModal .identity-emblem{width:45px;height:45px;margin-bottom:4px}html#limited-ui #nameModal .identity-kicker{margin-bottom:6px}html#limited-ui #nameModal #nameModalTitle{font-size:clamp(32px,7vw,48px)!important}html#limited-ui #nameModal .identity-desc{margin:9px 0 15px}html#limited-ui #nameModal .identity-live{margin-top:13px}}
 @media(prefers-reduced-motion:reduce){html#limited-ui #nameModal *{animation:none!important;transition:none!important}}
 html#limited-ui[data-motion="off"] #nameModal *,html#limited-ui[data-ultra-low="on"] #nameModal *{animation:none!important;transition:none!important}
+
+/* Do not allow the application or its late-mounted widgets to appear during onboarding. */
+html#limited-ui[data-entry-pending="name"],html#limited-ui[data-entry-pending="name"] body,
+html#limited-ui[data-entry-pending="welcome"],html#limited-ui[data-entry-pending="welcome"] body{overflow:hidden!important;overscroll-behavior:none!important}
+html#limited-ui[data-entry-pending="name"] body>:not(#nameModal):not(#welcomeScreen):not(svg),
+html#limited-ui[data-entry-pending="welcome"] body>:not(#nameModal):not(#welcomeScreen):not(svg){visibility:hidden!important;pointer-events:none!important}
+html#limited-ui #nameModal.orbital-name>:not(.orbital-art):not(.identity-layout),
+html#limited-ui #nameModal .identity-layout>#myShortLinks{display:none!important}
+html#limited-ui #nameModal .orbital-art{position:absolute!important;inset:0!important;width:100%;height:100%;z-index:0!important;pointer-events:none;overflow:hidden;display:block}
+html#limited-ui #nameModal .orbital-m{display:none}
+html#limited-ui #nameModal .orbital-ring,html#limited-ui #nameModal .orbital-edges{transform-box:view-box;transform-origin:center}
+html#limited-ui #nameModal.show .orbital-ring{animation:orbital-welcome-drift 8s cubic-bezier(.22,.65,.24,1) infinite alternate}
+html#limited-ui #nameModal.show .orbital-edges{animation:orbital-welcome-edge 8s ease-in-out infinite alternate}
+html#limited-ui #nameModal .identity-layout{height:100%;min-height:0;overflow:hidden;flex:0 1 1440px;padding:max(16px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right),env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom))}
+html#limited-ui #nameModal .identity-top,html#limited-ui #nameModal .identity-foot{flex:none}
+html#limited-ui #nameModal .identity-main{flex:1 1 auto;min-height:0;margin:0 auto;justify-content:center;padding:12px 0}
+html#limited-ui #nameModal .identity-emblem{flex:none;width:68px;height:68px;margin-bottom:8px}
+html#limited-ui #nameModal .identity-kicker{margin-bottom:10px}
+html#limited-ui #nameModal #nameModalTitle{font-size:clamp(38px,5.1vw,76px)!important}
+html#limited-ui #nameModal .identity-desc{margin:12px 0 19px}
+html#limited-ui #nameModal .identity-live{margin-top:16px}
+@media(max-width:650px) and (orientation:portrait){html#limited-ui #nameModal .orbital-d{display:none}html#limited-ui #nameModal .orbital-m{display:block}html#limited-ui #nameModal #nameModalTitle{font-size:clamp(34px,9.5vw,54px)!important}}
+@media(max-height:650px){html#limited-ui #nameModal .identity-emblem{width:48px;height:48px;margin-bottom:5px}html#limited-ui #nameModal #nameModalTitle{font-size:clamp(30px,5.5vw,48px)!important}html#limited-ui #nameModal .identity-kicker{margin-bottom:6px}html#limited-ui #nameModal .identity-desc{margin:8px 0 13px}html#limited-ui #nameModal .identity-live{margin-top:10px}html#limited-ui #nameModal .identity-main{padding:8px 0}}
+@media(max-height:470px){html#limited-ui #nameModal .identity-emblem,html#limited-ui #nameModal .identity-kicker,html#limited-ui #nameModal .identity-live,html#limited-ui #nameModal .identity-foot{display:none}html#limited-ui #nameModal .identity-layout{padding:10px 18px}html#limited-ui #nameModal #nameModalTitle{font-size:clamp(24px,5.2vw,36px)!important}html#limited-ui #nameModal #nameInput{height:43px!important}html#limited-ui #nameModal .identity-enter{min-height:44px}html#limited-ui #nameModal .identity-feedback{margin:5px 3px 7px}html#limited-ui #nameModal .identity-desc{margin:6px 0 9px}}
+/* If the virtual keyboard leaves an exceptionally short viewport, allow only the form's own layout to scroll. */
+@media(max-height:310px){html#limited-ui #nameModal .identity-layout{overflow-y:auto;overscroll-behavior:contain}html#limited-ui #nameModal .identity-main{flex:none;min-height:max-content}html#limited-ui #nameModal .identity-top{display:none}}
+@media(prefers-reduced-motion:reduce){html#limited-ui #nameModal.show .orbital-ring,html#limited-ui #nameModal.show .orbital-edges{animation:none!important}}
+html#limited-ui[data-motion="off"] #nameModal.show .orbital-ring,html#limited-ui[data-motion="off"] #nameModal.show .orbital-edges,html#limited-ui[data-ultra-low="on"] #nameModal.show .orbital-ring,html#limited-ui[data-ultra-low="on"] #nameModal.show .orbital-edges{animation:none!important}

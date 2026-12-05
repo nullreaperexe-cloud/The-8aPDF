@@ -16,7 +16,7 @@ window.initNameOnboarding=({onConfirm=()=>{},onFinish=()=>{}}={})=>{
  const previousFocus=document.activeElement;
  let submitting=false;const inerted=[];
  for(const el of document.body.children){if(el!==modal&&el.id!=='welcomeScreen'&&!el.inert){el.inert=true;inerted.push(el)}}
- modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.body.classList.add('locked');
+ modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.documentElement.dataset.entryPending='name';document.body.classList.add('locked');
  input.value=normalize(previous);if(previous==='Student')input.value='';
  const update=()=>{const name=normalize(input.value);button.disabled=!name||submitting;input.removeAttribute('aria-invalid');if(live)live.textContent=name||'you';if(feedback)feedback.textContent=name?'Ready when you are.':'Make this space yours.';modal.dataset.named=name?'true':'false'};
  input.addEventListener('input',update);update();
@@ -32,7 +32,7 @@ window.initNameOnboarding=({onConfirm=()=>{},onFinish=()=>{}}={})=>{
    try{onConfirm(name)}catch(error){console.error('8aPDF profile refresh:',error)}
    input.blur();button.blur();
    if(typeof window.__8apdfStartOrbitalWelcome==='function'){
-     modal.classList.remove('show');modal.setAttribute('aria-hidden','true');delete document.documentElement.dataset.entryPending;
+     modal.classList.remove('show');modal.setAttribute('aria-hidden','true');document.documentElement.dataset.entryPending='welcome';
      window.__8apdfStartOrbitalWelcome(name,release);
    }else{
      const title=document.getElementById('nameWelcomeTitle');if(title)title.textContent='Welcome '+name;modal.dataset.phase='welcome';setTimeout(release,2000)
