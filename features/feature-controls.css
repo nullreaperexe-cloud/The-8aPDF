@@ -57,3 +57,6 @@ html#limited-ui .feature-welcome-progress {display:block;width:56px;height:2px;b
 @media(max-width:650px){html#limited-ui .feature-control-grid{grid-template-columns:minmax(0,1fr)}html#limited-ui .feature-control-heading h3{font-size:22px!important}html#limited-ui .feature-control-card{padding:13px}html#limited-ui .feature-switch-line{min-height:46px}}
 @media(prefers-reduced-motion:reduce){html#limited-ui .premium-switch-track,html#limited-ui .premium-switch-track::after,html#limited-ui #featureWelcomeScreen,html#limited-ui #featureWelcomeScreen *{animation:none!important;transition:none!important}}
 html#limited-ui[data-motion="off"] .premium-switch-track,html#limited-ui[data-motion="off"] .premium-switch-track::after,html#limited-ui[data-ultra-low="on"] .premium-switch-track,html#limited-ui[data-ultra-low="on"] .premium-switch-track::after{transition:none!important}
+
+/* Prevent obsolete feature intros from appearing even with older cached scripts. */
+html#limited-ui #featureWelcomeScreen{display:none!important;pointer-events:none!important;visibility:hidden!important}

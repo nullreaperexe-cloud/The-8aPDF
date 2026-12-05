@@ -1,7 +1,7 @@
 /* Device-local feature preferences. Never deletes content, bookmarks or account data. */
 (()=>{
 'use strict';
-const root=document.documentElement, KEY='8apdf_feature_controls_v1', SEEN='8apdf_feature_intros_session_v1';
+const root=document.documentElement, KEY='8apdf_feature_controls_v1';
 const $=id=>document.getElementById(id);
 const features=[
  ['library','PDF Library','Browse and preview school PDFs.','[data-go="library"],[data-go="latest"],#library,#studioSidebar .studio-subject-group,#recentWidget,[data-openpdf]','Study'],
@@ -30,7 +30,7 @@ function readHome(){try{return localStorage.getItem('8apdf_skip_welcome')!=='1'}
 let prefs=read('localStorage',KEY,{});if(!prefs||typeof prefs!=='object')prefs={};
 function normalize(){prefs={enabled:{...(prefs.enabled||{})},welcome:{...(prefs.welcome||{})}};if(typeof prefs.welcome.home!=='boolean')prefs.welcome.home=readHome()}
 normalize();
-let seen=new Set(read('sessionStorage',SEEN,[]) instanceof Array?read('sessionStorage',SEEN,[]):[]);
+
 function enabled(id){const f=byId.get(id);return !f||(prefs.enabled[id]!==false&&(!f.requires||enabled(f.requires)))}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(prefs));localStorage.setItem('8apdf_skip_welcome',prefs.welcome.home===false?'1':'0')}catch{}}
 function routeFeature(path){
@@ -50,26 +50,13 @@ style.textContent=features.map(f=>'html#limited-ui#limited-ui[data-disabled-feat
  '\nhtml#limited-ui[data-disabled-features~="saved"] [data-feature-quick="saved"],html#limited-ui[data-disabled-features~="music"] [data-feature-quick="music"]{display:none!important}'+
  '\n@media(max-width:810px){html#limited-ui[data-ui-mode="studio"][data-tone="dark"][data-disabled-features] .studio-mobile-nav{grid-template-columns:repeat(var(--feature-nav-count,4),minmax(0,1fr))!important}}';
 document.head.append(style);renderVisibility();
-let splash,timer=0,endTimer=0,pending=null;
-function closeSplash(){clearTimeout(timer);clearTimeout(endTimer);if(splash){splash.classList.remove('feature-welcome-visible','feature-welcome-exit');splash.hidden=true}}
-function showWelcome(id){
- if(!id||id==='home'||!titles[id]||!enabled(id)||prefs.welcome[id]===false||seen.has(id))return;
- if(window.__8apdfOrbitalWelcomeActive||$('nameModal')?.classList.contains('show')){pending=id;return}
- if(root.dataset.motion==='off'||root.dataset.ultraLow==='on'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- if(!splash){splash=document.createElement('div');splash.id='featureWelcomeScreen';splash.hidden=true;splash.setAttribute('role','status');splash.setAttribute('aria-live','polite');splash.innerHTML='<div class="feature-welcome-orbit" aria-hidden="true"></div><div class="feature-welcome-copy"><small>8aPDF / YOUR STUDY SPACE</small><h2></h2><p></p><span class="feature-welcome-progress" aria-hidden="true"></span></div>';document.body.append(splash);splash.addEventListener('click',closeSplash)}
- closeSplash();seen.add(id);try{sessionStorage.setItem(SEEN,JSON.stringify([...seen]))}catch{}
- splash.querySelector('h2').textContent=titles[id];
- splash.querySelector('p').textContent=byId.get(id)?.description||'Make your workspace yours.';
- splash.hidden=false;void splash.offsetWidth;splash.classList.add('feature-welcome-visible');
- timer=setTimeout(()=>splash.classList.add('feature-welcome-exit'),1050);
- endTimer=setTimeout(closeSplash,1350);
-}
-function enter(id){if(!id)return true;if(!enabled(id)){window.__8apdfStudyBridge?.notify?.(titles[id]+' is disabled in Settings.');return false}showWelcome(id);return true}
+/* Feature navigation is immediate. Retain the public hook for older callers. */
+function showWelcome(){ /* Feature intro screens intentionally removed. */ }
+function enter(id){if(!id)return true;if(!enabled(id)){window.__8apdfStudyBridge?.notify?.(titles[id]+' is disabled in Settings.');return false}return true}
 window.__8apdfFeatures={enabled,enter,routeFeature,goFeature,showWelcome};
-document.addEventListener('8apdf:welcome-finished',()=>{if(pending){const id=pending;pending=null;showWelcome(id)}});
 function checkRoute(){const id=routeFeature(location.href);if(id&&!enabled(id)){history.replaceState({},'','/');return null}return id}
-const initial=checkRoute();
-window.addEventListener('popstate',()=>{closeSplash();const id=checkRoute();if(id)showWelcome(id)});
+checkRoute();
+window.addEventListener('popstate',checkRoute);
 function featureForClick(target){
  const route=target.closest('[data-feature-route]');if(route)return route.dataset.featureRoute;
  const action=target.closest('[data-feature-mode]');if(action)return action.dataset.featureMode==='chat'?'ai-chat':action.dataset.featureMode==='study'?'solver':'ai';
@@ -92,7 +79,6 @@ document.addEventListener('click',event=>{
  if(id&&!enter(id)){event.preventDefault();event.stopImmediatePropagation()}
 },true);
 document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&splash&&!splash.hidden){closeSplash();event.preventDefault();event.stopImmediatePropagation();return}
  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!enter('search')){event.preventDefault();event.stopImmediatePropagation()}
 },true);
 function wrapSwitch(input){
@@ -113,8 +99,8 @@ function mount(){
  for(const b of panel.querySelectorAll('[data-limited-setting="saved"],[data-limited-setting="music"]'))b.closest('.limited-setting-row')?.setAttribute('data-feature-quick',b.dataset.limitedSetting);
  const section=document.createElement('section');section.id='featureControlCenter';section.className='limited-setting-section feature-control-center';
  section.innerHTML='<div class="feature-control-heading"><div><small>PERSONAL WORKSPACE</small><h3>Feature controls</h3><p>Choose what appears in 8aPDF. Changes are saved on this device; your study data stays safe.</p></div><span id="featureEnabledCount"></span></div>';
- const intro=document.createElement('div');intro.className='feature-control-card feature-intro-global';intro.innerHTML='<strong>Welcome screens</strong><small>First opening of each tool per browser session. Home welcome is shown on site entry.</small>';
- intro.append(toggle('Home welcome','welcome','home'),toggle('Settings welcome','welcome','settings'));section.append(intro);
+ const intro=document.createElement('div');intro.className='feature-control-card feature-intro-global';intro.innerHTML='<strong>Home welcome</strong><small>Choose whether to show the original welcome screen on site entry.</small>';
+ intro.append(toggle('Home welcome','welcome','home'));section.append(intro);
  for(const group of ['Study','Planning','AI & extras']){
   const heading=document.createElement('h4');heading.className='feature-group-title';heading.textContent=group;section.append(heading);
   const grid=document.createElement('div');grid.className='feature-control-grid';
@@ -122,7 +108,7 @@ function mount(){
    const card=document.createElement('div');card.className='feature-control-card';card.dataset.controlFor=f.id;
    const title=document.createElement('strong');title.textContent=f.title;
    const desc=document.createElement('small');desc.textContent=f.description;
-   card.append(title,desc,toggle('Enable feature','enabled',f.id),toggle('Welcome screen','welcome',f.id));
+   card.append(title,desc,toggle('Enable feature','enabled',f.id));
    if(f.requires){const req=document.createElement('small');req.className='feature-requirement';req.textContent='Requires '+titles[f.requires];card.append(req)}
    grid.append(card);
   }
@@ -144,7 +130,7 @@ function mount(){
  section.addEventListener('change',e=>{const t=e.target;if(!t.dataset.featurePreference)return;const id=t.dataset.featureId,kind=t.dataset.featurePreference;prefs[kind][id]=t.checked;change()});
  $('featureReset').addEventListener('click',()=>{prefs={enabled:{},welcome:{home:true}};change()});
  window.addEventListener('storage',e=>{if(e.key!==KEY)return;prefs=read('localStorage',KEY,{});normalize();renderVisibility();sync();stopDisabledMusic();const id=routeFeature(location.href);if(id&&!enabled(id))location.replace('/');document.dispatchEvent(new Event('8apdf:features-changed'))});
- sync();if(initial)showWelcome(initial);
+ sync();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else queueMicrotask(mount);
 })();
