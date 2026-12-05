@@ -413,7 +413,7 @@ function normalizeDoc(d){
   order:d.order!=null&&Number.isFinite(Number(d.order))?Number(d.order):Number.MAX_SAFE_INTEGER,
   createdAt:schoolDate,uploadedAt};
 }
-$('#pdfGrid').onclick=e=>{const bm=e.target.closest('[data-bookmark]');if(bm){let id=bm.dataset.bookmark;state.saved=state.saved.includes(id)?state.saved.filter(v=>v!==id):[...state.saved,id];store.set('8apdf_saved_v1',state.saved);renderMaterials();toast(state.saved.includes(id)?'Saved to bookmarks':'Removed from bookmarks');return}let btn=e.target.closest('[data-pdf]');if(!btn)return;const x=state.materials.find(i=>i.id===btn.dataset.id);if(!x)return;pdfAction(x,btn.dataset.pdf)};
+$('#pdfGrid').onclick=e=>{const bm=e.target.closest('[data-bookmark]');if(bm){let id=bm.dataset.bookmark;state.saved=state.saved.includes(id)?state.saved.filter(v=>v!==id):[...state.saved,id];store.set('8apdf_saved_v1',state.saved);renderMaterials();document.dispatchEvent(new Event('8apdf:bookmarks-changed'));toast(state.saved.includes(id)?'Saved to bookmarks':'Removed from bookmarks');return}let btn=e.target.closest('[data-pdf]');if(!btn)return;const x=state.materials.find(i=>i.id===btn.dataset.id);if(!x)return;pdfAction(x,btn.dataset.pdf)};
 function rememberRecent(x){state.recent=[x.id,...state.recent.filter(id=>id!==x.id)].slice(0,20);store.set('8apdf_recent_v1',state.recent);renderRecent();document.dispatchEvent(new Event('8apdf:document-opened'))}
 async function pdfAction(x,what){const feature=what==='download'?'download':what==='share'?'shortlinks':what==='summary'?'summary':'library';if(window.__8apdfFeatures?.enter(feature)===false)return;if(!validURL(x.pdfUrl)){toast('This screenshot-only preview has no PDF link yet. Live Supabase data is required.');return}if(what==='summary'){await summarizePdf(x);return}if(what==='preview'){const url=!navigator.onLine&&window.__8apdfOffline?.safePdf(x.pdfUrl)?window.__8apdfOffline.offlineUrl(x.pdfUrl):x.pdfUrl;window.open(url,'_blank','noopener,noreferrer');rememberRecent(x);return}if(what==='download'){const fname=(x.title||'study-material').replace(/[\\/:*?"<>|]/g,'-').trim().slice(0,125)+'.pdf';const url=!navigator.onLine&&window.__8apdfOffline?.safePdf(x.pdfUrl)?window.__8apdfOffline.offlineUrl(x.pdfUrl,true):'/api/download?url='+encodeURIComponent(x.pdfUrl)+'&filename='+encodeURIComponent(fname);window.open(url,'_blank','noopener,noreferrer');rememberRecent(x);return}if(what==='share' && typeof window.__8aPDFShortLinks==='function'){window.__8aPDFShortLinks(x);return;}if(what==='share'){const txt=x.title+'\n'+x.pdfUrl+'\nby 8aPDF';try{if(navigator.share)await navigator.share({title:x.title,text:txt,url:x.pdfUrl});else if(navigator.clipboard){await navigator.clipboard.writeText(txt);toast('PDF link copied to clipboard')}else window.prompt('Copy this link',txt)}catch(e){if(e.name!=='AbortError')toast('Unable to share right now')}}}
 
@@ -698,6 +698,9 @@ if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
 
 // PDFs and announcements load from the 8aPDF Supabase project.
 let pdfSyncInProgress=false;
+function syncBookmarkedOfflinePdfs(){if(state.live&&state.materials.length)window.__8apdfOffline?.syncPdfs(catalogue.unique(state.materials.slice().sort(comparePdfDates)),state.saved).catch(()=>{})}
+document.addEventListener('8apdf:bookmarks-changed',syncBookmarkedOfflinePdfs);
+window.addEventListener('storage',e=>{if(e.key==='8apdf_saved_v1'){state.saved=store.get('8apdf_saved_v1',[]);syncBookmarkedOfflinePdfs()}});
 async function refreshSupabaseMaterials(){
  if(pdfSyncInProgress)return;
  pdfSyncInProgress=true;
@@ -712,12 +715,12 @@ async function refreshSupabaseMaterials(){
    .sort(comparePdfDates);
   state.live=true;state.error=false;
   offline?.write('materials',state.materials).catch(()=>{});
-  offline?.syncPdfs(catalogue.unique(state.materials.slice().sort(comparePdfDates))).catch(()=>{});
+  offline?.syncPdfs(catalogue.unique(state.materials.slice().sort(comparePdfDates)),state.saved).catch(()=>{});
   try{localStorage.setItem('8a_cache_pdfs',JSON.stringify(state.materials.slice(0,150)))}catch{}
   $('#previewRibbon').classList.remove('show');
   if(welcomeBlocksCatalogPaint())pendingFirstPdfRender=true;else renderMaterials();
   document.dispatchEvent(new Event('8apdf:library-updated'));
- }catch(err){console.warn('8aPDF Supabase study_materials could not load:',err);showOffline()}
+ }catch(err){console.warn('8aPDF Supabase study_materials could not load:',err);showOffline();syncBookmarkedOfflinePdfs()}
  finally{pdfSyncInProgress=false}
 }
 // The school announcements have migrated to the dedicated Supabase table.

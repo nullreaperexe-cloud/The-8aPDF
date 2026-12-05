@@ -7,9 +7,17 @@ const safePdf=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!
 const allow={materials:['id','title','subject','description','pdfUrl','className','chapter','language','tags','order','createdAt','uploadedAt'],announcements:['id','title','subject','category','description','published','createdAt','messageDate','originalMessage','message','attachmentUrl','hasAttachment','sourceMessageId','priority']};
 function clean(kind,items){return items.map(item=>Object.fromEntries(allow[kind].filter(k=>item[k]!==undefined).map(k=>[k,item[k]])))}
 async function read(kind){if(!supported()||!allow[kind])return null;try{const cache=await caches.open(DATA),response=await cache.match(key(kind));const data=await response?.json();return data&&Array.isArray(data.items)?data:null}catch{return null}}
-async function write(kind,items){if(!supported()||!allow[kind]||!Array.isArray(items))return false;try{const json=JSON.stringify({savedAt:Date.now(),items:clean(kind,items)});if(new Blob([json]).size>12*1024*1024)return false;const cache=await caches.open(DATA);await cache.put(key(kind),new Response(json,{headers:{'Content-Type':'application/json'}}));updateStatus();return true}catch{return false}}
-let busy=false,readyNotice=false,noticeTimer=0,retryTimer=0,latestTargets=[],syncCount=0,lastFailed=0;
-function firstTwelve(items){const seen=new Set(),urls=[];for(const item of items){const url=item?.pdfUrl;if(!url||seen.has(url))continue;seen.add(url);urls.push(url);if(urls.length===MAX_PDFS)break}return urls}
+async function write(kind,items){if(!supported()||!allow[kind]||!Array.isArray(items))return false;try{const json=JSON.stringify({savedAt:Date.now(),items:clean(kind,items)});if(new Blob([json]).size>12*1024*1024)return false;const cache=await caches.open(DATA);await cache.put(key(kind),new Response(json,{headers:{'Content-Type':'application/json'}}));return true}catch{return false}}
+let busy=false,retryTimer=0,retryDelay=10000,latestTargets=[],lastFailed=0;
+const MAX_PARALLEL=6;
+function selectTargets(items,saved=[]){
+ const seen=new Set(),urls=[],ids=new Set(saved.map(String));let count=0;
+ const add=item=>{const url=item?.pdfUrl;if(!safePdf(url)||seen.has(url))return false;seen.add(url);urls.push(url);return true};
+ // Latest twelve unique PDF files first, then all bookmarked PDFs, without duplicates.
+ for(const item of items){if(add(item)&&++count>=MAX_PDFS)break}
+ for(const item of items)if(ids.has(String(item.id)))add(item);
+ return urls;
+}
 async function cachePdf(url,cache){
  if(!safePdf(url)||!navigator.onLine)return false;
  if(await cache.match(pdfKey(url)))return true;
@@ -32,38 +40,30 @@ async function cachePdf(url,cache){
  }
  return false;
 }
-function queueRetry(){clearTimeout(retryTimer);if(navigator.onLine&&latestTargets.length&&lastFailed)retryTimer=setTimeout(()=>syncPdfs(),60000)}
-async function syncPdfs(items){
- if(Array.isArray(items))latestTargets=firstTwelve(items);
+function queueRetry(){clearTimeout(retryTimer);if(navigator.onLine&&latestTargets.length&&lastFailed){retryTimer=setTimeout(()=>syncPdfs().catch(()=>{}),retryDelay);retryDelay=Math.min(retryDelay*2,60000)}}
+async function syncPdfs(items,saved=[]){
+ if(Array.isArray(items)){const selected=selectTargets(items,saved);if(selected.join('\n')!==latestTargets.join('\n'))retryDelay=10000;latestTargets=selected}
  if(!supported()||busy||!navigator.onLine||!latestTargets.length)return;
  busy=true;clearTimeout(retryTimer);lastFailed=0;const targets=latestTargets.slice();
  try{
-  const cache=await caches.open(PDF),keep=new Set(targets.filter(safePdf).map(pdfKey));
-  // Never evict one of the first twelve just to download another of those twelve.
+  const cache=await caches.open(PDF),keep=new Set(targets.map(pdfKey));
   for(const request of await cache.keys())if(!keep.has(request.url))await cache.delete(request);
-  syncCount=0;for(const url of targets)if(safePdf(url)&&await cache.match(pdfKey(url)))syncCount++;
-  await updateStatus();
-  const queue=targets.slice();
-  await Promise.all(Array.from({length:3},async()=>{while(queue.length&&navigator.onLine){const url=queue.shift();if(safePdf(url)&&await cache.match(pdfKey(url)))continue;const ok=await cachePdf(url,cache);if(ok)syncCount++;else lastFailed++;await updateStatus()}}));
+  const checks=await Promise.all(targets.map(async url=>await cache.match(pdfKey(url))?null:url));
+  const queue=checks.filter(Boolean);
+  // Reuse existing bytes, transfer only missing files and fill all available worker slots.
+  const parallel=Math.min(MAX_PARALLEL,queue.length);
+  await Promise.all(Array.from({length:parallel},async()=>{while(queue.length&&navigator.onLine){const url=queue.shift();try{if(!await cachePdf(url,cache))lastFailed++}catch{lastFailed++}}}));
+  if(queue.length)lastFailed+=queue.length;
  }catch{lastFailed=Math.max(1,lastFailed)}finally{
-  busy=false;await updateStatus();
+  busy=false;
   if(targets.join('\n')!==latestTargets.join('\n')&&navigator.onLine)syncPdfs().catch(()=>{});
-  else queueRetry();
+  else if(lastFailed)queueRetry();else retryDelay=10000;
  }
 }
 function offlineUrl(url,download=false){return '/__8apdf_offline/pdf?url='+encodeURIComponent(url)+(download?'&download=1':'')}
-async function updateStatus(){
- const node=document.getElementById('offlineEngineStatus');if(!node)return;
- let count=0,snapshot=null,goal=latestTargets.length||MAX_PDFS;
- try{if(supported()){snapshot=await read('materials');const targets=latestTargets.length?latestTargets:firstTwelve(snapshot?.items||[]);goal=targets.length||MAX_PDFS;const cache=await caches.open(PDF);for(const url of targets)if(safePdf(url)&&await cache.match(pdfKey(url)))count++}}catch{}
- if(!navigator.onLine){clearTimeout(noticeTimer);noticeTimer=0;node.hidden=false;node.textContent=snapshot?'Offline mode · '+count+'/'+goal+' PDFs available':'Offline mode · Connect once to sync your study materials';return}
- if(busy){clearTimeout(noticeTimer);noticeTimer=0;node.hidden=false;node.textContent='Saving latest PDFs for offline · '+count+'/'+goal;return}
- if(snapshot&&latestTargets.length&&count<goal){node.hidden=false;node.textContent='Offline PDFs · '+count+'/'+goal+' saved · Retrying missing files';return}
- if(!readyNotice&&snapshot&&count===goal&&await read('announcements')&&navigator.serviceWorker.controller){readyNotice=true;node.hidden=false;node.textContent='Offline workspace ready · '+count+'/'+goal+' PDFs saved';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{noticeTimer=0;if(navigator.onLine&&!busy)node.hidden=true},6500)}
- else if(!noticeTimer){node.hidden=true;node.textContent=''}
-}
-function mount(){if(document.getElementById('offlineEngineStatus'))return;const n=document.createElement('div');n.id='offlineEngineStatus';n.hidden=true;n.setAttribute('role','status');document.body.append(n);updateStatus()}
+// Intentionally silent: no download, readiness, or offline-status popups.
+function updateStatus(){document.getElementById('offlineEngineStatus')?.remove()}
 window.__8apdfOffline={read,write,syncPdfs,safePdf,offlineUrl,updateStatus};
-window.addEventListener('offline',updateStatus);window.addEventListener('online',()=>{updateStatus();syncPdfs().catch(()=>{})});document.addEventListener('8apdf:offline-worker-ready',updateStatus);navigator.serviceWorker?.addEventListener('controllerchange',updateStatus);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+window.addEventListener('online',()=>{retryDelay=10000;syncPdfs().catch(()=>{})});
+updateStatus();
 })();
