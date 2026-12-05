@@ -157,7 +157,17 @@ const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue
  assert(await card.evaluate(el=>getComputedStyle(el).backgroundImage.includes('46, 99, 185')),'Latest PDF blue gradient at rest');
  await nav(page,'announcements');await waitCards(page,'#announcementGrid .notice-card',9);
  const notice=page.locator('#announcementGrid .notice-card').first();
- await notice.scrollIntoViewIfNeeded();await notice.hover({position:{x:30,y:30}});
+ // Cancel the application's animated section scroll before measuring an actual
+ // pointer movement; Playwright's auto-scroll can fight smooth scroll.
+ await notice.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
+ await page.waitForFunction(()=>{
+  const el=document.querySelector('#announcementGrid .notice-card'),r=el.getBoundingClientRect();
+  return r.width>40&&r.height>40&&r.top+35>0&&r.top+35<innerHeight&&parseFloat(getComputedStyle(el).opacity)>.98;
+ },null,{timeout:8000});
+ const n=await notice.boundingBox();
+ assert(n,'Announcement card visible');
+ await page.mouse.move(n.x+Math.min(45,n.width/4),n.y+Math.min(45,n.height/4));
+ console.log('PASS PDF measured lift, return and latest blue resting state');
  await page.waitForFunction(()=>{const el=document.querySelector('#announcementGrid .notice-card');return el.classList.contains('ap-motion-hover')&&new DOMMatrixReadOnly(getComputedStyle(el).transform).m42<-4.5});
  await page.mouse.move(1,1);
  await page.waitForFunction(()=>!document.querySelector('#announcementGrid .notice-card').classList.contains('ap-motion-hover'));
