@@ -19,9 +19,9 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,
   transition-delay: 0s !important;
 }
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest {
-  --ap-card-base: #11151b;
-  --ap-card-gradient: linear-gradient(155deg,rgba(46,99,185,.10),transparent 80%);
-  --ap-card-border: #29446b;
+  --ap-card-base: #111317;
+  --ap-card-gradient: linear-gradient(155deg,rgba(46,99,185,.055),transparent 80%);
+  --ap-card-border: #293b53;
   --ap-card-shadow: 0 0 0 1px rgba(59,130,246,.09), inset 0 1px 0 rgba(126,172,255,.035);
 }
 /* Legacy :hover effects must not toggle independently of the stable hover state. */
@@ -32,8 +32,8 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,
   box-shadow: var(--ap-card-shadow) !important;
 }
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-motion-hover {
-  background-color: #151a22 !important;
-  border-color: #36577e !important;
+  background-color: #121419 !important;
+  border-color: #30445e !important;
   box-shadow: 0 10px 26px rgba(0,0,0,.26), 0 0 0 1px rgba(59,130,246,.09) !important;
 }
 /* The old two cursor-dependent overlays caused redundant paint and flash.
@@ -130,8 +130,8 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,
 }
 @media (hover:hover) and (pointer:fine) {
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover {
-    background-color: #151a22 !important;
-    border-color: #36577e !important;
+    background-color: #121419 !important;
+    border-color: #30445e !important;
     box-shadow: 0 10px 26px rgba(0,0,0,.26), 0 0 0 1px rgba(59,130,246,.09) !important;
   }
 }
@@ -144,4 +144,51 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,
 }
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) :is(button[data-pdf],button[data-bookmark],button[data-ann]) svg {
   pointer-events: none;
+}
+
+/* A separate, non-interactive visual surface produces genuine perspective
+   motion without moving the native card buttons or their hit rectangles. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card),
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-motion-hover {
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: -1px !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  border-radius: inherit !important;
+  opacity: 1 !important;
+  background: var(--ap-card-gradient) var(--ap-card-base) !important;
+  border: 1px solid var(--ap-card-border) !important;
+  box-shadow: var(--ap-card-shadow) !important;
+  transform: perspective(1300px) translateY(0) rotateX(0deg) rotateY(0deg) !important;
+  transition: transform 380ms cubic-bezier(.22,.85,.27,1), background-color 300ms ease, border-color 300ms ease, box-shadow 380ms ease !important;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"]:not([data-ap-motion-disabled]) :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-motion-hover::before {
+    transform: perspective(1300px) translateY(-4px) rotateX(var(--crimson-rotate-x,0deg)) rotateY(var(--crimson-rotate-y,0deg)) !important;
+    background-color: #121419 !important;
+    border-color: #30445e !important;
+    box-shadow: 0 13px 28px rgba(0,0,0,.31),0 0 0 1px rgba(59,130,246,.045) !important;
+  }
+}
+html#limited-ui[data-ap-motion-disabled][data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before {
+  transition: none !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before {
+    transition: none !important; transform: none !important;
+  }
 }

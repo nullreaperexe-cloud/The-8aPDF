@@ -139,7 +139,10 @@ try {
  await page.waitForFunction(()=>{const e=document.querySelector('#pdfGrid .pdf-card'),r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&parseFloat(getComputedStyle(e).opacity)>.98});
  const rect=await card.boundingBox();assert(rect);
  await page.mouse.move(rect.x+35,rect.y+35);
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).borderTopColor==='rgb(54, 87, 126)');
+ await page.waitForFunction(()=>{
+  const el=document.querySelector('#pdfGrid .pdf-card'),s=getComputedStyle(el,'::before'),m=new DOMMatrixReadOnly(s.transform);
+  return el.classList.contains('ap-motion-hover')&&m.m42<-3&&Math.abs(m.m13)>.002&&s.borderTopColor==='rgb(48, 68, 94)';
+ });
  assert.equal(await card.evaluate(el=>getComputedStyle(el).transform),'none');
  for(const action of ['preview','download','share','bookmark']){
   const btn=card.locator(action==='bookmark'?'[data-bookmark]':'[data-pdf="'+action+'"]');
@@ -148,7 +151,9 @@ try {
   const x=box.x+box.width/2,y=box.y+box.height/2;
   await page.mouse.move(x,y);
   assert(await btn.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y}),'Hit target '+action);
-  await page.mouse.down();await page.waitForTimeout(160);await page.mouse.up();
+  await page.mouse.down();await page.waitForTimeout(160);
+  assert(await btn.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y}),'Stable hit target during press '+action);
+  await page.mouse.up();
   if(action==='share')assert(await page.evaluate(()=>window.__testShared),'Share first click');
   else if(action==='bookmark')assert(await card.locator('[data-bookmark]').evaluate(el=>el.classList.contains('saved')),'Bookmark first click');
   else assert.equal(await page.evaluate(()=>window.__opened.length),1,action+' first click');
@@ -158,8 +163,8 @@ try {
  assert.equal(await bookmark.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  assert.equal(await card.locator('[data-pdf="share"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  await page.mouse.move(1,1);
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).borderTopColor==='rgb(41, 68, 107)');
- assert(await card.evaluate(el=>getComputedStyle(el).backgroundImage.includes('46, 99, 185')));
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card'),'::before').borderTopColor==='rgb(41, 59, 83)');
+ assert(await card.evaluate(el=>getComputedStyle(el,'::before').backgroundImage.includes('46, 99, 185')));
  console.log('PASS stationary hover and latest blue resting state');
  // Mobile touch: single tap, no synthetic click dispatch.
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});

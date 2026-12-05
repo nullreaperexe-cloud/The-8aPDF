@@ -6,7 +6,7 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 let preferenceRoot=root;
 try{if(parent!==window&&parent.document?.documentElement)preferenceRoot=parent.document.documentElement}catch{}
 const catalogue='#pdfGrid>.pdf-card,#announcementGrid>.notice-card';
-const surfaces='.feature,.widget,.experience-tile,.planner-task,.todo-section,.limited-tool .explorer-card,.limited-tool .calendar-date,.limited-tool .calendar-summary,.limited-tool .calendar-selection,.ap-about .grid article';
+const surfaces=catalogue+',.feature,.widget,.experience-tile,.planner-task,.todo-section,.limited-tool .explorer-card,.limited-tool .calendar-date,.limited-tool .calendar-summary,.limited-tool .calendar-selection,.ap-about .grid article';
 let active=null,bounds=null,point=null,frame=0;
 const disabled=()=>reduced.matches||preferenceRoot.dataset.motion==='off'||preferenceRoot.dataset.ultraLow==='on';
 function settle(){
@@ -30,7 +30,7 @@ function paint(){
  frame=0;if(!active||!active.isConnected||!point||!bounds||disabled()||!fine.matches){settle();return}
  if(!bounds.width||!bounds.height)return;
  const x=clamp((point.x-bounds.left)/bounds.width-.5),y=clamp((point.y-bounds.top)/bounds.height-.5);
- const magnitude=active.matches(catalogue)?3.6:3.2;
+ const magnitude=active.matches(catalogue)?2.6:3.2;
  active.style.setProperty('--crimson-rotate-x',(-y*magnitude).toFixed(2)+'deg');
  active.style.setProperty('--crimson-rotate-y',(x*magnitude).toFixed(2)+'deg');
 }
