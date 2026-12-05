@@ -72,7 +72,7 @@ html[data-crimson-ui="on"] #nameModal .name-wordmark svg{display:none!important}
 html[data-crimson-ui="on"] #nameModal .name-wordmark::before{
  content:""!important;display:inline-block!important;
  width:42px!important;height:42px!important;flex:none!important;
- background:#0d0d0d url('/assets/app-icon-192.png?v=red-logo-20261116') center/cover no-repeat!important;
+ background:#0d0d0d url('/assets/app-icon-192.png?v=neon-brand-20261205') center/cover no-repeat!important;
  border-radius:13px!important;border:1px solid rgba(104,156,255,.54)!important;
  box-shadow:0 0 22px rgba(53,116,234,.18)!important;
 }
@@ -80,7 +80,7 @@ html[data-crimson-ui="on"] #eightapdfMusicChoice .mc-logo{
  width:42px!important;height:42px!important;border-radius:13px!important;
  border:1px solid rgba(104,156,255,.54)!important;
  font-size:0!important;color:transparent!important;
- background:#0d0d0d url('/assets/app-icon-192.png?v=red-logo-20261116') center/cover no-repeat!important;
+ background:#0d0d0d url('/assets/app-icon-192.png?v=neon-brand-20261205') center/cover no-repeat!important;
  box-shadow:0 0 22px rgba(53,116,234,.18)!important;
 }
 html[data-crimson-ui="on"] #nameModal :is(.name-masthead,.name-footer),

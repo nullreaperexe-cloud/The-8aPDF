@@ -67,7 +67,7 @@ self.addEventListener('push', event => {
     const title = chatRelated ? '8aPDF · New message' : String(payload.title || '8aPDF school update').slice(0, 180);
     const options = {
       body: chatRelated ? 'Unlock Friends Chat to read your message.' : String(payload.body || 'New PDFs or school messages are ready.').slice(0, 250),
-      icon: '/assets/app-icon-192.png', badge: '/assets/app-icon-192.png',
+      icon: '/assets/app-icon-192.png?v=neon-brand-20261205', badge: '/assets/app-icon-192.png?v=neon-brand-20261205',
       tag: String(payload.tag || '8apdf-school-update').slice(0, 100),
       renotify: true, silent: false, vibrate: [200, 100, 200], requireInteraction: true,
       data: { path: safePath(payload.url) }

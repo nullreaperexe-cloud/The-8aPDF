@@ -154,3 +154,8 @@ html#limited-ui .aura-background-component iframe,html#limited-ui .limited-overl
 html#limited-ui .aura-background-component iframe{opacity:0;transition:opacity .35s ease}
 html#limited-ui .aura-background-component iframe[data-loaded="true"]{opacity:1}
 @media(max-width:810px){html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home .limited-actions{display:none!important}html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home .premium-hero-scene{min-height:0!important;padding:54px 4px 34px!important}html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm{margin-top:24px!important}html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home .limited-hero-intro{gap:18px!important}}
+
+/* Neon brand: maintain full color and a compact, responsive header. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(.studio-mark,.anime-logo-mark,.crimson-welcome-mark img){filter:none!important}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-brand img.limited-wordmark{width:114px;height:38px;object-fit:contain;border-radius:0;filter:none!important}
+@media(max-width:600px){html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-brand img.limited-wordmark{width:96px;height:32px}}
