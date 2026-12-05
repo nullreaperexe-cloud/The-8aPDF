@@ -20,7 +20,7 @@
   return loading;
  }
  async function open(){if(window.__8apdfFeatures?.enter('music')===false)return;
-  try{const addon=await ensure();window.__8apdfDriveMusic?.open?.();addon.attach();}
+  try{const addon=await ensure();if(window.__8apdfFeatures?.enabled('music')===false)return;window.__8apdfDriveMusic?.open?.();addon.attach();}
   catch(e){console.error('Music library could not load',e);alert('Music Library is unavailable. Refresh and try again.')}
  }
  window.__8apdfDriveMusic={open,minimize:()=>{},getState:()=>({opened:false,playing:false,tracks:0}),reload:open};
