@@ -980,7 +980,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <link rel="stylesheet" href="/features/limited-ui.css?v=neon-brand-20261205">
 <script defer src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
 <link rel="stylesheet" href="/features/limited-workspace.css?v=settings-clarity-20261205">
-<link rel="stylesheet" href="/features/feature-controls.css?v=no-feature-intro-20261205">
+<link rel="stylesheet" href="/features/feature-controls.css?v=toggle-center-20261205">
 <link rel="stylesheet" href="/features/ai/composer-polish.css?v=1">
 <link rel="stylesheet" href="/features/compact-study-ui.css?v=20261205-transparent">
 <link rel="stylesheet" href="/features/premium-motion.css?v=20261205-visual-depth"><script defer src="/features/premium-motion.js?v=20261205-visual-depth"></script>
@@ -1104,7 +1104,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
   <button type="button" id="studioMobileMore" class="studio-mobile-item"><svg><use href="#i-menu"/></svg><span>More</span></button>
 </nav>
 <div class="studio-more-panel" id="studioMorePanel" hidden><div class="studio-more-title">Quick navigation <button type="button" id="studioCloseMore" aria-label="Close quick navigation">×</button></div>
-  <button type="button" data-open-friends-chat>Chat with Your Friends</button><button type="button" data-go="tasks">Study To-Do</button><button type="button" data-go="saved">Saved PDFs</button><button type="button" data-go="timetable">Timetable</button><button type="button" id="studioMobileDriveMusic">♫ Music Library</button><button type="button" id="studioMoreLinks">My Short Links</button><button type="button" data-go="settings">Settings</button><button type="button" data-go="about">About 8aPDF</button>
+  <button type="button" data-open-friends-chat>Chat with Your Friends</button><button type="button" data-go="tasks">Study To-Do</button><button type="button" data-go="saved">Saved PDFs</button><a href="/mocktest" class="studio-side-link" data-feature-route="mocktest">Mock Tests</a><button type="button" data-go="timetable">Timetable</button><button type="button" id="studioMobileDriveMusic">♫ Music Library</button><button type="button" id="studioMoreLinks">My Short Links</button><button type="button" data-go="settings">Settings</button><button type="button" data-go="about">About 8aPDF</button>
 </div>
 <div class="aura-background-component" id="limitedAura" aria-hidden="true"></div>
 <header class="limited-nav" aria-label="8aPDF navigation">
@@ -1275,8 +1275,8 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
-<script defer src="/features/feature-controls.js?v=no-feature-intro-20261205"></script>
-<script defer src="/features/app-core.js?v=ann-bookmarks-20261205"></script>
+<script defer src="/features/feature-controls.js?v=toggle-center-20261205"></script>
+<script defer src="/features/app-core.js?v=toggle-center-20261205"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=limited4"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=limited4"></script>
@@ -1377,7 +1377,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/site-polish.js?v=unread-stable-20261013"></script><script defer src="/test-recognition-client.js?v=20261013"></script><script defer src="/push-notifications.js?v=20261017-lockscreen-v2"></script>
 
 <script defer src="/premium-workspace.js?v=limited4"></script>
-<script defer src="/workspace-pages.js?v=feature-controls-20261205"></script>
+<script defer src="/workspace-pages.js?v=toggle-center-20261205"></script>
 <script defer src="/school-calendar-client.js?v=calendar-day1-20261104"></script>
 <!-- Native MP3 background player: saved song selection and ordered three-track playlist. -->
 <script defer src="/drive-music.js?v=feature-controls-20261205"></script>
@@ -1391,6 +1391,6 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
 <script defer src="/features/limited-ui.js?v=7-modular"></script>
-<script defer src="/features/limited-workspace.js?v=7-modular"></script>
+<script defer src="/features/limited-workspace.js?v=toggle-center-20261205"></script>
 </body>
 </html>
