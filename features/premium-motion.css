@@ -78,13 +78,6 @@ body.ap-chat :is(.room-item,.member-row,.rail-button,.icon-button,.send-button,.
   transition: background-color 250ms ease,border-color 250ms ease,color 250ms ease,box-shadow 300ms ease,transform 260ms var(--ap-motion-ease) !important;
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  html#limited-ui[data-ui-mode="studio"][data-tone="dark"]:not([data-ap-motion-disabled]) :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) {
-    transform: perspective(1050px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg) !important;
-  }
-  html#limited-ui[data-ui-mode="studio"][data-tone="dark"]:not([data-ap-motion-disabled]) :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-motion-hover {
-    transform: perspective(1050px) translate3d(0,-6px,0) rotateX(var(--crimson-rotate-x,1.4deg)) rotateY(var(--crimson-rotate-y,0deg)) !important;
-    will-change: transform;
-  }
   html#limited-ui:not([data-ap-motion-disabled]) :is(.feature,.widget,.experience-tile,.planner-task,.todo-section,.limited-setting-section).ap-motion-hover,
   html:not([data-ap-motion-disabled]) body.limited-tool :is(.explorer-card,.calendar-summary,.calendar-selection).ap-motion-hover,
   html:not([data-ap-motion-disabled]) body.ap-about .grid article.ap-motion-hover {
@@ -125,4 +118,30 @@ html[data-ap-motion-disabled] body.ap-about .grid article:hover {
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card,.feature,.widget,.experience-tile,.planner-task,.todo-section,.limited-setting-section):hover,
   body.limited-tool :is(.explorer-card,.calendar-date,.calendar-summary,.calendar-selection):hover,
   body.ap-about .grid article:hover {transform:none!important;transition:none!important}
+}
+
+/* Interactive catalogue cards have stationary hit targets. Depth comes from
+   a soft shadow and tint; pointer events never mutate the card transform. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card),
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):focus-within {
+  transform: none !important;
+  will-change: auto !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover {
+    background-color: #151a22 !important;
+    border-color: #36577e !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,.26), 0 0 0 1px rgba(59,130,246,.09) !important;
+  }
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) :is(button[data-pdf],button[data-bookmark],button[data-ann]) {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) :is(button[data-pdf],button[data-bookmark],button[data-ann]) svg {
+  pointer-events: none;
 }

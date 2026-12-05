@@ -131,64 +131,54 @@ try {
   return Math.abs(a.left+a.width/2-b.left-b.width/2);
  });
  assert(center<=2,'Desktop pill is centered');
- // Motion preference must disable tilt on a hovered card.
- await card.hover({position:{x:40,y:40}});
- assert.equal(await card.evaluate(el=>getComputedStyle(el).transform),'none');
+ // Verify first-click behavior in normal desktop motion mode, with no
+ // Playwright auto-retry or forced click on the four real controls.
  await page.mouse.move(1,1);
  await page.emulateMedia({reducedMotion:'no-preference'});
- await card.scrollIntoViewIfNeeded();
- await card.hover({position:{x:40,y:40}});
- await page.waitForFunction(()=>!!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).transform.startsWith('matrix3d'));
- await page.waitForFunction(()=>{
- const el=document.querySelector('#pdfGrid .pdf-card');const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
- return el.classList.contains('ap-motion-hover')&&m.m42<-4.5&&Math.abs(m.m13)>.005;
-});
-// Real first-click pointer regression while the card is lifted.
- for(const action of ['preview','download','share']){
-  const btn=card.locator('[data-pdf="'+action+'"]');
+ await card.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
+ await page.waitForFunction(()=>{const e=document.querySelector('#pdfGrid .pdf-card'),r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&parseFloat(getComputedStyle(e).opacity)>.98});
+ const rect=await card.boundingBox();assert(rect);
+ await page.mouse.move(rect.x+35,rect.y+35);
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).borderTopColor==='rgb(54, 87, 126)');
+ assert.equal(await card.evaluate(el=>getComputedStyle(el).transform),'none');
+ for(const action of ['preview','download','share','bookmark']){
+  const btn=card.locator(action==='bookmark'?'[data-bookmark]':'[data-pdf="'+action+'"]');
   await page.evaluate(()=>{window.__opened=[];window.__testShared=null});
   const box=await btn.boundingBox();assert(box);
-  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
-  await page.mouse.down();
-  await page.waitForTimeout(160);
-  await page.mouse.up();
-  if(action==='share')assert(await page.evaluate(()=>window.__testShared),'Share works on first click with motion');
-  else assert.equal(await page.evaluate(()=>window.__opened.length),1,action+' works on first click with motion');
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  await page.mouse.move(x,y);
+  assert(await btn.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y}),'Hit target '+action);
+  await page.mouse.down();await page.waitForTimeout(160);await page.mouse.up();
+  if(action==='share')assert(await page.evaluate(()=>window.__testShared),'Share first click');
+  else if(action==='bookmark')assert(await card.locator('[data-bookmark]').evaluate(el=>el.classList.contains('saved')),'Bookmark first click');
+  else assert.equal(await page.evaluate(()=>window.__opened.length),1,action+' first click');
+  console.log('PASS first physical mouse click: '+action);
  }
  const bookmark=card.locator('[data-bookmark]');
  assert.equal(await bookmark.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  assert.equal(await card.locator('[data-pdf="share"]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  await page.mouse.move(1,1);
- await card.hover({position:{x:40,y:40}});
- await page.waitForFunction(()=>!!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
- const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue('--crimson-rotate-y'))));
- assert(tilt>0&&tilt<=1.8,'Subtle bounded tilt');
- await page.mouse.move(1,1);
- await page.waitForFunction(()=>!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
- await page.waitForFunction(()=>{
- const el=document.querySelector('#pdfGrid .pdf-card');const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
- return Math.abs(m.m42)<.2&&!el.classList.contains('ap-motion-hover');
- });
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).borderTopColor==='rgb(41, 68, 107)');
- assert.equal(await card.evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(41, 68, 107)','Latest PDF blue outline at rest');
- assert(await card.evaluate(el=>getComputedStyle(el).backgroundImage.includes('46, 99, 185')),'Latest PDF blue gradient at rest');
- await nav(page,'announcements');await waitCards(page,'#announcementGrid .notice-card',9);
- const notice=page.locator('#announcementGrid .notice-card').first();
- // Cancel the application's animated section scroll before measuring an actual
- // pointer movement; Playwright's auto-scroll can fight smooth scroll.
- await notice.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
- await page.waitForFunction(()=>{
-  const el=document.querySelector('#announcementGrid .notice-card'),r=el.getBoundingClientRect();
-  return r.width>40&&r.height>40&&r.top+35>0&&r.top+35<innerHeight&&parseFloat(getComputedStyle(el).opacity)>.98;
- },null,{timeout:8000});
- const n=await notice.boundingBox();
- assert(n,'Announcement card visible');
- await page.mouse.move(n.x+Math.min(45,n.width/4),n.y+Math.min(45,n.height/4));
- console.log('PASS PDF measured lift, return and latest blue resting state');
- await page.waitForFunction(()=>{const el=document.querySelector('#announcementGrid .notice-card');return el.classList.contains('ap-motion-hover')&&new DOMMatrixReadOnly(getComputedStyle(el).transform).m42<-4.5});
- await page.mouse.move(1,1);
- await page.waitForFunction(()=>!document.querySelector('#announcementGrid .notice-card').classList.contains('ap-motion-hover'));
+ assert(await card.evaluate(el=>getComputedStyle(el).backgroundImage.includes('46, 99, 185')));
+ console.log('PASS stationary hover and latest blue resting state');
+ // Mobile touch: single tap, no synthetic click dispatch.
+ const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await mobile.addInitScript(saved=>{for(const [k,v] of Object.entries(saved))localStorage.setItem(k,v);window.__opened=[];window.open=url=>{window.__opened.push(String(url));return null}},stored);
+ await mobile.route('**/rest/v1/study_materials*',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(materials)}));
+ await mobile.route('**/rest/v1/announcements*',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(announcements)}));
+ await mobile.route('**/rest/v1/**',r=>r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'apikey,accept,content-type,authorization'}}):r.fallback());
+ const mp=await mobile.newPage();await mp.goto(base,{waitUntil:'domcontentloaded'});await waitCards(mp,'#pdfGrid .pdf-card',12);await nav(mp,'library');
+ const mc=mp.locator('#pdfGrid .pdf-card').first();
+ for(const action of ['preview','download']){
+  const button=mc.locator('[data-pdf="'+action+'"]');
+  await button.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
+  await mp.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).opacity)>.98);
+  const b=await button.boundingBox();assert(b);
+  await mp.evaluate(()=>window.__opened=[]);
+  await mp.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+  assert.equal(await mp.evaluate(()=>window.__opened.length),1,'Mobile first tap '+action);
+ }
+ await mobile.close();console.log('PASS mobile first tap preview and download');
  // Settings should be opaque, stationary and independently scrollable.
  await page.evaluate(()=>document.getElementById('settingsBtn').click());
  await page.waitForFunction(()=>document.getElementById('settingsPanel').classList.contains('open'));
@@ -208,5 +198,5 @@ try {
  await page.evaluate(()=>document.getElementById('closeSettings').click());
  await page.waitForFunction(()=>!document.getElementById('settingsPanel').classList.contains('open'));
  await ctx.close();
- console.log('PASS catalogue, responsive layout, sidebar, latest blue highlight, 3D lift and settings');
+ console.log('PASS catalogue, responsive layout, sidebar, latest blue highlight, first-click actions and settings');
 }finally{await browser.close();await new Promise(done=>server.close(done))}
