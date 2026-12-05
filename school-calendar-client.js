@@ -34,18 +34,20 @@ async function refresh(){
  request=(async()=>{
   let incoming=null;
   try{
+    if(!navigator.onLine)throw Error('Offline calendar');
     const response=await fetch('/api/school-calendar?date=current&v=20261103-authoritative',{cache:'no-store'});
     if(!response.ok)throw Error('Calendar API unavailable');
     incoming=await response.json();
     if(!incoming.config?.anchor?.date)throw Error('Calendar data incomplete');
   }catch(error){
     // Read-only fallback is identical for every device; never use user-entered dates.
-    if(config)return;
-    const response=await fetch('/data/school-calendar.json?v=20261103-authoritative',{cache:'no-store'});
-    if(!response.ok)throw error;
-    incoming={config:await response.json(),currentDate:core.dateKey()};
+    let cached=config;
+    if(!cached){try{cached=JSON.parse(localStorage.getItem('8apdf_public_calendar_snapshot_v1')||'null')}catch{}}
+    if(!cached?.anchor?.date){const response=await fetch('/data/school-calendar.json?v=20261103-authoritative',{cache:'no-store'});if(!response.ok)throw error;cached=await response.json()}
+    incoming={config:cached,currentDate:core.dateKey()};
   }
   config=incoming.config;
+  try{localStorage.setItem('8apdf_public_calendar_snapshot_v1',JSON.stringify(config))}catch{}
   serverDate=/^\d{4}-\d{2}-\d{2}$/.test(incoming.currentDate||'')?incoming.currentDate:core.dateKey();
   lastFetch=Date.now();show();
  })().catch(error=>console.warn('School calendar sync:',error?.message||'unavailable')).finally(()=>{request=null});
@@ -67,7 +69,7 @@ async function init(){
    if(deviceDay!==lastSeenDate||Date.now()-lastFetch>120000)refresh();
  };
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});
- window.addEventListener('focus',recheck);
+ window.addEventListener('focus',recheck);window.addEventListener('online',refresh);
  setInterval(recheck,60000);
 }
 init().catch(error=>console.warn('School calendar initialization:',error?.message));
