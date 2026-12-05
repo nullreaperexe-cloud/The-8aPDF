@@ -7,7 +7,7 @@ const features=[
  ['library','PDF Library','Browse and preview school PDFs.','[data-go="library"],[data-go="latest"],#library,#studioSidebar .studio-subject-group,#recentWidget,[data-openpdf]','Study'],
  ['announcements','Announcements','School notices and updates.','[data-go="announcements"],#announcements,#announcementsWidget,[data-ann]','Study'],
  ['search','Smart Search','Search the library and open quick search.','[data-go="search"],#searchForm,#topSearch,#studioSidebarSearch,#studioMobileSearch,[data-limited-click="topSearch"],#command','Study','library'],
- ['saved','Saved PDFs','Bookmark and reopen your saved materials.','[data-go="saved"],[data-bookmark],[data-limited-setting="saved"]','Study','library'],
+ ['saved','Saved PDFs','Bookmark and reopen your saved materials.','[data-go="saved"],[data-bookmark],[data-ann-bookmark],[data-cat="Saved"],[data-limited-setting="saved"]','Study','library'],
  ['download','PDF Downloads','Download individual PDF files.','[data-pdf="download"]','Study','library'],
  ['summary','PDF Summaries','Get an AI summary of a study document.','[data-pdf="summary"]','Study','library'],
  ['shortlinks','Sharing & Short Links','Share PDFs and manage your short links.','[data-pdf="share"],#studioShortLinksLink,#studioMoreLinks,#studioPreviewLinks,#myShortLinks,a[href="#myShortLinks"]','Study'],
