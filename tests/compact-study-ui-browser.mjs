@@ -1,0 +1,125 @@
+import {chromium} from '@playwright/test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+const root=resolve('.');
+const routes=new Set(['/','/pdfs','/announcements','/updates','/settings','/tasks','/chatbot']);
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
+const server=createServer(async(req,res)=>{
+ try{const path=new URL(req.url,'http://localhost').pathname,file=resolve(root,'.'+(routes.has(path)?'/index.html':path));if(!file.startsWith(root+sep))throw Error('Invalid path');res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});res.end(await readFile(file))}
+ catch{if(!res.headersSent)res.writeHead(404);res.end()}
+});
+await new Promise(done=>server.listen(0,'127.0.0.1',done));
+const base='http://127.0.0.1:'+server.address().port;
+const materials=Array.from({length:25},(_,i)=>({id:'pdf-'+i,title:'Worksheet '+String(i).padStart(2,'0'),description:'Revision worksheet',subject:i%2?'Maths':'Science',pdf_url:'https://example.com/pdf-'+i+'.pdf',published:true,source_date:i<10?'2026-09-10':'2026-11-10',inserted_at:new Date(Date.UTC(2026,10,1+i)).toISOString(),order:i}));
+const announcements=Array.from({length:13},(_,i)=>({id:'ann-'+i,title:'School message '+i,category:i%2?'Homework':'General',description:'School information for revision',published:true,created_at:new Date(Date.UTC(2026,10,1+i)).toISOString()}));
+const browser=await chromium.launch({headless:true});
+const errors=[];
+let fail=false;
+async function makeContext(saved={},width=1440){
+ const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+ await ctx.addInitScript(saved=>{
+  if(!sessionStorage.getItem('smoke-seeded')){for(const [key,value] of Object.entries(saved))localStorage.setItem(key,value);sessionStorage.setItem('smoke-seeded','1')}
+  window.__opened=[];window.open=(url)=>{window.__opened.push(String(url));return {}};
+ },saved);
+ await ctx.route('**/rest/v1/study_materials*',route=>route.fulfill({status:fail?503:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(fail?{message:'Fixture error'}:materials)}));
+ await ctx.route('**/rest/v1/announcements*',route=>route.fulfill({status:fail?503:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(fail?{message:'Fixture error'}:announcements)}));
+ // CORS preflights require the Supabase request headers in our offline fixture.
+ await ctx.route('**/rest/v1/**',async route=>{
+  if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'apikey,accept,content-type,authorization'}});
+  return route.fallback();
+ });
+ const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base,{waitUntil:'domcontentloaded'});return {ctx,page};
+}
+const stored={'eightapdf_user_name_v2':'Student Test','8apdf_ui_mode_v1':'studio'};
+const nav=(page,dest)=>page.evaluate(dest=>window.__8apdfStudyBridge.navigate(dest),dest);
+const waitCards=(page,selector,count)=>page.waitForFunction(({selector,count})=>document.querySelectorAll(selector).length===count,{selector,count});
+try {
+ const {ctx,page}=await makeContext(stored,390);
+ await page.waitForFunction(()=>window.__8apdfStudyBridge?.isLive?.()&&window.__8apdfStudyBridge?.areAnnouncementsReady?.());
+ await page.waitForFunction(()=>window.__8apdfCalendar?.today?.()&&window.__8apdfStudyIntel?.upcoming);
+ // Use deterministic presentation inputs, not live school records.
+ await page.evaluate(()=>{
+  window.__8apdfStudyIntel.upcoming=()=>[];
+  window.__8apdfCalendar.today=()=>null;
+  document.dispatchEvent(new Event('8apdf:school-calendar-ready'));
+ });
+ await page.waitForFunction(()=>document.getElementById('crimsonStatTests').textContent==='No tests scheduled'&&document.getElementById('crimsonStatNextDay').textContent==='Not published yet');
+ await nav(page,'home');
+ for(const width of [320,360,390,430,768,1024,1440]){
+  await page.setViewportSize({width,height:900});
+  const expected=width<=360?'Search PDFs, notes':width<=810?'Search PDFs, notes, subjects':'Search PDFs, notes, subjects or announcements...';
+  await page.waitForFunction(value=>document.getElementById('searchInput').placeholder===value,expected);
+  const emptyHeight=await page.locator('#crimsonLiveSummary').evaluate(el=>el.getBoundingClientRect().height);
+  await page.evaluate(()=>{
+   window.__8apdfStudyIntel.upcoming=()=>[{kind:'test'},{kind:'submission'},{kind:'test'}];
+   window.__8apdfCalendar.today=()=>({nextDay:3});
+   document.dispatchEvent(new Event('8apdf:school-calendar-ready'));
+  });
+  await page.waitForFunction(()=>document.getElementById('crimsonStatTests').textContent==='2'&&document.getElementById('crimsonStatNextDay').textContent==='Next Day 3');
+  assert(Math.abs((await page.locator('#crimsonLiveSummary').evaluate(el=>el.getBoundingClientRect().height))-emptyHeight)<=1,'Stats strip jumps at '+width);
+  await page.evaluate(()=>{
+   window.__8apdfStudyIntel.upcoming=()=>[];
+   window.__8apdfCalendar.today=()=>null;
+   document.dispatchEvent(new Event('8apdf:school-calendar-ready'));
+  });
+  await page.waitForFunction(()=>document.getElementById('crimsonStatTests').textContent==='No tests scheduled');
+  const metrics=await page.evaluate(()=>{
+   const form=document.getElementById('searchForm'),input=document.getElementById('searchInput'),submit=form.querySelector('.search-submit');
+   const f=form.getBoundingClientRect(),i=input.getBoundingClientRect(),b=submit.getBoundingClientRect();
+   const canvas=document.createElement('canvas').getContext('2d'),style=getComputedStyle(input);
+   canvas.font=[style.fontWeight,style.fontSize,style.fontFamily].join(' ');
+   const textWidth=canvas.measureText(input.placeholder).width;
+   const statCols=getComputedStyle(document.getElementById('crimsonLiveSummary')).gridTemplateColumns.split(' ').length;
+   return {client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,formLeft:f.left,formRight:f.right,inputRight:i.right,inputWidth:i.width,buttonLeft:b.left,buttonRight:b.right,buttonWidth:b.width,buttonHeight:b.height,textWidth,statCols};
+  });
+  assert(metrics.scroll<=metrics.client+1,'Page overflow at '+width+': '+JSON.stringify(metrics));
+  assert(metrics.formLeft>=-1&&metrics.formRight<=metrics.client+1,'Search form overflow at '+width);
+  assert(metrics.inputRight<=metrics.buttonLeft+1&&metrics.buttonRight<=metrics.formRight+1,'Search overlaps at '+width);
+  assert(metrics.buttonWidth>=40&&metrics.buttonHeight>=40,'Search tap target at '+width);
+  if(width<=430)assert(metrics.inputWidth>=metrics.textWidth+2,'Mobile placeholder clipped at '+width+': '+JSON.stringify(metrics));
+  assert.equal(metrics.statCols,width<=810?2:4);
+  await nav(page,'library');await waitCards(page,'#pdfGrid .pdf-card',12);
+  const card=page.locator('#pdfGrid .pdf-card').first();
+  for(const action of ['preview','download','share','summary']){
+   const button=card.locator('[data-pdf="'+action+'"]');
+   assert.equal(await button.count(),1);
+   const rect=await button.boundingBox();
+   assert(rect&&rect.width>=40&&rect.height>=40,'Action tap target '+action+' at '+width);
+   if(action==='share'||action==='summary'){
+    assert.equal((await button.textContent()).trim(),'');
+    assert(await button.getAttribute('title'));assert(await button.getAttribute('aria-label'));
+    assert(rect.width<=44,'Utility button too wide at '+width);
+   }
+  }
+  assert(await card.locator('.tag').count());assert(await card.locator('.meta-line').count());assert(await card.locator('[data-bookmark]').count());
+  await nav(page,'home');
+  console.log('PASS responsive checks at '+width+'px');
+ }
+ await nav(page,'library');
+ const card=page.locator('#pdfGrid .pdf-card').first();
+ await card.locator('[data-pdf="preview"]').click();
+ await card.locator('[data-pdf="download"]').click();
+ const opened=await page.evaluate(()=>window.__opened);
+ assert(opened.some(x=>x.startsWith('https://example.com/pdf-')));
+ assert(opened.some(x=>x.startsWith('/api/download?url=')));
+ // Share hook verifies the existing delegated action without sending a real message.
+ await page.evaluate(()=>{window.__testShared=null;window.__8aPDFShortLinks=doc=>{window.__testShared=doc.id}});
+ await card.locator('[data-pdf="share"]').click();
+ assert(await page.evaluate(()=>window.__testShared));
+ // Keyboard focus on icon controls and reduced-motion computed styles.
+ await card.locator('[data-pdf="download"]').focus();await page.keyboard.press('Tab');
+ const share=card.locator('[data-pdf="share"]');
+ assert(await share.evaluate(el=>document.activeElement===el&&getComputedStyle(el).outlineStyle!=='none'));
+ assert(await share.evaluate(el=>getComputedStyle(el).transitionDuration.split(',').every(v=>parseFloat(v)===0)));
+ await page.keyboard.press('Tab');
+ const summary=card.locator('[data-pdf="summary"]');
+ assert(await summary.evaluate(el=>document.activeElement===el&&getComputedStyle(el).outlineStyle!=='none'));
+ // Summary action opens the existing modal; AI network result is intentionally not tested.
+ await summary.click();
+ await page.locator('#wsDialogTitle').waitFor({state:'visible'});
+ assert.match(await page.locator('#wsDialogTitle').textContent(),/summary|summar/i);
+ await ctx.close();
+ console.log('PASS stats, search, PDF action delegation and keyboard checks');
+}finally{await browser.close();await new Promise(done=>server.close(done))}
