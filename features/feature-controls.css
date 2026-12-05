@@ -47,3 +47,6 @@ html#limited-ui[data-motion="off"] .premium-switch-track,html#limited-ui[data-mo
 html#limited-ui #studioSidebar .studio-nav-group:has(>.studio-side-link):not(.studio-subject-group):not(.studio-friends-group):not(.studio-music-group){min-width:0}
 
 html#limited-ui #settingsPanel .setting-foot{display:none!important}
+
+html#limited-ui #settingsPanel .setting-body>:not(#limitedSettings){display:none!important}
+html#limited-ui #settingsPanel #limitedSettings[data-settings-revision]{display:grid!important;grid-template-columns:minmax(0,1fr);width:100%}

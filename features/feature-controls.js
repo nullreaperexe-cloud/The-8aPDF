@@ -103,26 +103,10 @@ function toggle(label,kind,id){
  input.setAttribute('aria-label',label);row.append(caption,input);wrapSwitch(input);return row;
 }
 function mount(){
- const panel=$('limitedSettings');if(!panel||$('featureControlCenter'))return;
+ const panel=$('limitedSettings'),section=$('featureControlCenter'),status=$('featurePrefsStatus');
+ if(!panel||!section||!status||section.dataset.hydrated==='true')return;
+ section.dataset.hydrated='true';
  for(const input of panel.querySelectorAll('input[type=checkbox]'))wrapSwitch(input);
- const section=document.createElement('section');section.id='featureControlCenter';section.className='feature-control-center';
- section.innerHTML='<div class="feature-control-heading"><div><small>YOUR WORKSPACE</small><h3>Feature controls</h3><p>Switch features on or off. Disabled features disappear from navigation. Your data stays saved on this device.</p></div><span id="featureEnabledCount" aria-live="polite"></span></div>';
- for(const group of ['Study','Planning','AI & extras']){
-  const heading=document.createElement('h4');heading.className='feature-group-title';heading.textContent=group;section.append(heading);
-  const grid=document.createElement('div');grid.className='feature-control-grid';
-  for(const f of features.filter(f=>f.group===group)){
-   const card=document.createElement('div');card.className='feature-control-card';card.dataset.controlFor=f.id;
-   const row=toggle(f.title,'enabled',f.id);const caption=row.firstElementChild;
-   const description=document.createElement('small');description.textContent=f.description;
-   if(f.requires){const req=document.createElement('small');req.className='feature-requirement';req.textContent='Requires '+titles[f.requires];caption.append(description,req)}else caption.append(description);
-   card.append(row);grid.append(card);
-  }
-  section.append(grid);
- }
- const heading=document.createElement('h4');heading.className='feature-group-title';heading.textContent='Startup';section.append(heading);
- const welcome=document.createElement('div');welcome.className='feature-control-card';const home=toggle('Home welcome screen','welcome','home');const desc=document.createElement('small');desc.textContent='Show the original welcome only when entering 8aPDF.';home.firstElementChild.append(desc);welcome.append(home);section.append(welcome);
- const status=document.createElement('p');status.id='featurePrefsStatus';status.setAttribute('role','status');section.append(status);
- panel.querySelector('.limited-setting-hero')?.after(section);
  function sync(){
   for(const input of section.querySelectorAll('[data-feature-preference]')){
    const id=input.dataset.featureId,kind=input.dataset.featurePreference;
@@ -139,5 +123,5 @@ function mount(){
  window.addEventListener('storage',e=>{if(e.key!==KEY)return;prefs=read('localStorage',KEY,{});normalize();renderVisibility();sync();stopDisabledMusic();const id=routeFeature(location.href);if(id&&!enabled(id))location.replace('/');document.dispatchEvent(new Event('8apdf:features-changed'))});
  sync();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else queueMicrotask(mount);
+mount();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
 })();
