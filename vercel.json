@@ -2,6 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/mocktest",
+      "destination": "/mocktest.html"
+    },
+    {
+      "source": "/mocktest/",
+      "destination": "/mocktest.html"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },
