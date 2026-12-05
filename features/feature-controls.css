@@ -45,3 +45,5 @@ html#limited-ui #featureWelcomeScreen{display:none!important;pointer-events:none
 html#limited-ui[data-motion="off"] .premium-switch-track,html#limited-ui[data-motion="off"] .premium-switch-track::after,html#limited-ui[data-ultra-low="on"] .premium-switch-track,html#limited-ui[data-ultra-low="on"] .premium-switch-track::after{transition:none!important}
 /* Collapse groups whose feature links are all disabled; CSS visibility stays synchronous. */
 html#limited-ui #studioSidebar .studio-nav-group:has(>.studio-side-link):not(.studio-subject-group):not(.studio-friends-group):not(.studio-music-group){min-width:0}
+
+html#limited-ui #settingsPanel .setting-foot{display:none!important}

@@ -45,7 +45,10 @@ function routeFeature(path){
 }
 const goFeature=go=>({home:null,library:'library',latest:'latest',announcements:'announcements',search:'search',saved:'saved',zip:'zip',timetable:'timetable',tasks:'tasks',about:'about',settings:'settings'})[go]||null;
 function renderVisibility(){
- root.dataset.disabledFeatures=features.filter(f=>!enabled(f.id)).map(f=>f.id).join(' ');
+ const disabled=features.filter(f=>!enabled(f.id));root.dataset.disabledFeatures=disabled.map(f=>f.id).join(' ');
+ const groupStyle=document.getElementById('8apdf-empty-feature-groups')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'8apdf-empty-feature-groups'}));
+ const selectors=disabled.map(f=>f.selector).join(',');
+ groupStyle.textContent=selectors?'html#limited-ui #studioSidebar .studio-nav-group:not(.studio-subject-group):not(:has(>.studio-side-link:not(:is('+selectors+')))){display:none!important}':'';
  if(!enabled('saved-ann')){const savedFilter=document.querySelector('#announcementFilters [data-cat="Saved"].active');if(savedFilter)document.querySelector('#announcementFilters [data-cat="All"]')?.click()}
  const nav=document.querySelector('.studio-mobile-nav');
  if(nav)nav.style.setProperty('--feature-nav-count',String(1+['library','search','announcements'].filter(enabled).length));
@@ -53,7 +56,6 @@ function renderVisibility(){
 const style=document.createElement('style');style.id='8apdf-feature-visibility';
 style.textContent=features.map(f=>'html#limited-ui#limited-ui[data-disabled-features~="'+f.id+'"] :is('+f.selector+'){display:none!important}').join('\n')+
  '\nhtml#limited-ui[data-disabled-features~="saved"] [data-feature-quick="saved"],html#limited-ui[data-disabled-features~="music"] [data-feature-quick="music"]{display:none!important}'+
- '\nhtml#limited-ui #studioSidebar .studio-nav-group:not(.studio-subject-group):not(:has(.studio-side-link:not([hidden]))){display:none!important}'+
  '\n@media(max-width:810px){html#limited-ui[data-ui-mode="studio"][data-tone="dark"][data-disabled-features] .studio-mobile-nav{grid-template-columns:repeat(var(--feature-nav-count,4),minmax(0,1fr))!important}}';
 document.head.append(style);renderVisibility();
 /* Feature navigation is immediate. Retain the public hook for older callers. */
