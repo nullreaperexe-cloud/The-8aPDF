@@ -19,7 +19,7 @@
   })().catch(e=>{loading=null;throw e});
   return loading;
  }
- async function open(){
+ async function open(){if(window.__8apdfFeatures?.enter('music')===false)return;
   try{const addon=await ensure();window.__8apdfDriveMusic?.open?.();addon.attach();}
   catch(e){console.error('Music library could not load',e);alert('Music Library is unavailable. Refresh and try again.')}
  }
