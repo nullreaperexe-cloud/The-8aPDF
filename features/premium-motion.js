@@ -6,7 +6,7 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 let preferenceRoot=root;
 try{if(parent!==window&&parent.document?.documentElement)preferenceRoot=parent.document.documentElement}catch{}
 const catalogue='#pdfGrid>.pdf-card,#announcementGrid>.notice-card';
-const surfaces=catalogue+',.feature,.widget,.experience-tile,.planner-task,.todo-section,.limited-setting-section,.limited-tool .explorer-card,.limited-tool .calendar-date,.limited-tool .calendar-summary,.limited-tool .calendar-selection,.ap-about .grid article';
+const surfaces=catalogue+',.feature,.widget,.experience-tile,.planner-task,.todo-section,.limited-tool .explorer-card,.limited-tool .calendar-date,.limited-tool .calendar-summary,.limited-tool .calendar-selection,.ap-about .grid article';
 let active=null,bounds=null,point=null,frame=0;
 const disabled=()=>reduced.matches||preferenceRoot.dataset.motion==='off'||preferenceRoot.dataset.ultraLow==='on';
 function settle(){

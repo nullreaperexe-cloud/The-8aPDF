@@ -171,6 +171,24 @@ const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue
  await page.waitForFunction(()=>{const el=document.querySelector('#announcementGrid .notice-card');return el.classList.contains('ap-motion-hover')&&new DOMMatrixReadOnly(getComputedStyle(el).transform).m42<-4.5});
  await page.mouse.move(1,1);
  await page.waitForFunction(()=>!document.querySelector('#announcementGrid .notice-card').classList.contains('ap-motion-hover'));
+ // Settings should be opaque, stationary and independently scrollable.
+ await page.evaluate(()=>document.getElementById('settingsBtn').click());
+ await page.waitForFunction(()=>document.getElementById('settingsPanel').classList.contains('open'));
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:850});
+  const metrics=await page.evaluate(()=>{
+   const panel=document.getElementById('settingsPanel'),body=panel.querySelector('.setting-body'),main=panel.querySelector('.setting-page-main'),row=panel.querySelector('.limited-setting-row');
+   const t=row.querySelector('span'),control=row.querySelector('input'),tr=t.getBoundingClientRect(),cr=control.getBoundingClientRect();
+   return {background:getComputedStyle(panel).backgroundColor,outer:getComputedStyle(panel).overflowY,main:getComputedStyle(main).overflowY,scroll:getComputedStyle(body).overflowY,doc:getComputedStyle(document.documentElement).overflowY,textRight:tr.right,controlLeft:cr.left,bodyWidth:body.clientWidth,bodyScroll:body.scrollWidth,scrollable:body.scrollHeight>body.clientHeight};
+  });
+  assert.equal(metrics.background,'rgb(8, 8, 9)');
+  assert.equal(metrics.outer,'hidden');assert.equal(metrics.main,'hidden');assert.equal(metrics.scroll,'auto');assert.equal(metrics.doc,'hidden');
+  assert(metrics.textRight<=metrics.controlLeft+1&&metrics.bodyScroll<=metrics.bodyWidth+1,'Settings overlap at '+width+': '+JSON.stringify(metrics));
+  assert(metrics.scrollable,'Settings content can scroll at '+width);
+  console.log('PASS settings reading layout at '+width+'px');
+ }
+ await page.evaluate(()=>document.getElementById('closeSettings').click());
+ await page.waitForFunction(()=>!document.getElementById('settingsPanel').classList.contains('open'));
  await ctx.close();
- console.log('PASS catalogue, responsive layout, sidebar, latest blue highlight and actual 3D lift on PDF and announcements');
+ console.log('PASS catalogue, responsive layout, sidebar, latest blue highlight, 3D lift and settings');
 }finally{await browser.close();await new Promise(done=>server.close(done))}

@@ -55,3 +55,174 @@ html#limited-ui .limited-setting-status{color:#93c5fd;font-size:12px;min-height:
 @media(max-width:760px){html#limited-ui #pdfAiLayer .study-chat-modes{width:calc(100% - 16px)}html#limited-ui #pdfAiLayer .study-chat-modes button{padding:9px 5px!important;font-size:11px!important}html#limited-ui #settingsPanel .setting-body{padding:16px!important}html#limited-ui #settingsPanel .setting-nav{display:none!important}html#limited-ui .limited-setting-section{padding:15px}}
 
 html#limited-ui[data-limited-speed="normal"][data-limited-motion="on"] .limited-reveal{animation-duration:.45s!important}html#limited-ui[data-limited-speed="normal"][data-limited-motion="on"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).limited-reveal{transition-duration:.38s,.38s,.38s,.26s,.26s,.32s,.30s!important}
+
+/* Settings is a self-contained reading surface, not a translucent overlay
+   on top of the home page. Only its content area scrolls. */
+html#limited-ui:has(#settingsPanel.open),
+html#limited-ui:has(#settingsPanel.open) body {
+  overflow: hidden !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #settingsPanel.settings {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  background: #080809 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  border-radius: 0 !important;
+  grid-template-columns: 258px minmax(0,1fr) !important;
+  grid-template-rows: minmax(0,1fr) !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #settingsPanel.settings.open {
+  opacity: 1 !important;
+  transform: none !important;
+}
+html#limited-ui #settingsPanel > .limited-overlay-aura {
+  position: absolute !important;
+  inset: 0 !important;
+  opacity: .32 !important;
+  z-index: 0 !important;
+  filter: hue-rotate(90deg) !important;
+}
+html#limited-ui #settingsPanel .setting-nav {
+  background: #0c0c0e !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: hidden !important;
+  min-height: 0;
+}
+html#limited-ui #settingsPanel .setting-nav-caption { display: none !important; }
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #settingsPanel .setting-page-main {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+html#limited-ui #settingsPanel .setting-heading {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  padding: 24px clamp(20px,4vw,52px) !important;
+  background: #0c0c0ef2 !important;
+  gap: 16px;
+}
+html#limited-ui #settingsPanel .settings-page-title { min-width: 0; }
+html#limited-ui #settingsPanel #settingsPageTitle {
+  display: block !important;
+  font-size: clamp(28px,3vw,42px) !important;
+  line-height: 1.16 !important;
+  letter-spacing: -.045em !important;
+}
+html#limited-ui #settingsPanel #settingsPageSubtitle { line-height: 1.5 !important; margin: 8px 0 0 !important; }
+html#limited-ui #settingsPanel #closeSettings { flex: 0 0 40px; min-width: 40px; min-height: 40px; }
+html#limited-ui #settingsPanel .setting-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  padding: 28px clamp(20px,4vw,52px) 48px !important;
+  background: transparent !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #45454b transparent;
+}
+html#limited-ui #settingsPanel #limitedSettings {
+  width: 100%;
+  max-width: 900px;
+  min-width: 0;
+  gap: 20px;
+}
+html#limited-ui #settingsPanel .limited-setting-hero {
+  padding: 8px 0 12px;
+  min-width: 0;
+}
+html#limited-ui #settingsPanel .limited-setting-hero > small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .12em !important;
+}
+html#limited-ui #settingsPanel .limited-setting-hero h2 {
+  font-size: clamp(30px,4vw,48px);
+  line-height: 1.18;
+  letter-spacing: -.045em;
+  margin: 12px 0;
+  overflow-wrap: break-word;
+}
+html#limited-ui #settingsPanel .limited-setting-hero p {
+  color: #b6b6bd;
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+}
+html#limited-ui #settingsPanel .limited-setting-section,
+html#limited-ui #settingsPanel .limited-setting-section.ap-motion-hover {
+  min-width: 0;
+  background: #111114 !important;
+  border: 1px solid #ffffff20 !important;
+  padding: 22px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+}
+html#limited-ui #settingsPanel .limited-setting-section h3 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0 0 8px;
+}
+html#limited-ui #settingsPanel .limited-setting-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 17px 0;
+  min-width: 0;
+}
+html#limited-ui #settingsPanel .limited-setting-row > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+html#limited-ui #settingsPanel .limited-setting-row strong {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+html#limited-ui #settingsPanel .limited-setting-row small {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b1b1ba;
+  margin: 4px 0 0;
+}
+html#limited-ui #settingsPanel .limited-setting-row input[type=range] {
+  width: clamp(80px,16vw,150px);
+  max-width: 100%;
+}
+html#limited-ui #settingsPanel .limited-setting-row button { min-height: 40px; }
+@media(max-width:760px) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #settingsPanel.settings {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html#limited-ui #settingsPanel .setting-nav { display: none !important; }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #settingsPanel .setting-page-main {
+    flex: 1 1 0 !important;
+    width: 100%;
+  }
+  html#limited-ui #settingsPanel .setting-heading { padding: 16px !important; }
+  html#limited-ui #settingsPanel .setting-body { padding: 18px 14px 36px !important; }
+  html#limited-ui #settingsPanel .limited-setting-section,
+  html#limited-ui #settingsPanel .limited-setting-section.ap-motion-hover { padding: 16px !important; }
+  html#limited-ui #settingsPanel .limited-setting-row { gap: 12px; padding: 15px 0; }
+}
