@@ -10,6 +10,12 @@ on:
       - 'features/limited-ui.css'
       - 'features/limited-workspace.css'
       - 'crimson-v6-motion.js'
+      - 'features/premium-motion.js'
+      - 'features/premium-motion.css'
+      - 'pdf-explorer.html'
+      - 'school-calendar.html'
+      - 'chat-frame.html'
+      - 'about.html'
       - 'crimson-v8-overview.js'
       - 'tests/compact-study-ui-browser.mjs'
       - '.github/workflows/compact-study-ui-check.yml'
@@ -25,7 +31,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: node --check features/app-core.js && node --check crimson-v6-motion.js && node --check crimson-v8-overview.js && node --check tests/compact-study-ui-browser.mjs
+      - run: node --check features/app-core.js && node --check crimson-v6-motion.js && node --check features/premium-motion.js && node --check crimson-v8-overview.js && node --check tests/compact-study-ui-browser.mjs
       - run: node tests/catalogue-ui.test.cjs
       - run: npx playwright install --with-deps chromium
       - run: node tests/compact-study-ui-browser.mjs

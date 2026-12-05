@@ -140,10 +140,26 @@ try {
  await card.hover({position:{x:40,y:40}});
  await page.waitForFunction(()=>!!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('#pdfGrid .pdf-card')).transform.startsWith('matrix3d'));
- const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue('--crimson-rotate-y'))));
+ await page.waitForFunction(()=>{
+ const el=document.querySelector('#pdfGrid .pdf-card');const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
+ return el.classList.contains('ap-motion-hover')&&m.m42<-4.5&&Math.abs(m.m13)>.005;
+});
+const tilt=await card.evaluate(el=>Math.abs(parseFloat(el.style.getPropertyValue('--crimson-rotate-y'))));
  assert(tilt>0&&tilt<=2.5,'Subtle bounded tilt');
  await page.mouse.move(1,1);
  await page.waitForFunction(()=>!document.querySelector('#pdfGrid .pdf-card')?.style.getPropertyValue('--crimson-rotate-y'));
+ await page.waitForFunction(()=>{
+ const el=document.querySelector('#pdfGrid .pdf-card');const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
+ return Math.abs(m.m42)<.2&&!el.classList.contains('ap-motion-hover');
+ });
+ assert.equal(await card.evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(49, 91, 152)','Latest PDF blue outline at rest');
+ assert(await card.evaluate(el=>getComputedStyle(el).backgroundImage.includes('46, 99, 185')),'Latest PDF blue gradient at rest');
+ await nav(page,'announcements');await waitCards(page,'#announcementGrid .notice-card',9);
+ const notice=page.locator('#announcementGrid .notice-card').first();
+ await notice.scrollIntoViewIfNeeded();await notice.hover({position:{x:30,y:30}});
+ await page.waitForFunction(()=>{const el=document.querySelector('#announcementGrid .notice-card');return el.classList.contains('ap-motion-hover')&&new DOMMatrixReadOnly(getComputedStyle(el).transform).m42<-4.5});
+ await page.mouse.move(1,1);
+ await page.waitForFunction(()=>!document.querySelector('#announcementGrid .notice-card').classList.contains('ap-motion-hover'));
  await ctx.close();
- console.log('PASS stats, search, PDF action delegation, keyboard, sidebar branding and bounded hover tilt');
+ console.log('PASS catalogue, responsive layout, sidebar, latest blue highlight and actual 3D lift on PDF and announcements');
 }finally{await browser.close();await new Promise(done=>server.close(done))}

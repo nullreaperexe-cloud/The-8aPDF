@@ -182,32 +182,3 @@ html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #studioSidebar .studio-
 @media (max-width: 810px) {
   html#limited-ui[data-ui-mode="studio"][data-tone="dark"] .limited-nav { justify-content: space-between !important; }
 }
-/* Keep the gradient image identical at rest and hover so it never snaps between backgrounds. */
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) {
-  will-change: auto !important;
-  background: radial-gradient(circle at 50% -20%,rgba(59,130,246,.045),transparent 70%),#ffffff0d !important;
-}
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest {
-  background: radial-gradient(circle at 50% -20%,rgba(59,130,246,.15),transparent 70%),#ffffff0d !important;
-}
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover {
-  background: radial-gradient(circle at 50% -20%,rgba(59,130,246,.045),transparent 70%),#ffffff12 !important;
-  border-color: #3b82f64d !important;
-  box-shadow: 0 10px 28px #0005, 0 0 0 1px #3b82f619 !important;
-  transform: none !important;
-}
-html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest:hover {
-  background: radial-gradient(circle at 50% -20%,rgba(59,130,246,.15),transparent 70%),#ffffff12 !important;
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html#limited-ui[data-ui-mode="studio"][data-tone="dark"]:not([data-motion="off"]):not([data-ultra-low="on"]) :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) {
-    transform: perspective(1200px) translateY(0px) rotateX(0deg) rotateY(0deg) !important;
-  }
-  html#limited-ui[data-ui-mode="studio"][data-tone="dark"]:not([data-motion="off"]):not([data-ultra-low="on"]) :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover {
-    transform: perspective(1200px) translateY(-4px) rotateX(var(--crimson-rotate-x,0deg)) rotateY(var(--crimson-rotate-y,0deg)) !important;
-    will-change: transform;
-  }
-}
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):hover { transform: none !important; }
-}
