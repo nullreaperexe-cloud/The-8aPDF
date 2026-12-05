@@ -10,11 +10,11 @@ const features=[
  ['saved','Saved PDFs','Bookmark and reopen your saved materials.','[data-go="saved"],[data-bookmark],[data-limited-setting="saved"]','Study','library'],
  ['download','PDF Downloads','Download individual PDF files.','[data-pdf="download"]','Study','library'],
  ['shortlinks','Sharing & Short Links','Share PDFs and manage your short links.','[data-pdf="share"],#studioShortLinksLink,#studioMoreLinks,#studioPreviewLinks,#myShortLinks,a[href="#myShortLinks"]','Study'],
- ['explorer','PDF Explorer','Explore PDFs in the dedicated workspace.','#pdfExplorerLink,[data-open-pdf-explorer],a[href^="/pdf-explorer"]','Study'],
+ ['explorer','PDF Explorer','Explore PDFs in the dedicated workspace.','#pdfExplorerLink,[data-open-pdf-explorer],a[href^="/pdf-explorer"],[data-feature-route="explorer"]','Study'],
  ['zip','ZIP Export','Download a collection of PDFs together.','[data-go="zip"],[data-ws-action="zip"],#zipExport','Study','explorer'],
- ['tests','Tests','Find and prepare for school tests.','#testsLink,[data-limited-tests],a[href="/tests"]','Planning'],
+ ['tests','Tests','Find and prepare for school tests.','#testsLink,[data-limited-tests],a[href="/tests"],[data-feature-route="tests"]','Planning'],
  ['timetable','Timetable','View your school timetable.','[data-go="timetable"],#todayList','Planning'],
- ['calendar','School Calendar','See school dates and events.','#schoolCalendarLink,a[href="/school-calendar"]','Planning'],
+ ['calendar','School Calendar','See school dates and events.','#schoolCalendarLink,a[href="/school-calendar"],[data-feature-route="calendar"]','Planning'],
  ['tasks','Auto To-Do','Organize school work and tasks.','[data-go="tasks"],[data-ws-action="todo"],#newSchoolPlanner','Planning'],
  ['ai','AI PDF Finder','Open the AI workspace and find PDFs.','#studioAssistantLink,#studioMoreAssistant,[data-limited-click="studioAssistantLink"],a[href="/chatbot"]','AI & extras'],
  ['ai-chat','AI Chat','Chat with the AI in your study workspace.','[data-feature-mode="chat"]','AI & extras','ai'],
@@ -45,7 +45,7 @@ function renderVisibility(){
  if(nav)nav.style.setProperty('--feature-nav-count',String(1+['library','search','announcements'].filter(enabled).length));
 }
 const style=document.createElement('style');style.id='8apdf-feature-visibility';
-style.textContent=features.map(f=>'html#limited-ui[data-disabled-features~="'+f.id+'"] :is('+f.selector+'){display:none!important}').join('\n')+
+style.textContent=features.map(f=>'html#limited-ui#limited-ui[data-disabled-features~="'+f.id+'"] :is('+f.selector+'){display:none!important}').join('\n')+
  '\nhtml#limited-ui[data-disabled-features~="saved"] [data-feature-quick="saved"],html#limited-ui[data-disabled-features~="music"] [data-feature-quick="music"]{display:none!important}'+
  '\n@media(max-width:810px){html#limited-ui[data-ui-mode="studio"][data-tone="dark"][data-disabled-features] .studio-mobile-nav{grid-template-columns:repeat(var(--feature-nav-count,4),minmax(0,1fr))!important}}';
 document.head.append(style);renderVisibility();
@@ -53,7 +53,7 @@ let splash,timer=0,endTimer=0,pending=null;
 function closeSplash(){clearTimeout(timer);clearTimeout(endTimer);if(splash){splash.classList.remove('feature-welcome-visible','feature-welcome-exit');splash.hidden=true}}
 function showWelcome(id){
  if(!id||id==='home'||!titles[id]||!enabled(id)||prefs.welcome[id]===false||seen.has(id))return;
- if(window.__8apdfOrbitalWelcomeActive||window.__8apdfNeedsOrbitalName&&!$('nameModal')?.classList.contains('orbital-exit')){pending=id;return}
+ if(window.__8apdfOrbitalWelcomeActive||$('nameModal')?.classList.contains('show')){pending=id;return}
  if(root.dataset.motion==='off'||root.dataset.ultraLow==='on'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  if(!splash){splash=document.createElement('div');splash.id='featureWelcomeScreen';splash.hidden=true;splash.setAttribute('role','status');splash.setAttribute('aria-live','polite');splash.innerHTML='<div class="feature-welcome-orbit" aria-hidden="true"></div><div class="feature-welcome-copy"><small>8aPDF / YOUR STUDY SPACE</small><h2></h2><p></p><span class="feature-welcome-progress" aria-hidden="true"></span></div>';document.body.append(splash);splash.addEventListener('click',closeSplash)}
  closeSplash();seen.add(id);try{sessionStorage.setItem(SEEN,JSON.stringify([...seen]))}catch{}
@@ -70,6 +70,7 @@ function checkRoute(){const id=routeFeature(location.href);if(id&&!enabled(id)){
 const initial=checkRoute();
 window.addEventListener('popstate',()=>{closeSplash();const id=checkRoute();if(id)showWelcome(id)});
 function featureForClick(target){
+ const route=target.closest('[data-feature-route]');if(route)return route.dataset.featureRoute;
  const action=target.closest('[data-feature-mode]');if(action)return action.dataset.featureMode==='chat'?'ai-chat':action.dataset.featureMode==='study'?'solver':'ai';
  const go=target.closest('[data-go]');if(go)return goFeature(go.dataset.go);
  const link=target.closest('a[href]');if(link){try{const url=new URL(link.href,location.href);if(url.origin===location.origin){const id=routeFeature(url.href);if(id)return id}}catch{}}
