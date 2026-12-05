@@ -11,5 +11,15 @@ html#limited-ui #dmWorkspace .dm-search{background:#ffffff0b!important}
 html#limited-ui #dmDock{background:#101010e8!important;border:1px solid #ffffff26!important;border-radius:18px!important;backdrop-filter:blur(22px)!important;box-shadow:0 12px 40px #0008!important}
 html#limited-ui #dmDock .dm-main-play{background:#fff!important;color:#000!important;border-color:white!important}
 html#limited-ui #dmDock input{accent-color:#60a5fa!important}
-html#limited-ui #dmWorkspace .dm-body{padding-bottom:105px}
-@media(max-width:660px){html#limited-ui #dmWorkspace .dm-head{padding:17px 14px}html#limited-ui #dmWorkspace .dm-body{padding-bottom:140px}}
+/* No dock = no reserved footer. Reserve only the actual player footprint. */
+html#limited-ui:has(body.dm-open),html#limited-ui body.dm-open{overflow:hidden!important;overscroll-behavior:none}
+html#limited-ui #dmWorkspace{box-sizing:border-box;min-height:0!important;max-height:100dvh!important}
+html#limited-ui #dmWorkspace .dm-body{flex:1 1 0%;min-height:0;min-width:0;align-items:stretch;padding-bottom:0!important;box-sizing:border-box;overflow:hidden}
+html#limited-ui #dmWorkspace :is(.dm-main,.dm-side,.dm-queue-panel){min-height:0}
+html#limited-ui #dmWorkspace :is(.dm-list,.dm-queue){flex:1 1 0%;min-height:0;overscroll-behavior-y:contain}
+html#limited-ui body.dm-open.dm-has-player #dmWorkspace .dm-body{padding-bottom:111px!important}
+@media(max-width:660px){
+ html#limited-ui #dmWorkspace .dm-head{padding:17px 14px}
+ html#limited-ui #dmWorkspace .dm-body{padding-bottom:env(safe-area-inset-bottom,0px)!important}
+ html#limited-ui body.dm-open.dm-has-player #dmWorkspace .dm-body{padding-bottom:calc(83px + env(safe-area-inset-bottom,0px))!important}
+}

@@ -5,7 +5,7 @@
  function style(name){
   return new Promise(resolve=>{
    const link=document.createElement('link');link.rel='stylesheet';
-   link.href='/music-library/'+name+'?v=limited4';
+   link.href='/music-library/'+name+'?v=music-fullheight-20261205';
    link.onload=resolve;link.onerror=resolve;document.head.append(link);
   });
  }
