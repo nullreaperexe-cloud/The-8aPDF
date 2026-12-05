@@ -1,0 +1,149 @@
+/* Scoped presentation repairs. Do not change card loading, reveal, theme or routing. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-stat {
+  min-height: 86px !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-text {
+  display: grid !important;
+  grid-template-rows: minmax(40px, auto) auto;
+  align-items: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  flex: 1 1 0;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-count {
+  line-height: 1.15 !important;
+  overflow-wrap: anywhere;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-count[data-stat-muted="true"] {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  color: #a3a3a3 !important;
+  line-height: 1.3 !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary #crimsonStatNextDay:not([data-stat-muted]) {
+  font-size: 19px !important;
+  letter-spacing: -.035em !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-label {
+  overflow-wrap: anywhere;
+}
+
+/* Existing data-pdf delegation remains untouched. */
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card {
+  padding: 18px !important;
+  min-height: 0 !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .description {
+  min-height: 38px !important;
+  margin-bottom: 10px !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .meta-line {
+  padding-top: 10px !important;
+  padding-bottom: 8px !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin-top: 4px !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .action {
+  min-width: 0 !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .action.pdf-compact-utility {
+  grid-column: auto !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  padding: 0 !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions [data-pdf="share"] { justify-self: end; }
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions [data-pdf="summary"] { justify-self: start; }
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .pdf-compact-utility svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .action:focus-visible,
+html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm .search-submit:focus-visible {
+  outline: 2px solid #93c5fd !important;
+  outline-offset: -3px !important;
+}
+@media (min-width: 1250px) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 42px 42px !important;
+  }
+}
+@media (max-width: 810px) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-stat {
+    padding: 8px !important;
+    gap: 8px !important;
+  }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card {
+    padding: 16px !important;
+  }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm.big-search {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 540px !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+    padding: 6px 7px 6px 11px !important;
+  }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm > svg {
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+  }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchInput {
+    box-sizing: border-box !important;
+    flex: 1 1 0% !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    padding-inline: 0 !important;
+    font-size: 13px !important;
+  }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm .shortcut { display: none !important; }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm .search-submit {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+  }
+}
+@media (max-width: 360px) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-icon {
+    flex-basis: 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+  }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-stat {
+    gap: 6px !important;
+    padding: 7px !important;
+  }
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-count[data-stat-muted="true"] {
+    font-size: 12px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #pdfGrid > .pdf-card .card-actions .action,
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #home #searchForm,
+  html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #crimsonLiveSummary .crimson-live-stat {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}

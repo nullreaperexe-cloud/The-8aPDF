@@ -981,6 +981,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
 <link rel="stylesheet" href="/features/limited-workspace.css?v=6-mobile-fast">
 <link rel="stylesheet" href="/features/ai/composer-polish.css?v=1">
+<link rel="stylesheet" href="/features/compact-study-ui.css?v=20261205-1">
 </head>
 <body><div id="crimsonSky" aria-hidden="true"><i class="crimson-grid"></i><i class="crimson-orb"></i><i class="crimson-star"></i><i class="crimson-star two"></i></div><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
 <div class="welcome-content">
@@ -1107,8 +1108,8 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <section class="shell crimson-live-summary" id="crimsonLiveSummary" aria-label="Live study overview">
 <button type="button" class="crimson-live-stat" data-go="library" aria-label="Browse all study PDFs"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-file"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatPdfs" class="crimson-live-count">—</strong><span class="crimson-live-label">Total PDFs</span></span></button>
 <button type="button" class="crimson-live-stat" data-go="announcements" aria-label="Browse all teacher announcements"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-megaphone"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatAnnouncements" class="crimson-live-count">—</strong><span class="crimson-live-label">Announcements</span></span></button>
-<button type="button" class="crimson-live-stat" data-go="tasks" aria-label="View upcoming school tests"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatTests" class="crimson-live-count">—</strong><span class="crimson-live-label">Upcoming Tests</span></span></button>
-<button type="button" class="crimson-live-stat" data-go="timetable" aria-label="Open next school day timetable"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatNextDay" class="crimson-live-count">—</strong><span class="crimson-live-label">Timetable</span></span></button>
+<button type="button" class="crimson-live-stat" data-go="tasks" aria-label="View upcoming school tests"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatTests" class="crimson-live-count" data-stat-muted="true">Checking tests…</strong><span class="crimson-live-label">Upcoming Tests</span></span></button>
+<button type="button" class="crimson-live-stat" data-go="timetable" aria-label="Open next school day timetable"><span class="crimson-live-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="crimson-live-text"><strong id="crimsonStatNextDay" class="crimson-live-count" data-stat-muted="true">Not published yet</strong><span class="crimson-live-label">Timetable</span></span></button>
 </section>
 <section class="experience-hub shell" id="experienceHub" aria-label="Study experience hub">
  <div class="experience-heading"><div><span class="heading-kicker">YOUR PERSONAL STUDY SPACE</span><h2>Study smarter, stay in flow.</h2><p>Focus sessions, daily goals and quick access to your materials. Saved only on this device.</p></div><button type="button" class="experience-button experience-main-action" id="openFocusStudio">⏱ Open Focus Studio</button></div>
@@ -1252,7 +1253,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 <script defer src="/features/ultra-low-mode.js?v=default-off-20261030"></script>
 <script defer src="/shared/title-clarity.js?v=20261101-complete-v1"></script>
 <script defer src="/features/catalogue-ui.js?v=20261204"></script>
-<script defer src="/features/app-core.js?v=theme-lock-20261204-modular1"></script>
+<script defer src="/features/app-core.js?v=compact-actions-20261205"></script>
 
 <script id="8apdf-experience-script" defer src="/features/study-experience.js?v=limited4"></script>
 <script id="8apdf-studio-ui-controller" defer src="/features/studio-controls.js?v=limited4"></script>
@@ -1363,7 +1364,7 @@ html[data-ap-boot] body,html[data-ap-boot] main,html[data-ap-boot] #studioSideba
 
 
 
-<script defer src="/crimson-v6-motion.js?v=stable-refresh-20261204"></script><script defer src="/crimson-v8-overview.js?v=red-nextday-20261116"></script>
+<script defer src="/crimson-v6-motion.js?v=stable-refresh-20261204"></script><script defer src="/crimson-v8-overview.js?v=live-status-20261205"></script>
 
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
 <script defer src="/features/limited-ui.js?v=7-modular"></script>
