@@ -712,7 +712,7 @@ async function refreshSupabaseMaterials(){
    .sort(comparePdfDates);
   state.live=true;state.error=false;
   offline?.write('materials',state.materials).catch(()=>{});
-  offline?.syncPdfs(state.materials,state.saved).catch(()=>{});
+  offline?.syncPdfs(catalogue.unique(state.materials.slice().sort(comparePdfDates))).catch(()=>{});
   try{localStorage.setItem('8a_cache_pdfs',JSON.stringify(state.materials.slice(0,150)))}catch{}
   $('#previewRibbon').classList.remove('show');
   if(welcomeBlocksCatalogPaint())pendingFirstPdfRender=true;else renderMaterials();
