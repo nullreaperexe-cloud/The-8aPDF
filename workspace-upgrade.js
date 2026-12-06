@@ -27,7 +27,7 @@ function show(title,html){lastFocus=document.activeElement;if(!modal){modal=docu
 function close(){if(!modal||modal.hidden)return;modal.hidden=true;modalBody.replaceChildren();document.body.classList.remove('no-scroll');latestSummaryController?.abort();lastFocus?.focus?.({preventScroll:true})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&!modal.hidden){e.preventDefault();close()}});
 const appearanceKey='8apdf_appearance_v1';
-let appearance='dark';try{const v=localStorage.getItem(appearanceKey);if(['light','dark','system'].includes(v))appearance=v}catch{}
+let appearance='system';try{const v=localStorage.getItem(appearanceKey);if(['light','dark','system'].includes(v))appearance=v}catch{}
 function workspaceTheme(){return appearance==='light'||(appearance==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'pure-black'}
 function syncAppearanceControl(){const el=$('apAppearanceSelect');if(el&&el.value!==appearance)el.value=appearance}
 window.__8apdfThemePreference=workspaceTheme;
