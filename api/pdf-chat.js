@@ -5,9 +5,10 @@ const VISION='@cf/qwen/qwen3.8-27b', hits=new Map();
 const clean=(v,n=500)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 const configured=()=>!!(process.env.CLOUDFLARE_API_TOKEN&&process.env.CLOUDFLARE_ACCOUNT_ID);
 function json(res,status,data){res.setHeader('Cache-Control','no-store');return res.status(status).json(data);}
+function dateText(v){if(typeof v==='string')return clean(v,80);if(v&&typeof v.seconds==='number')return new Date(v.seconds*1000).toISOString();return '';}
 function record(d,type){
  const id=clean(d.id,200),title=clean(d.title,220);if(!id||!title||d.published===false)return null;
- return {id,type,title,subject:clean(d.subject,100),chapter:clean(d.chapter,80),term:clean(d.term,30),category:clean(d.category,80),description:clean(d.description,1000),message:clean(d.originalMessage||d.original_message||d.fullMessage||d.message,1800),eventDate:clean(d.eventDate||d.raw?.eventDate,80),messageDate:clean(d.messageDate||d.message_date||d.created_at,80),date:clean(d.date_iso||d.source_date,80)};
+ return {id,type,title,subject:clean(d.subject,100),chapter:clean(d.chapter,80),term:clean(d.term,30),category:clean(d.category,80),description:clean(d.description,1000),message:clean(d.originalMessage||d.original_message||d.fullMessage||d.message,1800),eventDate:dateText(d.eventDate||d.raw?.eventDate),messageDate:dateText(d.messageDate||d.message_date||d.created_at),date:clean(d.date_iso||d.source_date,80)};
 }
 export function batches(sources,max=85000){
  const out=[];let group=[],size=2;
@@ -42,6 +43,6 @@ export default async function handler(req,res){
   const model=images.length?VISION:MODEL;
   const result=verified(await ask([{role:'system',content:SYSTEM},...history,{role:'user',content:images.length?[{type:'text',text:context},...images.map(url=>({type:'image_url',image_url:{url}}))]:context}],model,signal),candidates);
   if(!result.answer)throw Error('Invalid AI answer');
-  return json(res,200,{...result,model,scanned:sources.length});
+  return json(res,200,{...result,model,scanned:sources.length,sources:candidates.filter(s=>(s.type==='pdf'?result.ids:result.announcementIds).includes(s.id))});
  }catch(e){return json(res,e.status||502,{error:e.status===429?'Cloudflare quota reached. Try again shortly.':'AI or complete library scan unavailable. Please retry; no partial scan is presented as complete.'})}
 }

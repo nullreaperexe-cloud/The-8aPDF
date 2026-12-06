@@ -6,3 +6,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.equal(MODEL,'@cf/openai/gpt-oss-120b');const old=process.env.CLOUDFLARE_API_TOKEN;delete process.env.CLOUDFLARE_API_TOKEN;let value;const res={setHeader(){return this},status(){return this},json(o){value=o;return this}};await handler({method:'GET'},res);assert.equal(value.aiConfigured,false);if(old)process.env.CLOUDFLARE_API_TOKEN=old;
  assert(!fs.readFileSync('api/pdf-chat.js','utf8').includes('api.groq.com'));console.log('PASS complete batching, verified IDs and configuration');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+assert(!fs.readFileSync('features/study-chat.js','utf8').includes("mode==='finder'"));
