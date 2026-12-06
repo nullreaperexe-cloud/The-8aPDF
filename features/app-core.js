@@ -167,11 +167,11 @@ function effectiveTheme(override=window.__8apdfThemePreference?.()){
  return override==='light'||override==='pure-black'?allThemes.find(t=>t.id===override):selectedTheme();
 }
 function applySitePalette(override=window.__8apdfThemePreference?.()){
- const t=effectiveTheme('pure-black'),root=document.documentElement;
+ const t=effectiveTheme(override),root=document.documentElement;
  if(root.dataset.theme!==t.id)root.dataset.theme=t.id;if(root.dataset.tone!==t.tone)root.dataset.tone=t.tone;if(root.style.colorScheme!==t.tone)root.style.colorScheme=t.tone;
  const values=paletteFor(t);
  paletteVars.forEach(key=>{if(root.style.getPropertyValue(key)!==values[key])root.style.setProperty(key,values[key])});
- const canvas='#000000';
+ const canvas=t.tone==='light'?'#f6f8fc':'#000000';
  if(root.style.backgroundColor!==canvas)root.style.backgroundColor=canvas;
  const meta=document.querySelector('meta[name="theme-color"]');if(meta&&meta.content!==canvas)meta.content=canvas;
  const label=$('#selectedThemeName');if(label&&label.textContent!==t.name)label.textContent=t.name;

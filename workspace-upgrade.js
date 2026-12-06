@@ -8,7 +8,7 @@ const put=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj))}catch{}}
 const bridge=()=>window.__8apdfStudyBridge;
 const prefKey='8apdf_ws_v4_preferences';const taskKey='8apdf_ws_v4_task_done';const customKey='8apdf_ws_v4_custom_tasks';
 const def={theme:'pure-black',boost:false,w:{timetable:false,teachers:false,recents:false,notes:false,planner:false,autoTodo:false,focus:false}};
-let pref={...def,...get(prefKey,{}),theme:'pure-black',w:{...def.w}};
+let pref={...def,...get(prefKey,{}),w:{...def.w}};
 // One-time UI migration PER DEVICE: start every existing/new account with widgets disabled.
 // Never clear the user's music, names, saved PDFs, chats, or other preferences.
 const WIDGETS_V8_RESET='8apdf_crimson_widgets_start_off_20261115';
@@ -26,26 +26,25 @@ function cacheStatus(){return !!bridge()?.isLive?.()}
 function show(title,html){lastFocus=document.activeElement;if(!modal){modal=document.createElement('div');modal.className='ws-overlay';modal.hidden=true;modal.innerHTML='<section class="ws-dialog" role="dialog" aria-modal="true" aria-labelledby="wsDialogTitle"><div class="ws-dialog-head"><h2 id="wsDialogTitle"></h2><button type="button" id="wsClose" aria-label="Close">✕</button></div><div id="wsDialogBody"></div></section>';document.body.append(modal);modal.addEventListener('click',e=>{if(e.target===modal)close()});$('wsClose').addEventListener('click',close);modalBody=$('wsDialogBody')};$('wsDialogTitle').textContent=title;modalBody.innerHTML=html;modal.hidden=false;document.body.classList.add('no-scroll');$('wsClose').focus({preventScroll:true});return modalBody}
 function close(){if(!modal||modal.hidden)return;modal.hidden=true;modalBody.replaceChildren();document.body.classList.remove('no-scroll');latestSummaryController?.abort();lastFocus?.focus?.({preventScroll:true})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&!modal.hidden){e.preventDefault();close()}});
-function workspaceTheme(){return 'pure-black'}
+const appearanceKey='8apdf_appearance_v1';
+let appearance='dark';try{const v=localStorage.getItem(appearanceKey);if(['light','dark','system'].includes(v))appearance=v}catch{}
+function workspaceTheme(){return appearance==='light'||(appearance==='system'&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'pure-black'}
+function syncAppearanceControl(){const el=$('apAppearanceSelect');if(el&&el.value!==appearance)el.value=appearance}
 window.__8apdfThemePreference=workspaceTheme;
 function syncDeviceTheme(){
  if(!STUDIO())return;
- const root=document.documentElement,value=workspaceTheme();
+ const root=document.documentElement,value=workspaceTheme();syncAppearanceControl();
  // The same palette engine owns theme, tone, canvas, color-scheme and theme-color.
  if(typeof window.__8apdfApplyEffectiveTheme==='function')window.__8apdfApplyEffectiveTheme(value);
- else if(value){const tone=value==='light'?'light':'dark';if(root.dataset.theme!==value)root.dataset.theme=value;if(root.dataset.tone!==tone)root.dataset.tone=tone;if(root.style.colorScheme!==tone)root.style.colorScheme=tone;root.style.backgroundColor=tone==='light'?'#f8f5f7':'#050304'}
+ else if(value){const tone=value==='light'?'light':'dark';if(root.dataset.theme!==value)root.dataset.theme=value;if(root.dataset.tone!==tone)root.dataset.tone=tone;if(root.style.colorScheme!==tone)root.style.colorScheme=tone;root.style.backgroundColor=tone==='light'?'#f6f8fc':'#000000'}
  if(root.dataset.glass!=='off')root.dataset.glass='off';if(root.dataset.fluid!=='off')root.dataset.fluid='off';
  const boost=pref.boost?'on':'off';if(root.dataset.wsBoost!==boost)root.dataset.wsBoost=boost;
 }
-window.__8apdfSetWorkspaceTheme=(value)=>{
- if(value!=='light'&&value!=='pure-black')return false;
- pref.theme=value;
- savePref();
- syncDeviceTheme();
- return true;
-};
-matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(STUDIO())syncDeviceTheme()});
-document.addEventListener('8apdf:palette-customized',()=>{pref.theme='original';savePref();syncDeviceTheme()});
+window.__8apdfSetWorkspaceTheme=(value)=>{if(value==='pure-black')value='dark';if(!['light','dark','system'].includes(value))return false;appearance=value;try{localStorage.setItem(appearanceKey,value)}catch{}syncDeviceTheme();return true;};
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(STUDIO()&&appearance==='system')syncDeviceTheme()});
+document.addEventListener('8apdf:palette-customized',()=>syncDeviceTheme());
+document.addEventListener('change',e=>{if(e.target?.id==='apAppearanceSelect')window.__8apdfSetWorkspaceTheme(e.target.value)});
+window.addEventListener('storage',e=>{if(e.key===appearanceKey){appearance=['light','dark','system'].includes(e.newValue)?e.newValue:'dark';syncDeviceTheme()}});
 const NOVA_KEY='8apdf_optional_novaos_v1';
 function novaEnabled(){return false}
 function applyNova(){document.documentElement.dataset.novaUi=STUDIO()&&novaEnabled()?'on':'off'}

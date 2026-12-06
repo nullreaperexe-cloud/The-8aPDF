@@ -1,7 +1,7 @@
 
 (()=>{'use strict';
 const root=document.documentElement,host=document.getElementById('limitedAura'),media=matchMedia('(prefers-reduced-motion: reduce)');
-const active=()=>root.dataset.uiMode==='studio'&&root.dataset.tone==='dark';
+const active=()=>root.dataset.uiMode==='studio'&&['dark','light'].includes(root.dataset.tone);
 const canAnimate=()=>active()&&!media.matches&&root.dataset.motion!=='off'&&root.dataset.ultraLow!=='on';
 let frame,observer,raf=0;
 const revealed=new Set();
