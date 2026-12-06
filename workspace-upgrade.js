@@ -118,7 +118,7 @@ async function summarize(doc){
   try{
    const summaryHeaders={'Content-Type':'application/json'};
    const ai=await fetch('/api/pdf-summarize',{method:'POST',headers:summaryHeaders,body:JSON.stringify({title:doc.title,text:text.slice(0,24000)}),signal:abort.signal});
-   const obj=await ai.json().catch(()=>({}));if(ai.ok&&obj.summary){summary=obj.summary;source='Groq AI summary'}else throw Error(obj.error||'AI unavailable');
+   const obj=await ai.json().catch(()=>({}));if(ai.ok&&obj.summary){summary=obj.summary;source='Cloudflare AI summary'}else throw Error(obj.error||'AI unavailable');
   }catch(aiError){if(abort.signal.aborted)return;summary=localStudySummary(text,doc.title);if(!summary)throw aiError}
   status.textContent=source+' · '+Math.min(pdf.numPages,12)+' page(s) read';
   result.innerHTML='<div class="ws-notice" style="white-space:pre-wrap"></div>';result.firstChild.textContent=summary;

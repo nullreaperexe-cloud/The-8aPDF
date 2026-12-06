@@ -96,7 +96,7 @@ function remind(){
 function updateButton(){
  const b=$('wsUpcomingBtn');if(!b)return;const n=upcoming().length;b.hidden=n===0;b.textContent='◷ '+n+' upcoming '+(n===1?'reminder':'reminders');
 }
-function customKey(){return ''} // AI uses the server-side GROQ_API_KEY only.
+function customKey(){return ''} // AI uses the server-side CLOUDFLARE_API_TOKEN only.
 function addBadge(){
  const root=$('workspaceHomeActions');if(!root||$('wsUpcomingBtn'))return;
  const b=document.createElement('button');b.type='button';b.id='wsUpcomingBtn';b.hidden=true;b.className='ws-upcoming-btn';b.onclick=()=>{try{localStorage.removeItem(SEEN)}catch{}remind()};root.append(b);updateButton();
