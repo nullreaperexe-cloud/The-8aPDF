@@ -1,12 +1,11 @@
+import {rankCatalogue,compactSources} from '../shared/catalogue-rank.js';
 import {cloudflareGenerate,credentialStatus,publicAIError} from '../shared/cloudflare-ai.js';
 import {fetchAllStudyMaterials} from '../supabase-materials.js';
 import {fetchAllSupabaseAnnouncements,normalizeSupabaseAnnouncement} from '../supabase-announcements.js';
-export const MODEL='@cf/openai/gpt-oss-120b';
-const VISION='@cf/qwen/qwen3.8-27b', hits=new Map();
+export const MODEL='@cf/google/gemma-4-26b-a4b-it';
+const VISION=MODEL, hits=new Map();
 const clean=(v,n=500)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 const configured=()=>{const c=credentialStatus();return c.accountIdValid&&c.tokenPresent;};
-let probeCache=null,probePending=null;
-async function probe(){if(probeCache&&Date.now()-probeCache.time<300000)return probeCache.result;if(probePending)return probePending;probePending=(async()=>{const status=credentialStatus();if(!status.accountIdValid||!status.tokenPresent)return {...status,providerReachable:false,error:'Invalid or missing Cloudflare credentials'};try{const reply=await cloudflareGenerate({model:MODEL,messages:[{role:'user',content:'Reply with only the word READY.'}],maxTokens:64,signal:AbortSignal.timeout(20000),effort:'low'});return {...status,providerReachable:true,generated:reply.length>0};}catch(e){return {...status,providerReachable:false,providerStatus:e.providerStatus||null,providerCode:e.code||null,error:publicAIError(e)};}})();try{const result=await probePending;probeCache={time:Date.now(),result};return result;}finally{probePending=null;}}
 function json(res,status,data){res.setHeader('Cache-Control','no-store');return res.status(status).json(data);}
 function dateText(v){if(typeof v==='string')return clean(v,80);if(v&&typeof v.seconds==='number')return new Date(v.seconds*1000).toISOString();return '';}
 function record(d,type){
@@ -36,14 +35,11 @@ export function libraryIntent(q,history=[]){
  if(/\b(?:notes|qna|question answers|study material)\b/.test(n)&&/\b(?:find|show|send|give|de|dikha|dhund|chahiye|latest|chapter|science|maths|hindi|english|punjabi|sst|computer)\b/.test(n))return true;
  return /^(?:aur|also|and|same|uska|uski|wo|woh|that|those|inme|inmein|more|next|what about|chapter|term)\b/.test(n)&&history.slice(-4).some(h=>h.role==='user'&&explicit.test(h.content));
 }
-async function askRaw(messages,model,signal,fetchImpl=fetch,structured=false,effort='medium'){return cloudflareGenerate({messages,model,signal,fetchImpl,structured,effort,maxTokens:structured?4096:3000});}
+async function askRaw(messages,model,signal,fetchImpl=fetch,structured=false,effort='medium'){return cloudflareGenerate({messages,model,signal,fetchImpl,structured,effort,maxTokens:1200});}
 async function ask(messages,model,signal,fetchImpl=fetch){return parse(await askRaw(messages,model,signal,fetchImpl,true));}
-async function chatAnswer(messages,model,signal){
- try{return {answer:await askRaw(messages,model,signal,fetch,false,'low'),model};}
- catch(e){if(model!==MODEL||e.providerStatus===401||e.providerStatus===403||e.status===429||signal.aborted)throw e;const fallback='@cf/openai/gpt-oss-20b';return {answer:await askRaw(messages,fallback,signal,fetch,false,'low'),model:fallback};}
-}
+async function chatAnswer(messages,model,signal){return {answer:await askRaw(messages,model,signal,fetch,false,'low'),model};}
 export default async function handler(req,res){
- if(req.method==='GET'){const info={aiConfigured:configured(),model:MODEL,engine:'cloudflare-native-routed',...credentialStatus()};if(req.query?.probe==='1')return json(res,200,{...info,...await probe()});return json(res,200,info);}
+ if(req.method==='GET'){const info={aiConfigured:configured(),model:MODEL,engine:'cloudflare-efficient-rag',...credentialStatus()};return json(res,200,info);}
  if(req.method!=='POST')return json(res,405,{error:'POST only'});
  if(!configured())return json(res,503,{error:publicAIError({code:credentialStatus().accountIdValid?'MISSING_TOKEN':'INVALID_ACCOUNT_ID'})});
  let b=req.body;if(typeof b==='string'){if(b.length>3100000)return json(res,413,{error:'Request too large'});try{b=JSON.parse(b)}catch{return json(res,400,{error:'Invalid JSON'})}}
@@ -51,13 +47,13 @@ export default async function handler(req,res){
  const a=b.attachment,images=a?.images??[];if(!Array.isArray(images)||images.length>3||images.some(v=>typeof v!=='string'||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))||images.reduce((n,v)=>n+v.length,0)>2800000)return json(res,400,{error:'Invalid image attachment'});
  const ip=clean(req.headers?.['x-forwarded-for']||req.socket?.remoteAddress||'anonymous',90).split(',')[0],now=Date.now(),recent=(hits.get(ip)||[]).filter(t=>t>now-60000);if(recent.length>=6)return json(res,429,{error:'AI request limit reached. Try again shortly.'});hits.set(ip,[...recent,now]);if(hits.size>500)hits.clear();
  const signal=AbortSignal.timeout(105000);
- const history=(Array.isArray(b.history)?b.history:[]).slice(-10).filter(h=>h&&['user','assistant'].includes(h.role)&&typeof h.content==='string').map(h=>({role:h.role,content:h.content.slice(0,3500)}));
+ const history=(Array.isArray(b.history)?b.history:[]).slice(-6).filter(h=>h&&['user','assistant'].includes(h.role)&&typeof h.content==='string').map(h=>({role:h.role,content:h.content.slice(-1000)}));
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
  const wantsLibrary=libraryIntent(question,history);
  const model=images.length?VISION:MODEL;
  if(!wantsLibrary){
   try{
-   const content=question+(a?'\n\nAttachment: '+clean(a.name,140)+(a.partial?' (partial extraction)':'')+'\n'+String(a.text||'').slice(0,36000):'');
+   const content=question+(a?'\n\nAttachment: '+clean(a.name,140)+(a.partial?' (partial extraction)':'')+'\n'+String(a.text||'').slice(0,20000):'');
    const messages=[{role:'system',content:CHAT_SYSTEM},...history,{role:'user',content:images.length?[{type:'text',text:content},...images.map(url=>({type:'image_url',image_url:{url}}))]:content}];
    const result=await chatAnswer(messages,model,signal);
    return json(res,200,{...result,ids:[],announcementIds:[],sources:[],scanned:0,route:'chat'});
@@ -69,15 +65,10 @@ export default async function handler(req,res){
  try{
   const [pdfs,anns]=await Promise.all([fetchAllStudyMaterials(),fetchAllSupabaseAnnouncements()]);
   const sources=[...pdfs.map(d=>record(d,'pdf')),...anns.map(d=>record(normalizeSupabaseAnnouncement(d),'announcement'))].filter(Boolean);
-  const groups=batches(sources);let candidates=sources;
-  if(groups.length>1){
-   const matches=[];
-   for(let i=0;i<groups.length;i+=3){const selected=await Promise.all(groups.slice(i,i+3).map(async group=>verified(await ask([{role:'system',content:SYSTEM+' This is one library segment. Select only directly relevant records, or none. Return JSON.'},{role:'user',content:JSON.stringify({question,history,today,sources:group})}],MODEL,signal),group)));matches.push(...selected)}
-   const p=new Set(matches.flatMap(x=>x.ids)),n=new Set(matches.flatMap(x=>x.announcementIds));candidates=sources.filter(s=>(s.type==='pdf'?p:n).has(s.id));
-  }
-  const context=JSON.stringify({question,today,libraryScanned:{pdfs:sources.filter(s=>s.type==='pdf').length,announcements:sources.filter(s=>s.type==='announcement').length},sources:candidates,attachment:a?{name:clean(a.name,140),text:String(a.text||'').slice(0,36000),partial:!!a.partial}:null});
+  const candidates=compactSources(rankCatalogue(question,history,sources,today));
+  const context=JSON.stringify({question,today,retrieval:'Server ranked every published metadata record; these are shortlisted matches, not full PDF content. If insufficient, say so.',libraryScanned:{pdfs:sources.filter(s=>s.type==='pdf').length,announcements:sources.filter(s=>s.type==='announcement').length},sources:candidates,attachment:a?{name:clean(a.name,140),text:String(a.text||'').slice(0,20000),partial:!!a.partial}:null});
   const result=verified(await ask([{role:'system',content:SYSTEM},...history,{role:'user',content:images.length?[{type:'text',text:context},...images.map(url=>({type:'image_url',image_url:{url}}))]:context}],model,signal),candidates);
   if(!result.answer)throw Error('Invalid AI answer');
-  return json(res,200,{...result,model,route:'library',scanned:sources.length,sources:candidates.filter(s=>(s.type==='pdf'?result.ids:result.announcementIds).includes(s.id))});
+  return json(res,200,{...result,model,route:'library',scanned:sources.length,shortlisted:candidates.length,sources:candidates.filter(s=>(s.type==='pdf'?result.ids:result.announcementIds).includes(s.id))});
  }catch(e){console.warn('8aPDF library search failed',e?.name||'Error',e?.providerStatus||'');return json(res,e.status||502,{error:e.providerStatus||e.code?publicAIError(e):'Complete library scan unavailable. Please retry; no partial scan is presented as complete.'})}
 }
