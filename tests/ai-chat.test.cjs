@@ -8,3 +8,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
 assert(!fs.readFileSync('features/study-chat.js','utf8').includes("mode==='finder'"));
+
+(async()=>{const {greeting,libraryIntent}=await import('../api/pdf-chat.js');assert(greeting('yo'));assert(!libraryIntent('yo'));assert(!libraryIntent('explain algebra'));assert(libraryIntent('Science chapter 13 ke PDFs dikha'));assert(libraryIntent('hamara next test kab hai'));assert(libraryIntent('aur chapter 14',[{role:'user',content:'Science PDFs'}]));})().catch(e=>{console.error(e);process.exitCode=1});

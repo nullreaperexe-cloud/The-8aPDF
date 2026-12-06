@@ -2,3 +2,16 @@
 html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput,html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput:is(:focus,:focus-visible){outline:0!important;outline-offset:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;min-width:0;scrollbar-width:thin;}
 html#limited-ui #pdfAiLayer #pdfAiForm:focus-within{border-color:rgba(147,197,253,.5)!important;}
 @media(max-width:810px){html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput{font-size:16px!important;line-height:1.35!important;min-height:42px!important;max-height:96px!important;padding:10px 0!important;}}
+
+html#limited-ui #pdfAiLayer #pdfAiFeed .pdf-ai-message.user {
+ background:#1c365c!important;border:1px solid #41669e!important;color:#f5f8ff!important;opacity:1!important;
+}
+html#limited-ui #pdfAiLayer #pdfAiFeed .pdf-ai-message.user :is(p,span,.study-chat-text) {
+ color:#f5f8ff!important;-webkit-text-fill-color:#f5f8ff!important;opacity:1!important;
+}
+html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput {
+ color:#f8fafc!important;-webkit-text-fill-color:#f8fafc!important;caret-color:#93c5fd!important;
+}
+html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput::placeholder {
+ color:#abb8cd!important;-webkit-text-fill-color:#abb8cd!important;opacity:1!important;
+}

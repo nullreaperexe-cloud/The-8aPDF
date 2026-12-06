@@ -19,7 +19,7 @@ export default async function handler(req,res){
  try{
   const response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID)+'/ai/v1/chat/completions',{
    method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
-   body:JSON.stringify({model:MODEL,reasoning_effort:'medium',max_completion_tokens:3000,
+   body:JSON.stringify({model:MODEL,reasoning_effort:'medium',max_tokens:3000,
     messages:[{role:'system',content:guide},{role:'user',content:'PDF title: '+title+'\n\nSOURCE TEXT:\n'+content}]}),signal:controller.signal
   });
   if(!response.ok)return json(res,response.status===429?429:502,{error:response.status===429?'Cloudflare quota reached; local summary is available.':'Cloudflare summary unavailable; local summary is available.'});
