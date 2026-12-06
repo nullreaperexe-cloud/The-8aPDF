@@ -1,9 +1,12 @@
+import {cloudflareGenerate,credentialStatus,publicAIError} from '../shared/cloudflare-ai.js';
 import {fetchAllStudyMaterials} from '../supabase-materials.js';
 import {fetchAllSupabaseAnnouncements,normalizeSupabaseAnnouncement} from '../supabase-announcements.js';
 export const MODEL='@cf/openai/gpt-oss-120b';
 const VISION='@cf/qwen/qwen3.8-27b', hits=new Map();
 const clean=(v,n=500)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
-const configured=()=>!!(process.env.CLOUDFLARE_API_TOKEN&&process.env.CLOUDFLARE_ACCOUNT_ID);
+const configured=()=>{const c=credentialStatus();return c.accountIdValid&&c.tokenPresent;};
+let probeCache=null,probePending=null;
+async function probe(){if(probeCache&&Date.now()-probeCache.time<300000)return probeCache.result;if(probePending)return probePending;probePending=(async()=>{const status=credentialStatus();if(!status.accountIdValid||!status.tokenPresent)return {...status,providerReachable:false,error:'Invalid or missing Cloudflare credentials'};try{const reply=await cloudflareGenerate({model:MODEL,messages:[{role:'user',content:'Reply with only the word READY.'}],maxTokens:64,signal:AbortSignal.timeout(20000),effort:'low'});return {...status,providerReachable:true,generated:reply.length>0};}catch(e){return {...status,providerReachable:false,providerStatus:e.providerStatus||null,providerCode:e.code||null,error:publicAIError(e)};}})();try{const result=await probePending;probeCache={time:Date.now(),result};return result;}finally{probePending=null;}}
 function json(res,status,data){res.setHeader('Cache-Control','no-store');return res.status(status).json(data);}
 function dateText(v){if(typeof v==='string')return clean(v,80);if(v&&typeof v.seconds==='number')return new Date(v.seconds*1000).toISOString();return '';}
 function record(d,type){
@@ -33,23 +36,16 @@ export function libraryIntent(q,history=[]){
  if(/\b(?:notes|qna|question answers|study material)\b/.test(n)&&/\b(?:find|show|send|give|de|dikha|dhund|chahiye|latest|chapter|science|maths|hindi|english|punjabi|sst|computer)\b/.test(n))return true;
  return /^(?:aur|also|and|same|uska|uski|wo|woh|that|those|inme|inmein|more|next|what about|chapter|term)\b/.test(n)&&history.slice(-4).some(h=>h.role==='user'&&explicit.test(h.content));
 }
-async function askRaw(messages,model,signal,fetchImpl=fetch,structured=false,effort='medium'){
- const response=await fetchImpl('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID)+'/ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},body:JSON.stringify({model,messages,max_tokens:structured?4096:3000,...(model.startsWith('@cf/openai/gpt-oss')?{reasoning_effort:effort}:{}),...(structured?{response_format:{type:'json_object'}}:{})}),signal});
- const value=await response.json().catch(()=>null);
- if(!response.ok){const code=String(value?.errors?.[0]?.code||value?.error?.code||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,50);console.warn('8aPDF Cloudflare request failed',response.status,code);throw Object.assign(new Error('Cloudflare request failed'),{status:response.status===429?429:502,providerStatus:response.status});}
- const raw=value?.choices?.[0]?.message?.content??value?.result?.response;
- if(typeof raw!=='string'||!raw.trim())throw Error('Empty AI response');
- return raw.trim();
-}
+async function askRaw(messages,model,signal,fetchImpl=fetch,structured=false,effort='medium'){return cloudflareGenerate({messages,model,signal,fetchImpl,structured,effort,maxTokens:structured?4096:3000});}
 async function ask(messages,model,signal,fetchImpl=fetch){return parse(await askRaw(messages,model,signal,fetchImpl,true));}
 async function chatAnswer(messages,model,signal){
  try{return {answer:await askRaw(messages,model,signal,fetch,false,'low'),model};}
  catch(e){if(model!==MODEL||e.providerStatus===401||e.providerStatus===403||e.status===429||signal.aborted)throw e;const fallback='@cf/openai/gpt-oss-20b';return {answer:await askRaw(messages,fallback,signal,fetch,false,'low'),model:fallback};}
 }
 export default async function handler(req,res){
- if(req.method==='GET')return json(res,200,{aiConfigured:configured(),model:MODEL,engine:'cloudflare-intent-routed'});
+ if(req.method==='GET'){const info={aiConfigured:configured(),model:MODEL,engine:'cloudflare-native-routed',...credentialStatus()};if(req.query?.probe==='1')return json(res,200,{...info,...await probe()});return json(res,200,info);}
  if(req.method!=='POST')return json(res,405,{error:'POST only'});
- if(!configured())return json(res,503,{error:'Cloudflare is not configured on the server.'});
+ if(!configured())return json(res,503,{error:publicAIError({code:credentialStatus().accountIdValid?'MISSING_TOKEN':'INVALID_ACCOUNT_ID'})});
  let b=req.body;if(typeof b==='string'){if(b.length>3100000)return json(res,413,{error:'Request too large'});try{b=JSON.parse(b)}catch{return json(res,400,{error:'Invalid JSON'})}}
  const question=typeof b?.question==='string'?b.question.trim():'';if(!question||question.length>6000)return json(res,400,{error:'Question must be 1–6000 characters.'});
  const a=b.attachment,images=a?.images??[];if(!Array.isArray(images)||images.length>3||images.some(v=>typeof v!=='string'||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))||images.reduce((n,v)=>n+v.length,0)>2800000)return json(res,400,{error:'Invalid image attachment'});
@@ -60,7 +56,6 @@ export default async function handler(req,res){
  const wantsLibrary=libraryIntent(question,history);
  const model=images.length?VISION:MODEL;
  if(!wantsLibrary){
-  const hello=!a?greeting(question):'';
   try{
    const content=question+(a?'\n\nAttachment: '+clean(a.name,140)+(a.partial?' (partial extraction)':'')+'\n'+String(a.text||'').slice(0,36000):'');
    const messages=[{role:'system',content:CHAT_SYSTEM},...history,{role:'user',content:images.length?[{type:'text',text:content},...images.map(url=>({type:'image_url',image_url:{url}}))]:content}];
@@ -68,8 +63,7 @@ export default async function handler(req,res){
    return json(res,200,{...result,ids:[],announcementIds:[],sources:[],scanned:0,route:'chat'});
   }catch(e){
    console.warn('8aPDF conversation failed',e?.name||'Error',e?.providerStatus||'');
-   if(hello)return json(res,200,{answer:hello,model:'local-greeting',ids:[],announcementIds:[],sources:[],scanned:0,route:'chat',fallback:true});
-   return json(res,e.status||502,{error:e.status===429?'Cloudflare AI quota reached. Try again shortly.':'AI conversation is temporarily unavailable. Please try again.'});
+   return json(res,e.status||502,{error:publicAIError(e)});
   }
  }
  try{
@@ -85,5 +79,5 @@ export default async function handler(req,res){
   const result=verified(await ask([{role:'system',content:SYSTEM},...history,{role:'user',content:images.length?[{type:'text',text:context},...images.map(url=>({type:'image_url',image_url:{url}}))]:context}],model,signal),candidates);
   if(!result.answer)throw Error('Invalid AI answer');
   return json(res,200,{...result,model,route:'library',scanned:sources.length,sources:candidates.filter(s=>(s.type==='pdf'?result.ids:result.announcementIds).includes(s.id))});
- }catch(e){console.warn('8aPDF library search failed',e?.name||'Error',e?.providerStatus||'');return json(res,e.status||502,{error:e.status===429?'Cloudflare quota reached. Try again shortly.':'AI or complete library scan unavailable. Please retry; no partial scan is presented as complete.'})}
+ }catch(e){console.warn('8aPDF library search failed',e?.name||'Error',e?.providerStatus||'');return json(res,e.status||502,{error:e.providerStatus||e.code?publicAIError(e):'Complete library scan unavailable. Please retry; no partial scan is presented as complete.'})}
 }
