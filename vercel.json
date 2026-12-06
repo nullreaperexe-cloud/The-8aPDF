@@ -246,5 +246,13 @@
       "destination": "/",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/pdf-chat.js": {
+      "maxDuration": 120
+    },
+    "api/pdf-summarize.js": {
+      "maxDuration": 100
+    }
+  }
 }

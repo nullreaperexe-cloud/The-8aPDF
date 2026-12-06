@@ -1,7 +1,3 @@
-# AI PDF Finder — local-first and Groq Thinking
+# 8aPDF Cloudflare AI setup
 
-Default Finder uses the existing browser catalog, announcements and offline ranking index. Opening, searching and local misses do not call Groq. Enable the red Thinking toggle explicitly for grounded AI search. AI Chat and Study Solver are separate Groq-powered modes.
-
-Add GROQ_API_KEY in Vercel project the-8apdf → Settings → Environment Variables → Production (Preview optional). Redeploy after saving. GitHub Actions secrets are not available to Vercel runtime and cannot be read back. Never commit or expose the key. The scheduled Groq trainer is retired.
-
-Finder Thinking and text chat use openai/gpt-oss-120b; screenshots use qwen/qwen3.8-27b. Optional overrides: GROQ_CHAT_MODEL and GROQ_VISION_MODEL. Run npm run test:ai-finder for regression checks.
+Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Vercel Production and Preview environment variables and redeploy. GitHub Actions repository secrets with the same names are only necessary for workflows using them. Never expose either in client code. The single study companion scans all published catalogue metadata, not the full PDF bytes; uploaded attachments are read separately. Cloudflare limits and Vercel function durations still apply. Verify preview before removing legacy credentials.

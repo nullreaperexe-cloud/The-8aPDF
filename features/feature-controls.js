@@ -20,9 +20,7 @@ const features=[
  ['timetable','Timetable','View your school timetable.','[data-go="timetable"],#todayList','Planning'],
  ['calendar','School Calendar','See school dates and events.','#schoolCalendarLink,a[href="/school-calendar"],[data-feature-route="calendar"]','Planning'],
  ['tasks','Auto To-Do','Organize school work and tasks.','[data-go="tasks"],[data-ws-action="todo"],#newSchoolPlanner','Planning'],
- ['ai','AI PDF Finder','Open the AI workspace and find PDFs.','#studioAssistantLink,#studioMoreAssistant,[data-limited-click="studioAssistantLink"],a[href="/chatbot"]','AI & extras'],
- ['ai-chat','AI Chat','Chat with the AI in your study workspace.','[data-feature-mode="chat"]','AI & extras','ai'],
- ['solver','Study Solver','Get step-by-step help with questions.','[data-feature-mode="study"]','AI & extras','ai'],
+ ['ai','AI PDF Finder','Chat, find PDFs and solve school questions in one AI workspace.','#studioAssistantLink,#studioMoreAssistant,[data-limited-click="studioAssistantLink"],a[href="/chatbot"]','AI & extras'],
  ['friends','Friends Chat','Open your friends chat workspace.','.studio-friends-group,[data-open-friends-chat],a[href="/chat"],a[href^="/chat/"]','AI & extras'],
  ['music','Music Library','Open the music player manually.','.studio-music-group,#studioDriveMusic,#studioMobileDriveMusic,[data-limited-setting="music"]','AI & extras'],
  ['about','About 8aPDF','Information about the website.','[data-go="about"],a[href="/about"],a[href="/about.html"]','AI & extras']

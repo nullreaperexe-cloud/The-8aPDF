@@ -65,9 +65,8 @@ const matches=rank('Science chapter 3',large);
 assert(matches.length>0&&matches.every(d=>d.chapter==='3'),'Large-library matches must remain strictly chapter-specific');
 assert(performance.now()-started<500,'Instant local ranking must stay within a small browser CPU budget');
 
-assert(client.includes("if(!thinking)"));
-assert(client.includes("thinking:true,question,catalog,announcements"));
-assert(fs.readFileSync("features/study-chat.js","utf8").includes("Thinking: Off"));
+assert(!client.includes('pdfAiThinking'));
+assert(!fs.readFileSync('features/study-chat.js','utf8').includes('study-chat-modes'));
 assert(!html.includes('x-8apdf-gemini-key'));
 assert(!html.includes('Gemini only when needed'));
 assert(fs.existsSync('data/ai-finder-training.json'));
@@ -92,4 +91,4 @@ assert(!fs.existsSync('.github/workflows/ai-finder-training.yml'),'No scheduled 
 assert(!fs.existsSync('scripts/ai-finder-train.mjs'),'Retired AI batch trainer must not spend credits');
 assert(!fs.readFileSync('package.json','utf8').includes('ai-finder-train.mjs'),'Unused Groq trainer no longer in npm tests');
 
-console.log('PASS exact chapter and subject ranking; multilingual search; teacher tests vs homework; Groq-only UI');
+console.log('PASS exact chapter and subject ranking; multilingual search; teacher tests vs homework; unified AI UI');
