@@ -15,7 +15,7 @@ window.initNameOnboarding=({onConfirm=()=>{},onFinish=()=>{}}={})=>{
  const button=form.querySelector('button[type="submit"]'),feedback=document.getElementById('nameFeedback'),live=document.getElementById('identityLiveName');
  const previousFocus=document.activeElement;
  let submitting=false;const inerted=[];
- for(const el of document.body.children){if(el!==modal&&el.id!=='welcomeScreen'&&!el.inert){el.inert=true;inerted.push(el)}}
+ for(const el of document.body.children){if(el!==modal&&el.id!=='welcomeScreen'&&el.id!=='apStartupLoader'&&!el.inert){el.inert=true;inerted.push(el)}}
  modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.documentElement.dataset.entryPending='name';document.body.classList.add('locked');
  input.value=normalize(previous);if(previous==='Student')input.value='';
  const update=()=>{const name=normalize(input.value);button.disabled=!name||submitting;input.removeAttribute('aria-invalid');if(live)live.textContent=name||'you';if(feedback)feedback.textContent=name?'Ready when you are.':'Make this space yours.';modal.dataset.named=name?'true':'false'};
