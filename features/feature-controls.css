@@ -1,22 +1,55 @@
-/* Premium switch controls: native input semantics with a spring-like visual track. */
+/* From Uiverse.io by Admin12121 - https://uiverse.io/Admin12121/massive-dodo-67
+ * MIT License, Copyright (c) Admin12121 (Admin12121)
+ * Adapted to the existing native checkbox and Settings-only premium-switch markup. */
 html#limited-ui #limitedSettings .premium-switch {
- position:relative;display:inline-flex;align-items:center;flex:0 0 48px;width:48px;height:32px;isolation:isolate;cursor:pointer;
+ --ap-switch-w:86px;--ap-switch-h:42px;--ap-switch-pad:5px;--ap-switch-knob:30px;--ap-switch-led:19px;
+ position:relative;display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 var(--ap-switch-w);width:var(--ap-switch-w);height:var(--ap-switch-h);
+ isolation:isolate;cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
 html#limited-ui #limitedSettings .premium-switch input[type=checkbox] {
- position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;cursor:pointer;z-index:2;
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+ opacity:0!important;margin:0!important;cursor:pointer;z-index:3;-webkit-appearance:none;appearance:none;
 }
 html#limited-ui #limitedSettings .premium-switch-track {
- position:relative;display:block;width:48px;height:28px;border-radius:999px;background:#26272d;border:1px solid #ffffff20;box-sizing:border-box;transition:background .34s cubic-bezier(.22,.8,.25,1),border-color .34s,box-shadow .34s;pointer-events:none;
+ position:relative;display:block;box-sizing:border-box;width:100%;height:100%;border-radius:165px;
+ background:#252532;border:1px solid #32303e;
+ box-shadow:inset 0 5px 10px #16151c,0 3px 6px -2px #403f4e;
+ pointer-events:none;overflow:hidden;
 }
+/* The circular knob and indicator are kept purely decorative. */
 html#limited-ui #limitedSettings .premium-switch-track::after {
- content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#d6d7df;box-shadow:0 2px 6px #0006;transition:transform .36s cubic-bezier(.22,1.35,.36,1),background .25s;transform:translateX(0);
+ content:"";position:absolute;top:50%;left:var(--ap-switch-pad);width:var(--ap-switch-knob);height:var(--ap-switch-knob);
+ border-radius:50%;background:linear-gradient(#3b3a4e,#272733);
+ box-shadow:inset 0 4px 4px #424151,0 4px 12px #0f0e17;
+ transform:translateY(-50%);z-index:2;transition:left .3s ease-in,scale .2s ease;
 }
-html#limited-ui #limitedSettings .premium-switch input:checked+.premium-switch-track {background:#4776e8;border-color:#85a8ff;box-shadow:0 0 16px #487bfa30}
-html#limited-ui #limitedSettings .premium-switch input:checked+.premium-switch-track::after {transform:translateX(20px);background:white}
-html#limited-ui #limitedSettings .premium-switch input:active+.premium-switch-track::after {scale:1.08 .94}
-html#limited-ui #limitedSettings .premium-switch input:focus-visible+.premium-switch-track {outline:2px solid #b8cbff;outline-offset:4px}
+html#limited-ui #limitedSettings .premium-switch-track::before {
+ content:"";position:absolute;box-sizing:border-box;top:50%;left:calc(100% - var(--ap-switch-pad) - var(--ap-switch-led) - 6px);
+ width:var(--ap-switch-led);height:var(--ap-switch-led);border-radius:50%;border:2.5px solid #ef565f;
+ transform:translateY(-50%);z-index:1;transition:left .3s ease-in,border-color .3s ease;
+}
+html#limited-ui #limitedSettings .premium-switch input:checked+.premium-switch-track::after {
+ left:calc(100% - var(--ap-switch-pad) - var(--ap-switch-knob));
+}
+html#limited-ui #limitedSettings .premium-switch input:checked+.premium-switch-track::before {
+ left:calc(var(--ap-switch-pad) + 6px);border-color:#60d480;animation:apSettingsSwitchIndicator 1s forwards;
+}
+@keyframes apSettingsSwitchIndicator {
+ 0%{opacity:1}30%{opacity:0}100%{opacity:1}
+}
+html#limited-ui #limitedSettings .premium-switch input:active:not(:disabled)+.premium-switch-track::after {scale:1.04 .96}
+html#limited-ui #limitedSettings .premium-switch input:focus-visible+.premium-switch-track {outline:2px solid #b8cbff;outline-offset:3px}
 html#limited-ui #limitedSettings .premium-switch input:disabled {cursor:not-allowed}
-html#limited-ui #limitedSettings .premium-switch input:disabled+.premium-switch-track {opacity:.35}
+html#limited-ui #limitedSettings .premium-switch input:disabled+.premium-switch-track {opacity:.45}
+@media(max-width:650px){
+ html#limited-ui #limitedSettings .premium-switch {--ap-switch-w:76px;--ap-switch-h:38px;--ap-switch-pad:4px;--ap-switch-knob:28px;--ap-switch-led:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ html#limited-ui #limitedSettings .premium-switch-track::before,html#limited-ui #limitedSettings .premium-switch-track::after{animation:none!important;transition:none!important}
+}
+html#limited-ui:is([data-motion="off"],[data-ultra-low="on"]) #limitedSettings .premium-switch-track::before,
+html#limited-ui:is([data-motion="off"],[data-ultra-low="on"]) #limitedSettings .premium-switch-track::after{animation:none!important;transition:none!important}
 
 html#limited-ui #settingsPanel .setting-nav{display:none!important}
 html#limited-ui[data-ui-mode="studio"][data-tone="dark"] #settingsPanel.settings{grid-template-columns:minmax(0,1fr)!important}
