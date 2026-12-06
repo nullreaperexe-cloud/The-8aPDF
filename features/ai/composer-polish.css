@@ -15,3 +15,58 @@ html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput {
 html#limited-ui #pdfAiLayer #pdfAiForm #pdfAiInput::placeholder {
  color:#abb8cd!important;-webkit-text-fill-color:#abb8cd!important;opacity:1!important;
 }
+
+/* From Uiverse.io by mahiatlinux - https://uiverse.io/mahiatlinux/pretty-fox-61
+ * MIT License, Copyright (c) marcelodolza (Marcelo Dolza), mahiatlinux (Maheswar Kumar) */
+
+html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button{
+ --ap-send-primary:#ff5569;--ap-send-n1:#2e2e2e;--ap-send-n2:#1a1a1a;--ap-send-radius:14px;
+ isolation:isolate;position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+ width:auto!important;min-width:148px;height:48px!important;padding:0 13px!important;border:0!important;border-radius:var(--ap-send-radius)!important;
+ background:var(--ap-send-n1)!important;color:#fff!important;-webkit-text-fill-color:currentColor;
+ font:600 13px/1.1 inherit;font-family:inherit;font-size:13px;font-weight:600;
+ text-shadow:0 1px 1px #0005;box-shadow:0 .5px .5px 1px #0003,0 10px 20px #0003,0 4px 5px #0001!important;
+ cursor:pointer;transition:transform .3s ease,box-shadow .3s ease;overflow:visible;
+}
+html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2.5px solid transparent;background:linear-gradient(var(--ap-send-n1),var(--ap-send-n2)) padding-box,linear-gradient(to bottom,#0002,#0007) border-box;z-index:0;transition:transform .4s ease,box-shadow .4s ease;pointer-events:none}
+html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button::before{content:"";position:absolute;inset:5px;background:linear-gradient(to top,var(--ap-send-n1),var(--ap-send-n2));border-radius:30px;filter:blur(.5px);z-index:2;pointer-events:none}
+html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button:not(:disabled):hover{transform:scale(1.02);box-shadow:0 0 1px 2px #ffffff4d,0 15px 30px #0005!important}
+html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button:not(:disabled):hover::after{transform:scale(1.035,1.08);box-shadow:inset 0 -1px 3px #323232}
+html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button:not(:disabled):active{transform:scale(.98)}
+html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button:disabled{cursor:wait;opacity:1!important}
+html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button:focus-visible{outline:2px solid #a9c9ff!important;outline-offset:4px}
+.ap-send-button .ap-send-outline{position:absolute;inset:-2px -3px;border-radius:inherit;overflow:hidden;z-index:1;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.ap-send-button .ap-send-outline::before{content:"";position:absolute;inset:-100%;background:conic-gradient(from 180deg,transparent 60%,#929292 80%,transparent 100%);animation:apSendSpin 2s linear infinite paused}
+.ap-send-button:not(:disabled):hover .ap-send-outline{opacity:1}
+.ap-send-button:not(:disabled):hover .ap-send-outline::before{animation-play-state:running}
+.ap-send-button .ap-send-state{display:flex;align-items:center;justify-content:center;gap:8px;z-index:3;position:relative;color:#fff!important;-webkit-text-fill-color:currentColor;pointer-events:none}
+.ap-send-button .ap-send-label{display:flex;align-items:center;white-space:nowrap;color:inherit!important}
+.ap-send-button .ap-send-label>span{display:block;opacity:1;animation:apSendLandText .55s ease both calc(var(--i,0)*.025s);color:inherit}
+.ap-send-button .ap-send-icon{display:flex;align-items:center;justify-content:center;position:relative;transition:transform .3s ease;color:inherit}
+.ap-send-button .ap-send-icon svg{width:19px;height:19px;overflow:visible;filter:drop-shadow(0 1px .6px #0008);color:inherit}
+.ap-send-button .ap-send-default svg{animation:apSendLand .6s ease both}
+.ap-send-button:not(:disabled):hover .ap-send-default .ap-send-icon{transform:rotate(45deg) scale(1.15)}
+.ap-send-button:not(:disabled):hover .ap-send-default .ap-send-label>span{animation:apSendWave .5s ease both calc(var(--i,0)*.02s)}
+.ap-send-button .ap-send-pending,.ap-send-button .ap-send-sent{display:none}
+.ap-send-button[data-send-state="sending"] .ap-send-default{position:absolute;animation:apSendHide .75s forwards}
+.ap-send-button[data-send-state="sending"] .ap-send-default svg{animation:apSendTakeOff .7s linear forwards}
+.ap-send-button[data-send-state="sending"] .ap-send-default .ap-send-label>span{animation:apSendDisappear .5s ease both calc(var(--i,0)*.025s)}
+.ap-send-button[data-send-state="sending"] .ap-send-default .ap-send-icon::before{content:"";position:absolute;top:50%;left:-5px;height:2px;background:linear-gradient(to right,transparent,#fff8);animation:apSendTrail .7s linear forwards}
+.ap-send-button[data-send-state="sending"] .ap-send-pending{display:flex;animation:apSendAppear .35s .68s both}
+.ap-send-button .ap-send-spinner{width:17px;height:17px;border:2px solid #fff4;border-top-color:#fff;border-radius:50%;animation:apSendSpin .8s linear infinite}
+.ap-send-button[data-send-state="sent"] .ap-send-default,.ap-send-button[data-send-state="sent"] .ap-send-pending{display:none}
+.ap-send-button[data-send-state="sent"] .ap-send-sent{display:flex}
+.ap-send-button[data-send-state="sent"] .ap-send-sent svg{animation:apSendCheck .6s ease both}
+.ap-send-button[data-send-state="sent"] .ap-send-sent .ap-send-label>span{animation:apSendLandText .5s ease both calc(var(--i,0)*.045s)}
+@keyframes apSendSpin{to{transform:rotate(360deg)}}
+@keyframes apSendWave{30%{transform:translateY(4px)}50%{transform:translateY(-3px);color:var(--ap-send-primary)}100%{transform:translateY(0)}}
+@keyframes apSendLandText{0%{opacity:0;transform:translate(-4px,-12px) rotate(-65deg);filter:blur(3px)}50%{opacity:1;transform:translateY(3px);filter:blur(0)}100%{opacity:1;transform:translate(0)}}
+@keyframes apSendDisappear{to{opacity:0;transform:translate(4px,15px);filter:blur(3px);color:var(--ap-send-primary)}}
+@keyframes apSendLand{from{transform:translate(-35px,15px) rotate(-50deg) scale(1.6);opacity:0;filter:blur(3px)}to{transform:none;opacity:1}}
+@keyframes apSendTakeOff{0%{opacity:1}60%{opacity:1;transform:translateX(45px) rotate(45deg) scale(1.65)}100%{opacity:0;transform:translateX(95px) rotate(45deg) scale(0)}}
+@keyframes apSendTrail{0%{width:0;opacity:1}60%{width:55px;opacity:.7}100%{width:100px;opacity:0}}
+@keyframes apSendHide{0%,85%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes apSendAppear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes apSendCheck{0%{opacity:0;transform:scale(2.5) rotate(-40deg);filter:blur(3px)}45%{opacity:1;transform:scale(.75)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@media(max-width:600px){html#limited-ui #pdfAiLayer #pdfAiForm .ap-send-button{min-width:48px;width:48px!important;height:48px!important;padding:0!important}.ap-send-button .ap-send-label{display:none}.ap-send-button .ap-send-icon svg{width:21px;height:21px}}
+@media(prefers-reduced-motion:reduce){.ap-send-button,.ap-send-button *, .ap-send-button::before,.ap-send-button::after,.ap-send-button *::before{animation:none!important;transition:none!important}.ap-send-button[data-send-state="sending"] .ap-send-default{display:none}.ap-send-button .ap-send-state,.ap-send-button .ap-send-label>span{opacity:1!important}}
