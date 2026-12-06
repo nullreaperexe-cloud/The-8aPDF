@@ -545,10 +545,14 @@ $('#menuBtn').onclick=()=>showModal('Navigate 8aPDF',`<div style="display:grid;g
 $('#modalContent').onclick=e=>{let b=e.target.closest('[data-menu-go]');if(b){closeModal();nav(b.dataset.menuGo)}};
 $('#supportLink').addEventListener('click',e=>{e.preventDefault();toast('Support email is not configured in the current repository. Please use the existing site contact method.')} );
 
-// The startup loader is independent of catalogue rendering and the one-time name form.
+// Original SITEGRAB welcome screen retained: same markup, timing, typography, and transitions.
+// Every fresh open shows a personalized welcome. New visitors enter their name once.
+const originalWelcome=$('#welcomeScreen'), originalNameModal=$('#nameModal');
+let welcomeTimer;
 let pendingFirstPdfRender=false,pendingFirstAnnouncementsRender=false;
 function welcomeBlocksCatalogPaint(){
- return document.getElementById('nameModal')?.classList.contains('show');
+ return document.getElementById('welcomeScreen')?.classList.contains('show') ||
+        document.getElementById('nameModal')?.classList.contains('show');
 }
 function flushFirstCatalogRender(){
  if(welcomeBlocksCatalogPaint())return;
@@ -558,15 +562,57 @@ function flushFirstCatalogRender(){
 function scheduleFirstCatalogRender(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(flushFirstCatalogRender,60)));
 }
-window.initNameOnboarding({
- onConfirm(name){
-  state.name=name;
-  $('#profileBtn').textContent=Array.from(name)[0].toUpperCase();
-  document.dispatchEvent(new Event('8apdf:profile-changed'));
- },
- onFinish(){scheduleFirstCatalogRender();}
+function closeOriginalWelcome(){
+  // Preserve the full welcome until the async stylesheet is applied.
+  if(originalWelcome.classList.contains('show')&&!window.__8apdfHomeStyleReady&&Date.now()-Number(window.__8apdfHomeStyleStart||0)<9000){setTimeout(closeOriginalWelcome,125);return;}
+  originalWelcome.classList.remove('show');originalWelcome.setAttribute('aria-hidden','true');delete document.documentElement.dataset.entryPending;
+  scheduleFirstCatalogRender();
+  document.body.classList.remove('locked');
+  clearTimeout(welcomeTimer);
+}
+function offerNotificationAfterWelcome(){}
+
+function originalShowWelcome(name,notifyAfter=false){
+  $('#orbitalWelcomeName').textContent=name||'Student';
+  document.body.classList.add('locked');
+  originalWelcome.classList.add('show');originalWelcome.setAttribute('aria-hidden','false');delete document.documentElement.dataset.entryPending;
+  clearTimeout(welcomeTimer);
+  const shownAt=Number(window.__8apdfWelcomeShownAt||0);
+  const remaining=shownAt?Math.max(0,1700-(performance.now()-shownAt)):1700;
+  welcomeTimer=setTimeout(()=>{closeOriginalWelcome();if(notifyAfter)offerNotificationAfterWelcome()},remaining);
+}
+const premiumOnboardingOpen=window.initNameOnboarding({
+  onConfirm(name){
+    state.name=name;
+    $('#profileBtn').textContent=Array.from(name)[0].toUpperCase();
+    document.dispatchEvent(new Event('8apdf:profile-changed'));
+  },
+  onFinish(){
+    scheduleFirstCatalogRender();
+    offerNotificationAfterWelcome();
+  }
 });
-try{sessionStorage.removeItem('8apdf_from_chat_v1')}catch{}
+// Same welcome animation on every reload and every new website open.
+const previousName=existingUserName().trim();
+let skipWelcome=false;
+let comingBackFromChat=false;
+try{skipWelcome=localStorage.getItem('8apdf_skip_welcome')==='1'}catch{}
+try{
+ comingBackFromChat=sessionStorage.getItem('8apdf_from_chat_v1')==='1';
+ if(comingBackFromChat)sessionStorage.removeItem('8apdf_from_chat_v1');
+}catch{}
+if(premiumOnboardingOpen){
+  // The versioned name experience owns this visit's welcome transition.
+}else if(window.__8apdfOrbitalWelcomeActive){
+  // First-paint splash owns its full two-second lifecycle, independently of API loading.
+  document.addEventListener('8apdf:welcome-finished',scheduleFirstCatalogRender,{once:true});
+}else if((skipWelcome||comingBackFromChat) && previousName && previousName!=='Student'){
+  closeOriginalWelcome();
+  originalNameModal.classList.remove('show');originalNameModal.setAttribute('aria-hidden','true');
+  document.body.classList.remove('locked');
+}else if(previousName && previousName!=='Student')closeOriginalWelcome();
+else closeOriginalWelcome();
+
 renderTimetable();renderNotes();renderMaterials();renderAnnouncements();
 window.__8apdfStudyBridge={
  documents:()=>state.materials.map(x=>({id:x.id,title:window.__8apdfTitleClarity?.display(x)||x.title,subject:x.subject,description:x.description,chapter:x.chapter,className:x.className,tags:Array.isArray(x.tags)?x.tags:[],createdAt:fmtDate(x.createdAt),dateMs:dateMs(x.createdAt),uploadedAtMs:pdfUploadMs(x),term:termOfPdf(x),pdfUrl:x.pdfUrl,available:validURL(x.pdfUrl)})),
