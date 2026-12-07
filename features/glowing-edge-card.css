@@ -1,0 +1,94 @@
+/* Colored Glowing Edge Card — native 8aPDF component, scoped to catalogue only. */
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) {
+  --ap-edge-base:#141414;
+  --ap-edge-border:#303030;
+  --ap-edge-latest:#79618d;
+  --ap-edge-shadow:0 10px 26px #0003;
+  --ap-edge-mesh:conic-gradient(from 18deg,#ffae71,#ff6ca9,#b486ff,#68d9de,#8ef2a7,#ffe598,#ffae71);
+  --ap-edge-size:155px;
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone="light"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) {
+  --ap-edge-base:#fff;
+  --ap-edge-border:#dcd9df;
+  --ap-edge-latest:#b09bc5;
+  --ap-edge-shadow:0 8px 24px #271c3a12;
+  --ap-edge-mesh:conic-gradient(from 18deg,#e58b36,#e94f91,#9661e8,#26a8a8,#53b87b,#e4b33e,#e58b36);
+}
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card),
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):is(:hover,:focus-within,.ap-motion-hover) {
+  background:var(--ap-edge-base)!important;
+  border-color:var(--ap-edge-border)!important;
+  box-shadow:var(--ap-edge-shadow)!important;
+  transform:none!important;
+  will-change:auto!important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest,
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest:is(:hover,:focus-within,.ap-motion-hover) {
+  background:var(--ap-edge-base)!important;
+  border-color:var(--ap-edge-latest)!important;
+  box-shadow:var(--ap-edge-shadow)!important;
+}
+/* Retire the previous blue visual surface, without changing the card hit target. */
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before,
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::after,
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):is(:hover,.ap-motion-hover,:focus-within)::before,
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):is(:hover,.ap-motion-hover,:focus-within)::after,
+html#limited-ui[data-ui-mode="studio"][data-tone][data-ap-motion-disabled] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before {
+  content:none!important;
+  display:none!important;
+}
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)>.ap-glowing-edge {
+  position:absolute!important;
+  inset:-1px!important;
+  display:block!important;
+  z-index:4!important;
+  border-radius:inherit!important;
+  pointer-events:none!important;
+  user-select:none!important;
+  opacity:0;
+  --edge-x:50%;
+  --edge-y:0%;
+  --edge-power:.75;
+  transition:opacity 380ms cubic-bezier(.22,.8,.25,1);
+  filter:drop-shadow(0 0 4px #f3b7ffb3) drop-shadow(0 0 8px #c694ff80);
+  mask-image:radial-gradient(ellipse var(--ap-edge-size) calc(var(--ap-edge-size) * .86) at var(--edge-x) var(--edge-y),#000 6%,#000 28%,#0009 57%,transparent 100%);
+}
+.ap-glowing-edge::before,.ap-glowing-edge::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  padding:1.65px;
+  background:var(--ap-edge-mesh);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  pointer-events:none;
+}
+.ap-glowing-edge::before {filter:saturate(1.18) brightness(1.12)}
+.ap-glowing-edge::after {padding:3px;filter:blur(7px) saturate(1.35);opacity:.94}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html#limited-ui[data-ui-mode="studio"][data-tone]:not([data-ap-motion-disabled]):not([data-motion="off"]):not([data-ultra-low="on"]) :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-edge-tracking>.ap-glowing-edge {
+    opacity:var(--edge-power);
+    transition:opacity 220ms cubic-bezier(.22,.8,.25,1);
+  }
+}
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):has(:focus-visible):not(.ap-edge-tracking)>.ap-glowing-edge {
+  opacity:.85;
+  mask-image:none;
+}
+@media(hover:none),(pointer:coarse) {
+  html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card):active>.ap-glowing-edge {opacity:.75;mask-image:none}
+}
+html#limited-ui[data-ui-mode="studio"][data-tone]:is([data-ap-motion-disabled],[data-motion="off"],[data-ultra-low="on"]) :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)>.ap-glowing-edge {transition:none;opacity:0}
+@media(prefers-reduced-motion:reduce) {
+  html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)>.ap-glowing-edge {transition:none;opacity:0}
+}
+@supports not (mask-composite:exclude) {
+  .ap-glowing-edge::before {background:none;border:2px solid #b486ff}
+  .ap-glowing-edge::after {display:none}
+}
