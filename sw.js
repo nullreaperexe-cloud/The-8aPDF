@@ -19,7 +19,7 @@ function safePath(value) {
   } catch { return '/'; }
 }
 /* Offline engine: only public app shell, explicit public assets, normalized catalogue and validated public PDF bytes. */
-const STATIC_ASSET_CACHE='8apdf-static-offline-v21';
+const STATIC_ASSET_CACHE='8apdf-static-offline-v22';
 const PDF_CACHE='8apdf-public-pdfs-v1';
 const SHELL='/index.html';
 const PAGES=new Set(['/','/index.html','/pdfs','/announcements','/updates','/settings','/tasks','/tests','/pdf-explorer','/school-calendar']);
