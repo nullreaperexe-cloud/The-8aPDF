@@ -31,6 +31,13 @@ html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announ
   border-color:var(--ap-edge-latest)!important;
   box-shadow:var(--ap-edge-shadow)!important;
 }
+/* Latest PDF cards use exactly the ordinary card surface, including on cached markup. */
+html#limited-ui[data-ui-mode="studio"][data-tone] #pdfGrid>.pdf-card.ap-latest,
+html#limited-ui[data-ui-mode="studio"][data-tone] #pdfGrid>.pdf-card.ap-latest:is(:hover,:focus-within,.ap-motion-hover) {
+  background:var(--ap-edge-base)!important;
+  border-color:var(--ap-edge-border)!important;
+  box-shadow:var(--ap-edge-shadow)!important;
+}
 /* Retire the previous blue visual surface, without changing the card hit target. */
 html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::before,
 html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card)::after,
