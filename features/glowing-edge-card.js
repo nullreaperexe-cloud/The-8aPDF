@@ -18,14 +18,11 @@ function mount(card){
  }
  return node;
 }
-function mountGrid(grid){
- for(const card of grid.children)if(card.matches(selector))mount(card);
-}
+// Mount the decorative layer only when a pointer actually enters a card.
+// Focus rings are still supplied by the existing native button styles.
 for(const id of ['pdfGrid','announcementGrid']){
  const grid=document.getElementById(id);
- if(!grid)continue;
- mountGrid(grid);
- new MutationObserver(()=>{mountGrid(grid);if(active&&!active.isConnected)settle()}).observe(grid,{childList:true});
+ if(grid)new MutationObserver(()=>{if(active&&!active.isConnected)settle()}).observe(grid,{childList:true});
 }
 function settle(){
  if(frame)cancelAnimationFrame(frame);
@@ -47,11 +44,12 @@ function draw(){
 function paint(now){
  frame=0;
  if(!active?.isConnected||disabled()||!target){settle();return}
- const dt=last?Math.min(now-last,50):16.7;last=now;
+ if(last&&now-last<32){frame=requestAnimationFrame(paint);return}
+ const dt=last?Math.min(now-last,80):33.3;last=now;
  const a=1-Math.exp(-dt/65);
  for(const key of ['x','y','power'])current[key]+=(target[key]-current[key])*a;
  const distance=Math.max(...['x','y','power'].map(k=>Math.abs(target[k]-current[k])));
- if(distance<.001){current={...target};draw();last=0;return}
+ if(distance<.008){current={...target};draw();last=0;return}
  draw();
  frame=requestAnimationFrame(paint);
 }
@@ -70,6 +68,7 @@ function track(e){
  if(!frame)frame=requestAnimationFrame(paint);
 }
 document.addEventListener('pointermove',track,{passive:true});
+document.addEventListener('focusin',e=>{const card=e.target.closest?.(selector);if(card&&!disabled())mount(card)},{passive:true});
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest?.(selector))settle()},{passive:true});
 window.addEventListener('scroll',settle,{capture:true,passive:true});
 window.addEventListener('resize',settle,{passive:true});
