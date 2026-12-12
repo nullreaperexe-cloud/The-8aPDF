@@ -197,11 +197,6 @@
   ],
   "redirects": [
     {
-      "source": "/",
-      "destination": "/folio-preview.html",
-      "permanent": false
-    },
-    {
       "source": "/classic",
       "destination": "/",
       "permanent": false
