@@ -2,10 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/folio-preview.html"
-    },
-    {
       "source": "/mocktest",
       "destination": "/mocktest.html"
     },
@@ -200,6 +196,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/",
+      "destination": "/folio-preview.html",
+      "permanent": false
+    },
     {
       "source": "/classic",
       "destination": "/",
