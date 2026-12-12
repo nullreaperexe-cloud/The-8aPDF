@@ -633,10 +633,11 @@ window.__8apdfStudyBridge={
  // Move continuously changing glow coordinates off <html> to prevent whole-page restyling.
  const glowSurface=document.getElementById('siteAmbientGlow')||root;
  let x=.5,y=.40,targetX=.5,targetY=.4,lastPointer=0,lastScroll=scrollY,lastScrollTime=performance.now(),scrollEnergy=0;
- let lastFrame=0,raf=0,frameDelay=0;
+ let lastFrame=0,raf=0,frameDelay=0,lastPaintX='',lastPaintY='',visible=true;
+ const visibility=()=>{visible=getComputedStyle(glowSurface).display!=='none'&&getComputedStyle(glowSurface).visibility!=='hidden'};visibility();
  // Keep every glow animation; throttle JS wakeups on slower hardware.
- const cadence=()=>innerWidth<650?90:(Number(navigator.hardwareConcurrency||8)<=4?55:36);
- const scheduleFrame=()=>{if(document.hidden||!settings.glow||window.__8apdfUltraLow?.enabled)return;frameDelay=window.setTimeout(()=>{frameDelay=0;raf=requestAnimationFrame(step)},cadence())};
+ const cadence=()=>performance.now()-lastScrollTime<160?120:performance.now()-lastPointer<700?55:110;
+ const scheduleFrame=()=>{if(document.hidden||!settings.glow||!visible||window.__8apdfUltraLow?.enabled)return;frameDelay=window.setTimeout(()=>{frameDelay=0;raf=requestAnimationFrame(step)},cadence())};
  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
  const reduced=()=>settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(fine) document.addEventListener('pointermove',e=>{
@@ -653,7 +654,7 @@ window.__8apdfStudyBridge={
  },{passive:true});
  function step(now){
   raf=0;
-  if(document.hidden||!settings.glow||window.__8apdfUltraLow?.enabled)return;
+  if(document.hidden||!settings.glow||!visible||window.__8apdfUltraLow?.enabled)return;
   if(now-lastFrame<cadence()){scheduleFrame();return}
   lastFrame=now;
   if(!reduced()){
@@ -670,14 +671,16 @@ window.__8apdfStudyBridge={
    const follow=.045+settings.glowSpeed*.0019;
    x+=(targetX-x)*follow;y+=(targetY-y)*follow;
   }
-  glowSurface.style.setProperty('--glow-x',(x*100).toFixed(2)+'%');
-  glowSurface.style.setProperty('--glow-y',(y*100).toFixed(2)+'%');
+  const px=(x*100).toFixed(1)+'%',py=(y*100).toFixed(1)+'%';
+  if(px!==lastPaintX){glowSurface.style.setProperty('--glow-x',px);lastPaintX=px}
+  if(py!==lastPaintY){glowSurface.style.setProperty('--glow-y',py);lastPaintY=py}
   scheduleFrame();
  }
- function restart(){if(raf)cancelAnimationFrame(raf);if(frameDelay)clearTimeout(frameDelay);raf=0;frameDelay=0;if(settings.glow&&!document.hidden&&!window.__8apdfUltraLow?.enabled)raf=requestAnimationFrame(step)}
+ function restart(){visibility();if(raf)cancelAnimationFrame(raf);if(frameDelay)clearTimeout(frameDelay);raf=0;frameDelay=0;if(settings.glow&&visible&&!document.hidden&&!window.__8apdfUltraLow?.enabled)raf=requestAnimationFrame(step)}
  document.addEventListener('visibilitychange',restart);
  document.addEventListener('8apdf:glow-change',restart);
   document.addEventListener('8apdf:ultra-low-change',restart);
+ new MutationObserver(restart).observe(root,{attributes:true,attributeFilter:['data-tone','data-ui-mode','data-motion','data-ultra-low']});
  restart();
 })();
 
