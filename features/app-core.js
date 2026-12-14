@@ -415,7 +415,37 @@ function normalizeDoc(d){
 }
 $('#pdfGrid').onclick=e=>{const bm=e.target.closest('[data-bookmark]');if(bm){let id=bm.dataset.bookmark;state.saved=state.saved.includes(id)?state.saved.filter(v=>v!==id):[...state.saved,id];store.set('8apdf_saved_v1',state.saved);renderMaterials();document.dispatchEvent(new Event('8apdf:bookmarks-changed'));toast(state.saved.includes(id)?'Saved to bookmarks':'Removed from bookmarks');return}let btn=e.target.closest('[data-pdf]');if(!btn)return;const x=state.materials.find(i=>i.id===btn.dataset.id);if(!x)return;pdfAction(x,btn.dataset.pdf)};
 function rememberRecent(x){state.recent=[x.id,...state.recent.filter(id=>id!==x.id)].slice(0,20);store.set('8apdf_recent_v1',state.recent);renderRecent();document.dispatchEvent(new Event('8apdf:document-opened'))}
-async function pdfAction(x,what){const feature=what==='download'?'download':what==='share'?'shortlinks':what==='summary'?'summary':'library';if(window.__8apdfFeatures?.enter(feature)===false)return;if(!validURL(x.pdfUrl)){toast('This screenshot-only preview has no PDF link yet. Live Supabase data is required.');return}if(what==='summary'){await summarizePdf(x);return}if(what==='preview'){const url=!navigator.onLine&&window.__8apdfOffline?.safePdf(x.pdfUrl)?window.__8apdfOffline.offlineUrl(x.pdfUrl):x.pdfUrl;window.open(url,'_blank','noopener,noreferrer');rememberRecent(x);return}if(what==='download'){const fname=(x.title||'study-material').replace(/[\\/:*?"<>|]/g,'-').trim().slice(0,125)+'.pdf';const url=!navigator.onLine&&window.__8apdfOffline?.safePdf(x.pdfUrl)?window.__8apdfOffline.offlineUrl(x.pdfUrl,true):'/api/download?url='+encodeURIComponent(x.pdfUrl)+'&filename='+encodeURIComponent(fname);window.open(url,'_blank','noopener,noreferrer');rememberRecent(x);return}if(what==='share' && typeof window.__8aPDFShortLinks==='function'){window.__8aPDFShortLinks(x);return;}if(what==='share'){const txt=x.title+'\n'+x.pdfUrl+'\nby 8aPDF';try{if(navigator.share)await navigator.share({title:x.title,text:txt,url:x.pdfUrl});else if(navigator.clipboard){await navigator.clipboard.writeText(txt);toast('PDF link copied to clipboard')}else window.prompt('Copy this link',txt)}catch(e){if(e.name!=='AbortError')toast('Unable to share right now')}}}
+const activePdfDownloads=new Set();
+function pdfDownloadFilename(x){
+ const title=String(window.__8apdfTitleClarity?.display(x)||x.title||'study-material');
+ let stem=title.trim().replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'-').replace(/[. ]+$/g,'').trim()||'study-material';
+ if(/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(stem))stem='_'+stem;
+ const encoder=new TextEncoder();
+ while(encoder.encode(stem).length>240)stem=Array.from(stem).slice(0,-1).join('');
+ return stem+'.pdf';
+}
+async function downloadPdfInPlace(x){
+ if(activePdfDownloads.has(x.id))return;
+ activePdfDownloads.add(x.id);
+ let objectUrl;
+ try{
+  const filename=pdfDownloadFilename(x);
+  const offline=!navigator.onLine&&window.__8apdfOffline?.safePdf(x.pdfUrl);
+  const url=offline?window.__8apdfOffline.offlineUrl(x.pdfUrl,true):'/api/download?url='+encodeURIComponent(x.pdfUrl)+'&filename='+encodeURIComponent(filename);
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw Error('PDF download unavailable');
+  const blob=await response.blob();
+  if(!(await blob.slice(0,1024).text()).includes('%PDF-'))throw Error('Invalid PDF response');
+  objectUrl=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=objectUrl;link.download=filename;link.hidden=true;
+  document.body.appendChild(link);
+  try{link.click()}finally{link.remove()}
+  rememberRecent(x);
+ }catch(error){console.warn('8aPDF download:',error);toast('PDF could not be downloaded. Please try again.')}
+ finally{activePdfDownloads.delete(x.id);if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),60000)}
+}
+async function pdfAction(x,what){const feature=what==='download'?'download':what==='share'?'shortlinks':what==='summary'?'summary':'library';if(window.__8apdfFeatures?.enter(feature)===false)return;if(!validURL(x.pdfUrl)){toast('This screenshot-only preview has no PDF link yet. Live Supabase data is required.');return}if(what==='summary'){await summarizePdf(x);return}if(what==='preview'){const url=!navigator.onLine&&window.__8apdfOffline?.safePdf(x.pdfUrl)?window.__8apdfOffline.offlineUrl(x.pdfUrl):x.pdfUrl;window.open(url,'_blank','noopener,noreferrer');rememberRecent(x);return}if(what==='download'){await downloadPdfInPlace(x);return}if(what==='share' && typeof window.__8aPDFShortLinks==='function'){window.__8aPDFShortLinks(x);return;}if(what==='share'){const txt=x.title+'\n'+x.pdfUrl+'\nby 8aPDF';try{if(navigator.share)await navigator.share({title:x.title,text:txt,url:x.pdfUrl});else if(navigator.clipboard){await navigator.clipboard.writeText(txt);toast('PDF link copied to clipboard')}else window.prompt('Copy this link',txt)}catch(e){if(e.name!=='AbortError')toast('Unable to share right now')}}}
 
 async function createPdfZip(selectedIds,onReady){
  if(!Array.isArray(selectedIds)){window.__8apdfOpenPage?.('/pdf-explorer?select=zip');return;}
