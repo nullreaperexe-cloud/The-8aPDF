@@ -71,12 +71,12 @@ function mount(){
 }
 function valid(s){return active===s&&!s.controller.signal.aborted}
 function pageBase(s,ratio){
- return s.fitWidth;
+ return !s.isDesktop&&s.doc?.numPages===1&&!s.singleFit ? Math.max(s.fitWidth,s.fitHeight*ratio) : s.fitWidth;
 }
 function updateControls(s){
  const ready=!!s?.doc,z=s?.zoom||1;
  zoomLabel.textContent=Math.round(z*100)+'%';
- zoomOut.disabled=!ready||z<=(s?.isDesktop?0.25:1)+.001;zoomIn.disabled=!ready||z>=4.999;fitButton.disabled=!ready;
+ zoomOut.disabled=!ready||z<=(0.25)+.001;zoomIn.disabled=!ready||z>=4.999;fitButton.disabled=!ready;
 }
 function layout(s){
  const w=scroller.clientWidth||innerWidth,h=scroller.clientHeight||innerHeight;
@@ -88,7 +88,7 @@ function layout(s){
  pages.style.setProperty('--ap-pdf-fit-width',s.fitWidth+'px');
  pages.style.setProperty('--ap-pdf-fit-height',s.fitHeight+'px');
  pages.style.setProperty('--ap-pdf-zoom',String(s.zoom));
- dialog.toggleAttribute('data-desktop',s.isDesktop);
+ dialog.toggleAttribute('data-desktop',s.isDesktop);dialog.toggleAttribute('data-single',s.doc?.numPages===1);
  updateControls(s);
 }
 function fitPage(s){
@@ -96,12 +96,12 @@ function fitPage(s){
  const view=scroller.getBoundingClientRect(),middle=(view.top+view.bottom)/2;
  let current=s.records[0],distance=Infinity;
  for(const p of s.records){const r=p.el.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-middle);if(d<distance){distance=d;current=p}}
- s.zoom=1;layout(s);finishZoom(s);
+ s.singleFit=!s.isDesktop&&s.doc.numPages===1;s.zoom=1;layout(s);finishZoom(s);
  if(current){const r=current.el.getBoundingClientRect();scroller.scrollTop+=r.top-view.top;}
  scroller.scrollLeft=0;
 }
 function zoom(s,value,x,y,pinching=false){
- if(!valid(s)||!s.doc)return;const next=clamp(value,s.isDesktop?0.25:1,5);if(Math.abs(next-s.zoom)<.003)return;
+ if(!valid(s)||!s.doc)return;const next=clamp(value,0.25,5);if(Math.abs(next-s.zoom)<.003)return;
  const before=s.base*s.zoom,oldTop=scroller.scrollTop,oldLeft=scroller.scrollLeft,oldMargin=Math.max(0,(scroller.clientWidth-before)/2);
  const ratio=next/s.zoom,anchorX=(oldLeft+x-oldMargin)/before;
  s.zoom=next;s.zooming=true;layout(s);
@@ -179,6 +179,6 @@ export async function openPdfPreview(item){
   const first=await s.doc.getPage(1);if(!valid(s))return;const v=first.getViewport({scale:1});s.ratio=v.width/v.height;
   const fragment=document.createDocumentFragment();
   for(let n=1;n<=s.doc.numPages;n++){const el=document.createElement('div');el.className='ap-preview-page';el.style.setProperty('--ap-pdf-ratio',s.ratio);el.setAttribute('role','img');el.setAttribute('aria-label','Page '+n);const p={number:n,el,rendered:0,task:null,loading:false,failed:false,page:n===1?first:null,canvas:null};s.records.push(p);fragment.append(el)}
-  layout(s);pages.append(fragment);scroller.scrollTo(0,0);schedule(s);
+  layout(s);pages.append(fragment);scroller.scrollTo(s.isDesktop?0:Math.max(0,(scroller.scrollWidth-scroller.clientWidth)/2),0);schedule(s);
  }catch(error){if(valid(s)){console.warn('Local PDF preview:',error);message(error?.name==='PasswordException'?'This PDF is password protected.':error?.message||'Unable to open PDF.')}}
 }

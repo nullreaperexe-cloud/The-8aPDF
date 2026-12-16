@@ -77,3 +77,13 @@ export async function uploadFile(job,metadata,callbacks) {
     xhr.send(form);
   });
 }
+
+export async function visitsAnalytics(page=1,signal){
+ const token=await accessToken(),url=SUPABASE_PROJECT_URL+'/rest/v1/website_visits';
+ const headers={apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token,Prefer:'count=exact'};
+ const day=new Date(Date.now()+19800000).toISOString().slice(0,10),start=new Date(Date.parse(day+'T00:00:00+05:30')).toISOString();
+ const [all,today]=await Promise.all([fetch(url+'?select=display_name,visited_at&order=visited_at.desc&limit=50&offset='+((page-1)*50),{headers,signal}),fetch(url+'?select=visit_id&visited_at=gte.'+encodeURIComponent(start)+'&limit=1',{method:'HEAD',headers,signal})]);
+ if(!all.ok||!today.ok)throw Error('Visit analytics unavailable.');
+ const count=r=>Number(r.headers.get('content-range')?.split('/').pop()||0)||0;
+ return {rows:await all.json(),total:count(all),today:count(today)};
+}

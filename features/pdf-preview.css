@@ -71,3 +71,11 @@ html#limited-ui #apPdfPreview .ap-preview-close,#apPdfPreview .ap-preview-close{
  #apPdfPreview .ap-preview-zoom{min-width:43px;text-align:center;font:12px/1 system-ui!important;color:#fff!important;font-variant-numeric:tabular-nums}
  #apPdfPreview .ap-preview-tool-divider{height:20px;width:1px;background:#ffffff26;margin:0 2px}
 }
+
+/* Mobile: single-page fill, no dark unused area, compact bottom-right zoom. */
+#apPdfPreview[data-single] .ap-preview-scroll{background:#fff!important}
+@media(hover:none),(pointer:coarse){
+ html#limited-ui #apPdfPreview .ap-preview-tools,#apPdfPreview .ap-preview-tools{display:flex!important;align-items:center!important;gap:2px!important;position:absolute!important;right:max(10px,env(safe-area-inset-right))!important;bottom:max(10px,env(safe-area-inset-bottom))!important;z-index:4!important;padding:3px!important;border-radius:12px!important;background:#202020e8!important;color:white!important;box-shadow:0 2px 8px #0004!important;}
+ html#limited-ui #apPdfPreview .ap-preview-tools button,#apPdfPreview .ap-preview-tools button{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#fff!important;font:22px/1 system-ui!important;box-shadow:none!important;transform:none!important;}
+ #apPdfPreview .ap-preview-tools button:disabled{opacity:.35!important}#apPdfPreview .ap-preview-tools svg{width:17px;height:17px}#apPdfPreview .ap-preview-zoom,#apPdfPreview .ap-preview-tool-divider{display:none!important}
+}
