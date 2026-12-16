@@ -46,3 +46,29 @@ html#limited-ui #apPdfPreview .ap-preview-close,#apPdfPreview .ap-preview-close{
 }
 @keyframes ap-pdf-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#apPdfPreview .ap-preview-status[data-loading]::before{animation:none}}
+
+/* Desktop-only floating controls. No toolbar space or border around the PDF. */
+#apPdfPreview .ap-preview-tools{display:none!important}
+#apPdfPreview[data-desktop] .ap-preview-pages{width:max-content;min-width:100%}
+#apPdfPreview[data-desktop] .ap-preview-page{
+ width:calc(var(--ap-pdf-zoom,1) * min(var(--ap-pdf-fit-width,100vw),calc(var(--ap-pdf-fit-height,100dvh) * var(--ap-pdf-ratio,.707))));
+}
+@media(hover:hover) and (pointer:fine){
+ html#limited-ui #apPdfPreview[data-desktop] .ap-preview-tools,#apPdfPreview[data-desktop] .ap-preview-tools{
+  position:absolute!important;top:10px!important;left:10px!important;z-index:4!important;
+  display:flex!important;align-items:center!important;gap:3px!important;padding:4px!important;
+  background:#202020ee!important;color:#fff!important;border:1px solid #ffffff20!important;
+  border-radius:10px!important;box-shadow:0 2px 10px #0004!important;white-space:nowrap;
+ }
+ html#limited-ui #apPdfPreview .ap-preview-tools button,#apPdfPreview .ap-preview-tools button{
+  display:grid!important;place-items:center!important;width:30px!important;height:30px!important;min-width:30px!important;
+  border:0!important;border-radius:6px!important;background:transparent!important;color:#fff!important;
+  padding:0!important;box-shadow:none!important;transform:none!important;font:20px/1 system-ui!important;cursor:pointer;
+ }
+ html#limited-ui #apPdfPreview .ap-preview-tools button:hover:not(:disabled){background:#ffffff20!important}
+ #apPdfPreview .ap-preview-tools button:disabled{opacity:.35!important;cursor:default!important}
+ #apPdfPreview .ap-preview-tools button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+ #apPdfPreview .ap-preview-tools svg{width:17px;height:17px;pointer-events:none}
+ #apPdfPreview .ap-preview-zoom{min-width:43px;text-align:center;font:12px/1 system-ui!important;color:#fff!important;font-variant-numeric:tabular-nums}
+ #apPdfPreview .ap-preview-tool-divider{height:20px;width:1px;background:#ffffff26;margin:0 2px}
+}
