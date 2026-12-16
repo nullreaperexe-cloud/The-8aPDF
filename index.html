@@ -998,7 +998,63 @@ html#limited-ui #limitedAura.local-aura::after,#mockAura.local-aura::after{top:-
 html#limited-ui body>#limitedAura,#mockAura,html#limited-ui .limited-overlay-aura{background:#000!important;filter:hue-rotate(90deg)!important}
 :is(#limitedAura,#mockAura,.limited-overlay-aura)::before,:is(#limitedAura,#mockAura,.limited-overlay-aura)::after{content:none!important;animation:none!important}
 :is(#limitedAura,#mockAura,.limited-overlay-aura)>iframe:not([data-aura-ready="true"]){visibility:hidden!important;opacity:0!important}
-</style><link rel="stylesheet" href="/features/light-appearance.css?v=20261206-1"><link rel="stylesheet" href="/features/glowing-edge-card.css?v=neutral-latest-20261208"><script defer src="/features/glowing-edge-card.js?v=smooth-20261212-1"></script></head>
+</style><link rel="stylesheet" href="/features/light-appearance.css?v=20261206-1"><link rel="stylesheet" href="/features/glowing-edge-card.css?v=neutral-latest-20261208"><script defer src="/features/glowing-edge-card.js?v=smooth-20261212-1"></script>
+<style id="8apdf-adaptive-aura-and-card-size">
+/* Match the reference three-card layout at the existing 1280px catalogue width.
+   Fixed maximum track size; fewer tracks on smaller desktops instead of tiny cards. */
+@media(min-width:811px){
+ html#limited-ui[data-ui-mode="studio"][data-tone]:not([data-layout="list"]) #library #pdfGrid{
+  grid-template-columns:repeat(auto-fill,minmax(0,min(100%,414px)))!important;
+  width:100%!important;max-width:1280px!important;margin-inline:auto!important;
+  justify-content:center!important;gap:18px!important;
+ }
+ html#limited-ui[data-ui-mode="studio"][data-tone]:not([data-layout="list"]) #library #pdfGrid>.pdf-card{
+  box-sizing:border-box!important;width:100%!important;max-width:414px!important;min-height:364px!important;
+ }
+}
+@media(min-width:811px) and (max-width:900px){
+ html#limited-ui[data-ui-mode="studio"][data-tone]:not([data-layout="list"]) #library #pdfGrid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
+html#limited-ui[data-ui-mode="studio"][data-tone][data-layout="list"] #library #pdfGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-width:600px){html#limited-ui[data-ui-mode="studio"][data-tone][data-layout="list"] #library #pdfGrid{grid-template-columns:minmax(0,1fr)!important}}
+/* Always paint a local, low-cost aura until the original shader has rendered.
+   No filter, WebGL, image download, large blur or per-frame JS in this fallback. */
+html#limited-ui[data-tone="dark"] :is(#limitedAura,.limited-overlay-aura):not([data-aura-state="ready"]){
+ background:radial-gradient(ellipse at 50% 20%,#10132c 0%,#090b18 35%,#000 72%)!important;filter:none!important;
+}
+html#limited-ui[data-tone="light"] :is(#limitedAura,.limited-overlay-aura):not([data-aura-state="ready"]){
+ background:radial-gradient(ellipse at 50% 20%,#dce6ff 0%,#eee9fb 40%,#f6f8fc 75%)!important;filter:none!important;
+}
+html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura):not([data-aura-state="ready"])::before,
+html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura):not([data-aura-state="ready"])::after{
+ content:""!important;position:absolute;pointer-events:none;display:block;inset:-8% -10% 12%;opacity:.85;
+ background:radial-gradient(ellipse at 50% 12%,transparent 12%,#4446a955 24%,#30357744 35%,transparent 56%),
+ radial-gradient(ellipse at 22% 25%,#26287577,transparent 42%),
+ radial-gradient(ellipse at 78% 22%,#66419966,transparent 43%);
+ animation:apAuraDrift 16s ease-in-out infinite alternate!important;
+}
+html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura):not([data-aura-state="ready"])::after{
+ opacity:.55;animation-duration:23s!important;animation-direction:alternate-reverse!important;
+}
+html#limited-ui[data-tone="light"] :is(#limitedAura,.limited-overlay-aura):not([data-aura-state="ready"])::before,
+html#limited-ui[data-tone="light"] :is(#limitedAura,.limited-overlay-aura):not([data-aura-state="ready"])::after{
+ background:radial-gradient(ellipse at 50% 12%,transparent 12%,#a8b7ef77 25%,transparent 55%),radial-gradient(ellipse at 80% 25%,#d0bdf477,transparent 46%);
+}
+@keyframes apAuraDrift{from{transform:translate3d(-3%,0,0) scale(.98)}to{transform:translate3d(3%,4%,0) scale(1.06)}}
+html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura):not([data-aura-state="ready"])>.\38 apdf-original-canvas{visibility:hidden!important}
+html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura)[data-aura-state="ready"]>.\38 apdf-original-canvas{visibility:visible!important}
+html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura)[data-aura-visible="off"]::before,
+html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura)[data-aura-visible="off"]::after{animation-play-state:paused!important}
+html#limited-ui:is([data-motion="off"],[data-ultra-low="on"])[data-tone] :is(#limitedAura,.limited-overlay-aura)::before,
+html#limited-ui:is([data-motion="off"],[data-ultra-low="on"])[data-tone] :is(#limitedAura,.limited-overlay-aura)::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura)::before,
+ html#limited-ui[data-tone] :is(#limitedAura,.limited-overlay-aura)::after{animation:none!important}
+}
+</style>
+</head>
 <body><div id="crimsonSky" aria-hidden="true"><i class="crimson-grid"></i><i class="crimson-orb"></i><i class="crimson-star"></i><i class="crimson-star two"></i></div><div aria-hidden="true" id="siteAmbientGlow"></div><section aria-hidden="true" aria-live="polite" class="welcome-screen" id="welcomeScreen">
 <svg class="orbital-art orbital-d" viewBox="0 0 1792 856" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="orb-d-top"><stop stop-color="#2f126b" stop-opacity="0"/><stop offset=".36" stop-color="#5020d1" stop-opacity=".6"/><stop offset=".67" stop-color="#ab79ff"/><stop offset=".78" stop-color="#f1deff"/><stop offset=".88" stop-color="#7133ff"/><stop offset="1" stop-color="#251046" stop-opacity="0"/></linearGradient>
@@ -1407,7 +1463,7 @@ MIT License, Copyright (c) marcelodolza (Marcelo Dolza), mahiatlinux (Maheswar K
 <script defer src="/crimson-v6-motion.js?v=unified-motion-20261205"></script><script defer src="/crimson-v8-overview.js?v=live-status-20261205"></script>
 
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
-<script defer src="/features/aura-loader.js?v=smooth-20261212-1"></script>
+<script defer src="/features/aura-loader.js?v=adaptive-20261216"></script>
 <script defer src="/features/limited-ui.js?v=light-20261206"></script>
 <script defer src="/features/limited-workspace.js?v=local-original-aura-20261205"></script>
 </body>
