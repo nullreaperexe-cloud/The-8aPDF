@@ -1,0 +1,48 @@
+/* Top-layer reader: no native PDF toolbar, no browser fullscreen API. */
+html#limited-ui #apPdfPreview, #apPdfPreview {
+ position:fixed!important;inset:0!important;margin:0!important;padding:0!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;
+ background:#1b1b1b!important;color:#fff!important;z-index:2147483647!important;
+}
+#apPdfPreview:not([open]){display:none!important}
+#apPdfPreview::backdrop{background:#1b1b1b!important}
+#apPdfPreview .ap-preview-scroll{
+ position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;
+ background:#1b1b1b;direction:ltr;
+}
+#apPdfPreview .ap-preview-pages{
+ display:flex;flex-direction:column;align-items:center;gap:3px;
+ min-width:100%;width:max(100%,var(--ap-pdf-width,100%));margin:0;padding:0;
+}
+#apPdfPreview .ap-preview-page{
+ display:block;position:relative;flex:none;width:var(--ap-pdf-width,100%);
+ aspect-ratio:var(--ap-pdf-ratio,.707);margin:0;padding:0;background:white;
+ border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden;
+}
+#apPdfPreview .ap-preview-page canvas{
+ position:absolute;inset:0;display:block;width:100%!important;height:100%!important;
+ border:0!important;border-radius:0!important;max-width:none!important;
+}
+html#limited-ui #apPdfPreview .ap-preview-close,#apPdfPreview .ap-preview-close{
+ position:absolute!important;top:max(10px,env(safe-area-inset-top))!important;
+ right:max(10px,env(safe-area-inset-right))!important;
+ width:42px!important;height:42px!important;min-width:42px!important;
+ padding:0!important;display:grid!important;place-items:center!important;
+ border:0!important;border-radius:50%!important;background:#202020e8!important;
+ color:#fff!important;cursor:pointer;z-index:3;box-shadow:0 2px 10px #0004!important;
+ font:28px/1 system-ui!important;transform:none!important;touch-action:manipulation;
+}
+#apPdfPreview .ap-preview-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#apPdfPreview .ap-preview-status{
+ position:absolute;inset:0;display:grid;place-content:center;text-align:center;
+ padding:30px;pointer-events:none;font:15px/1.5 system-ui;color:#fff;z-index:2;
+}
+#apPdfPreview .ap-preview-status[hidden]{display:none!important}
+#apPdfPreview .ap-preview-status[data-loading]::before{
+ content:"";width:23px;height:23px;border:2px solid #ffffff30;border-top-color:#fff;
+ border-radius:50%;margin:0 auto 12px;animation:ap-pdf-spin .7s linear infinite;
+}
+@keyframes ap-pdf-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#apPdfPreview .ap-preview-status[data-loading]::before{animation:none}}

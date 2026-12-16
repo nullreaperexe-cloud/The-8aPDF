@@ -1,5 +1,5 @@
 /* Stage browser assets only; Vercel builds /api functions from source separately. */
-import { readdir, mkdir, copyFile, rm, lstat, readFile, writeFile } from 'node:fs/promises';
+import { readdir, mkdir, copyFile, rm, lstat, readFile, writeFile, cp } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 const out='public';
 const dirs=new Set(['assets','features','shared','admin','chat','music-library','data','HTML CODE']);
@@ -38,6 +38,24 @@ for(const page of publicPages){
 for(const path of ['/data/school-calendar-days.json','/shared/school-calendar-core.js','/shared/school-inbox.js','/features/legacy-music-panel.js?v=1','/assets/study-landscape-light.webp']){
  try{if((await lstat(join(out,path.split('?')[0].slice(1)))).isFile())discovered.add(path)}catch{}
 }
+// Self-host a pinned PDF.js legacy browser build, with all offline decoder/font assets.
+const pdfSource='node_modules/pdfjs-dist',pdfDest='assets/pdfjs-5.4.149';
+await mkdir(join(out,pdfDest),{recursive:true});
+for(const file of ['pdf.min.mjs','pdf.worker.min.mjs'])await copyFile(join(pdfSource,'legacy/build',file),join(out,pdfDest,file));
+await copyFile(join(pdfSource,'LICENSE'),join(out,pdfDest,'LICENSE'));
+for(const folder of ['cmaps','standard_fonts','wasm','iccs']){
+ try{await lstat(join(pdfSource,folder))}catch{if(folder==='iccs')continue;throw Error('Missing PDF.js '+folder)}
+ await cp(join(pdfSource,folder),join(out,pdfDest,folder),{recursive:true});
+}
+async function discoverPdfAssets(dir){
+ for(const item of await readdir(join(out,dir),{withFileTypes:true})){
+  const path=join(dir,item.name);
+  if(item.isDirectory())await discoverPdfAssets(path);
+  else if(!/LICENSE|README|\.map$/i.test(item.name))discovered.add('/'+path.split('\\').join('/'));
+ }
+}
+await discoverPdfAssets(pdfDest);
+console.log('[offline] self-hosted PDF.js 5.4.149 with worker, fonts and decoders');
 const workerPath=join(out,'sw.js'),worker=await readFile(workerPath,'utf8');
 await writeFile(workerPath,worker.replace('const ASSETS=[','const ASSETS=['+[...discovered].map(JSON.stringify).join(',')+','));
 console.log('[offline] discovered',discovered.size,'public dependencies');
