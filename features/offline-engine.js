@@ -9,20 +9,16 @@ function clean(kind,items){return items.map(item=>Object.fromEntries(allow[kind]
 async function read(kind){if(!supported()||!allow[kind])return null;try{const cache=await caches.open(DATA),response=await cache.match(key(kind));const data=await response?.json();return data&&Array.isArray(data.items)?data:null}catch{return null}}
 async function write(kind,items){if(!supported()||!allow[kind]||!Array.isArray(items))return false;try{const json=JSON.stringify({savedAt:Date.now(),items:clean(kind,items)});if(new Blob([json]).size>12*1024*1024)return false;const cache=await caches.open(DATA);await cache.put(key(kind),new Response(json,{headers:{'Content-Type':'application/json'}}));return true}catch{return false}}
 let busy=false,retryTimer=0,retryDelay=10000,latestTargets=[],lastFailed=0;
-const MAX_PARALLEL=4;
-// Start automatic offline downloads after initial load without requiring interaction.
-let idleTimer=0,idleHandle=0,pageLoaded=document.readyState==='complete';
-const canSync=()=>pageLoaded&&navigator.onLine;
-function scheduleSync(delay=1000){
- clearTimeout(idleTimer);if(idleHandle&&window.cancelIdleCallback)cancelIdleCallback(idleHandle);idleHandle=0;
+const parallelLimit=()=>navigator.connection?.saveData||/^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType||'')||navigator.deviceMemory>0&&navigator.deviceMemory<=2?4:8;
+// Start as soon as the catalogue is available; no load/idle/user-interaction gate.
+let syncTimer=0;
+const canSync=()=>navigator.onLine;
+function scheduleSync(delay=0){
+ clearTimeout(syncTimer);syncTimer=0;
  if(!canSync()||busy||!latestTargets.length)return;
- idleTimer=setTimeout(()=>{idleTimer=0;if(!canSync())return;
-  if(window.requestIdleCallback)idleHandle=requestIdleCallback(()=>{idleHandle=0;runSync().catch(()=>{})},{timeout:5000});
-  else runSync().catch(()=>{});
- },delay);
+ if(delay>0){syncTimer=setTimeout(()=>runSync().catch(()=>{}),delay);return;}
+ runSync().catch(()=>{});
 }
-
-window.addEventListener('load',()=>{pageLoaded=true;scheduleSync()},{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleSync()});
 navigator.connection?.addEventListener?.('change',()=>scheduleSync());
 function selectTargets(items,saved=[]){
@@ -43,7 +39,7 @@ async function cachePdf(url,cache){
  for(const endpoint of edu?[proxy,url]:[url,proxy]){
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),45000);
   try{
-   const response=await fetch(endpoint,{credentials:'omit',cache:'no-store',signal:abort.signal,redirect:'error',priority:'low'});
+   const response=await fetch(endpoint,{credentials:'omit',cache:'no-store',signal:abort.signal,redirect:'error',priority:'auto'});
    if(!response.ok||response.type==='opaque'||!response.body||Number(response.headers.get('content-length')||0)>MAX_FILE)continue;
    const reader=response.body.getReader(),chunks=[];let size=0,oversize=false;
    while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_FILE){await reader.cancel();oversize=true;break}chunks.push(value)}
@@ -65,10 +61,11 @@ async function runSync(){
  busy=true;clearTimeout(retryTimer);lastFailed=0;const targets=latestTargets.slice();
  try{
   const cache=await caches.open(PDF),keep=new Set(targets.map(pdfKey));
-  const checks=await Promise.all(targets.map(async url=>await cache.match(pdfKey(url))?null:url));
+  const existing=new Set((await cache.keys()).map(request=>request.url));
+  const checks=targets.map(url=>existing.has(pdfKey(url))?null:url);
   const queue=checks.filter(Boolean);
   // Reuse existing bytes, transfer only missing files and fill all available worker slots.
-  const parallel=Math.min(MAX_PARALLEL,queue.length);
+  const parallel=Math.min(parallelLimit(),queue.length);
   await Promise.all(Array.from({length:parallel},async()=>{while(queue.length&&canSync()){const url=queue.shift();try{if(!await cachePdf(url,cache))lastFailed++}catch{lastFailed++}}}));
   if(queue.length)lastFailed+=queue.length;
   // Keep the previous offline set until every new target has downloaded successfully.
@@ -82,7 +79,8 @@ async function runSync(){
 function offlineUrl(url,download=false){return '/__8apdf_offline/pdf?url='+encodeURIComponent(url)+(download?'&download=1':'')}
 // Intentionally silent: no download, readiness, or offline-status popups.
 function updateStatus(){document.getElementById('offlineEngineStatus')?.remove()}
-window.__8apdfOffline={read,write,syncPdfs,safePdf,offlineUrl,updateStatus};
+async function readiness(){const cache=await caches.open(PDF);const present=new Set((await cache.keys()).map(request=>request.url));const cached=latestTargets.filter(url=>present.has(pdfKey(url))).length;return {target:latestTargets.length,cached,busy,ready:latestTargets.length>0&&cached===latestTargets.length}}
+window.__8apdfOffline={read,write,syncPdfs,safePdf,offlineUrl,updateStatus,readiness};
 window.addEventListener('online',()=>{retryDelay=10000;scheduleSync()});
 updateStatus();
 })();
