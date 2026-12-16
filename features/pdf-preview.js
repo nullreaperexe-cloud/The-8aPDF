@@ -36,7 +36,7 @@ function message(text,loading=false){status.textContent=text;status.hidden=!text
 function mount(){
  if(dialog)return;
  dialog=document.createElement('dialog');dialog.id='apPdfPreview';dialog.setAttribute('aria-label','PDF preview');
- dialog.innerHTML='<div class="ap-preview-scroll" tabindex="0" aria-label="PDF pages"><div class="ap-preview-pages"></div></div><div class="ap-preview-status" role="status" aria-live="polite" hidden></div><div class="ap-preview-tools" role="group" aria-label="PDF zoom controls"><button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button><output class="ap-preview-zoom" aria-live="polite">100%</output><button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><span class="ap-preview-tool-divider" aria-hidden="true"></span><button type="button" data-zoom="fit" aria-label="Fit entire page to screen" title="Fit to screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><rect x="8" y="7" width="8" height="10" rx="1"/></svg></button></div><button class="ap-preview-close" type="button" aria-label="Close PDF preview">×</button>';
+ dialog.innerHTML='<div class="ap-preview-scroll" tabindex="0" aria-label="PDF pages"><div class="ap-preview-pages"></div></div><div class="ap-preview-status" role="status" aria-live="polite" hidden></div><div class="ap-preview-tools" role="group" aria-label="PDF zoom controls"><button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button><output class="ap-preview-zoom" aria-live="polite">100%</output><button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><span class="ap-preview-tool-divider" aria-hidden="true"></span><button type="button" data-zoom="fit" aria-label="Fit PDF to screen width" title="Fit to width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16M21 4v16M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg></button></div><button class="ap-preview-close" type="button" aria-label="Close PDF preview">×</button>';
  document.body.append(dialog);scroller=dialog.querySelector('.ap-preview-scroll');pages=dialog.querySelector('.ap-preview-pages');status=dialog.querySelector('.ap-preview-status');closeButton=dialog.querySelector('.ap-preview-close');
  toolbar=dialog.querySelector('.ap-preview-tools');zoomLabel=toolbar.querySelector('output');zoomOut=toolbar.querySelector('[data-zoom="out"]');zoomIn=toolbar.querySelector('[data-zoom="in"]');fitButton=toolbar.querySelector('[data-zoom="fit"]');
  toolbar.addEventListener('click',e=>{
@@ -71,18 +71,18 @@ function mount(){
 }
 function valid(s){return active===s&&!s.controller.signal.aborted}
 function pageBase(s,ratio){
- return s.isDesktop?Math.min(s.fitWidth,s.fitHeight*ratio):s.fitWidth;
+ return s.fitWidth;
 }
 function updateControls(s){
  const ready=!!s?.doc,z=s?.zoom||1;
  zoomLabel.textContent=Math.round(z*100)+'%';
- zoomOut.disabled=!ready||z<=1.001;zoomIn.disabled=!ready||z>=4.999;fitButton.disabled=!ready;
+ zoomOut.disabled=!ready||z<=(s?.isDesktop?0.25:1)+.001;zoomIn.disabled=!ready||z>=4.999;fitButton.disabled=!ready;
 }
 function layout(s){
  const w=scroller.clientWidth||innerWidth,h=scroller.clientHeight||innerHeight;
  s.isDesktop=desktop.matches;
- // Reserve a little space for the scrollbar/rounding, not a toolbar or page border.
- s.fitWidth=Math.max(1,w-(s.isDesktop?2:0));s.fitHeight=Math.max(1,h-2);
+ // Fit the entire available content width; vertical scrolling preserves the PDF aspect ratio.
+ s.fitWidth=Math.max(1,w);s.fitHeight=Math.max(1,h);
  s.base=pageBase(s,s.ratio);
  pages.style.setProperty('--ap-pdf-width',Math.max(1,s.base*s.zoom)+'px');
  pages.style.setProperty('--ap-pdf-fit-width',s.fitWidth+'px');
@@ -101,7 +101,7 @@ function fitPage(s){
  scroller.scrollLeft=0;
 }
 function zoom(s,value,x,y,pinching=false){
- if(!valid(s)||!s.doc)return;const next=clamp(value,1,5);if(Math.abs(next-s.zoom)<.003)return;
+ if(!valid(s)||!s.doc)return;const next=clamp(value,s.isDesktop?0.25:1,5);if(Math.abs(next-s.zoom)<.003)return;
  const before=s.base*s.zoom,oldTop=scroller.scrollTop,oldLeft=scroller.scrollLeft,oldMargin=Math.max(0,(scroller.clientWidth-before)/2);
  const ratio=next/s.zoom,anchorX=(oldLeft+x-oldMargin)/before;
  s.zoom=next;s.zooming=true;layout(s);

@@ -49,10 +49,9 @@ html#limited-ui #apPdfPreview .ap-preview-close,#apPdfPreview .ap-preview-close{
 
 /* Desktop-only floating controls. No toolbar space or border around the PDF. */
 #apPdfPreview .ap-preview-tools{display:none!important}
-#apPdfPreview[data-desktop] .ap-preview-pages{width:max-content;min-width:100%}
-#apPdfPreview[data-desktop] .ap-preview-page{
- width:calc(var(--ap-pdf-zoom,1) * min(var(--ap-pdf-fit-width,100vw),calc(var(--ap-pdf-fit-height,100dvh) * var(--ap-pdf-ratio,.707))));
-}
+#apPdfPreview[data-desktop] .ap-preview-scroll{scrollbar-gutter:stable}
+#apPdfPreview[data-desktop] .ap-preview-pages{width:max(100%,var(--ap-pdf-width,100%));min-width:100%}
+#apPdfPreview[data-desktop] .ap-preview-page{width:var(--ap-pdf-width,100%)}
 @media(hover:hover) and (pointer:fine){
  html#limited-ui #apPdfPreview[data-desktop] .ap-preview-tools,#apPdfPreview[data-desktop] .ap-preview-tools{
   position:absolute!important;top:10px!important;left:10px!important;z-index:4!important;
