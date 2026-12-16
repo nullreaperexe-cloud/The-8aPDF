@@ -1004,17 +1004,17 @@ html#limited-ui body>#limitedAura,#mockAura,html#limited-ui .limited-overlay-aur
    Fixed maximum track size; fewer tracks on smaller desktops instead of tiny cards. */
 @media(min-width:811px){
  html#limited-ui[data-ui-mode="studio"][data-tone]:not([data-layout="list"]) #library #pdfGrid{
-  grid-template-columns:repeat(auto-fill,minmax(0,min(100%,414px)))!important;
-  width:100%!important;max-width:1280px!important;margin-inline:auto!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%!important;max-width:1278px!important;margin-inline:auto!important;
   justify-content:center!important;gap:18px!important;
  }
  html#limited-ui[data-ui-mode="studio"][data-tone]:not([data-layout="list"]) #library #pdfGrid>.pdf-card{
   box-sizing:border-box!important;width:100%!important;max-width:414px!important;min-height:364px!important;
  }
 }
-@media(min-width:811px) and (max-width:900px){
+@media(min-width:811px) and (max-width:1199px){
  html#limited-ui[data-ui-mode="studio"][data-tone]:not([data-layout="list"]) #library #pdfGrid{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:846px!important;
  }
 }
 html#limited-ui[data-ui-mode="studio"][data-tone][data-layout="list"] #library #pdfGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
