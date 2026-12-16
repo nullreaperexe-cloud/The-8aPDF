@@ -2,7 +2,6 @@
 html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) {
   --ap-edge-base:#141414;
   --ap-edge-border:#303030;
-  --ap-edge-latest:#79618d;
   --ap-edge-shadow:0 10px 26px #0003;
   --ap-edge-mesh:conic-gradient(from 18deg,#ffae71,#ff6ca9,#b486ff,#68d9de,#8ef2a7,#ffe598,#ffae71);
   --ap-edge-size:155px;
@@ -13,7 +12,6 @@ html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announ
 html#limited-ui[data-ui-mode="studio"][data-tone="light"] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card) {
   --ap-edge-base:#fff;
   --ap-edge-border:#dcd9df;
-  --ap-edge-latest:#b09bc5;
   --ap-edge-shadow:0 8px 24px #271c3a12;
   --ap-edge-mesh:conic-gradient(from 18deg,#e58b36,#e94f91,#9661e8,#26a8a8,#53b87b,#e4b33e,#e58b36);
 }
@@ -28,12 +26,12 @@ html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announ
 html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest,
 html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest:is(:hover,:focus-within,.ap-motion-hover) {
   background:var(--ap-edge-base)!important;
-  border-color:var(--ap-edge-latest)!important;
+  border-color:var(--ap-edge-border)!important;
   box-shadow:var(--ap-edge-shadow)!important;
 }
-/* Latest PDF cards use exactly the ordinary card surface, including on cached markup. */
-html#limited-ui[data-ui-mode="studio"][data-tone] #pdfGrid>.pdf-card.ap-latest,
-html#limited-ui[data-ui-mode="studio"][data-tone] #pdfGrid>.pdf-card.ap-latest:is(:hover,:focus-within,.ap-motion-hover) {
+/* Latest PDF and announcement cards use exactly the ordinary card surface, including on cached markup. */
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest,
+html#limited-ui[data-ui-mode="studio"][data-tone] :is(#pdfGrid>.pdf-card,#announcementGrid>.notice-card).ap-latest:is(:hover,:focus-within,.ap-motion-hover) {
   background:var(--ap-edge-base)!important;
   border-color:var(--ap-edge-border)!important;
   box-shadow:var(--ap-edge-shadow)!important;

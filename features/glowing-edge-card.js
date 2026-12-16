@@ -1,4 +1,4 @@
-/* One delegated edge effect: PDF hover orbits the rounded border; notices keep pointer tracking. */
+/* One delegated edge effect: PDFs and announcements orbit their rounded border on hover. */
 (()=>{
 'use strict';
 const root=document.documentElement;
@@ -98,7 +98,7 @@ function track(e){
   if(!bounds.width||!bounds.height)return;
   active=card;layer=mount(card);
   target=position(e);current={...target};
-  if(card.matches('#pdfGrid>.pdf-card')){
+  if(card.matches(selector)){
    const radius=Math.max(0,Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius)||0,bounds.width/2,bounds.height/2));
    orbit=perimeter(bounds.width,bounds.height,radius);
    orbit.offset=startDistance(orbit,target.x*bounds.width,target.y*bounds.height);
