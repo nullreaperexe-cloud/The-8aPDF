@@ -664,7 +664,7 @@ window.__8apdfStudyBridge={
  const glowSurface=document.getElementById('siteAmbientGlow')||root;
  let x=.5,y=.40,targetX=.5,targetY=.4,lastPointer=0,lastScroll=scrollY,lastScrollTime=performance.now(),scrollEnergy=0;
  let lastFrame=0,raf=0,frameDelay=0,lastPaintX='',lastPaintY='',visible=true;
- const visibility=()=>{visible=getComputedStyle(glowSurface).display!=='none'&&getComputedStyle(glowSurface).visibility!=='hidden'};visibility();
+ const visibility=()=>{if(root.id==='limited-ui'&&root.dataset.uiMode==='studio'){visible=false;return}const style=getComputedStyle(glowSurface);visible=style.display!=='none'&&style.visibility!=='hidden'};
  // Keep every glow animation; throttle JS wakeups on slower hardware.
  const cadence=()=>performance.now()-lastScrollTime<160?120:performance.now()-lastPointer<700?55:110;
  const scheduleFrame=()=>{if(document.hidden||!settings.glow||!visible||window.__8apdfUltraLow?.enabled)return;frameDelay=window.setTimeout(()=>{frameDelay=0;raf=requestAnimationFrame(step)},cadence())};

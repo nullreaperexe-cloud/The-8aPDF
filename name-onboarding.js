@@ -22,8 +22,8 @@ window.initNameOnboarding=({onConfirm=()=>{},onFinish=()=>{}}={})=>{
  input.addEventListener('input',update);update();
  function trap(event){if(event.key!=='Tab'||submitting)return;const focusable=[input,...(button.disabled?[]:[button])];const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}
  modal.addEventListener('keydown',trap);
- // Do not open the mobile keyboard automatically. The field remains one tap away.
- try{if(window.matchMedia('(pointer: fine)').matches)input.focus({preventScroll:true});else modal.focus({preventScroll:true})}catch{}
+ // Avoid synchronous layout during boot: the first input remains accessible via click or Tab.
+ // Do not auto-focus a hidden modal or open an unsolicited mobile keyboard.
  const release=()=>{modal.classList.remove('show');modal.setAttribute('aria-hidden','true');delete document.documentElement.dataset.entryPending;document.body.classList.remove('locked');for(const el of inerted)el.inert=false;modal.removeEventListener('keydown',trap);try{if(previousFocus&&previousFocus!==document.body)previousFocus.focus({preventScroll:true})}catch{}onFinish()};
  form.addEventListener('submit',event=>{
    event.preventDefault();if(submitting)return;const name=normalize(input.value);
