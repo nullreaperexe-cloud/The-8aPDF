@@ -255,5 +255,6 @@
       "maxDuration": 100
     }
   },
-  "buildCommand": "npm run build:performance"
+  "buildCommand": "npm run build:performance",
+  "outputDirectory": "public"
 }
