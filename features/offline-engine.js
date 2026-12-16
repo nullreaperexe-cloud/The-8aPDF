@@ -1,19 +1,19 @@
 /* Device-local, public offline data. Never store authentication/session/chat data. */
 (()=>{'use strict';
-const DATA='8apdf-public-catalogue-v1',PDF='8apdf-public-pdfs-v1',MAX_FILE=32*1024*1024,MAX_PDFS=12;
+const DATA='8apdf-public-catalogue-v1',PDF='8apdf-public-pdfs-v1',MAX_FILE=32*1024*1024,MAX_PDFS=15;
 const origin=location.origin,key=kind=>origin+'/__8apdf_offline/data/'+kind,pdfKey=url=>origin+'/__8apdf_offline/pdf?url='+encodeURIComponent(url);
 const supported=()=>isSecureContext&&'caches' in window&&'serviceWorker' in navigator;
 const safePdf=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&((u.hostname==='xudhjwojgxblbsebkzso.supabase.co'&&u.pathname.startsWith('/storage/v1/object/public/study-pdfs/'))||(u.hostname==='edusecure.org'&&/\.pdf$/i.test(u.pathname)));}catch{return false}};
-const allow={materials:['id','title','subject','description','pdfUrl','className','chapter','language','tags','order','createdAt','uploadedAt'],announcements:['id','title','subject','category','description','published','createdAt','messageDate','originalMessage','message','attachmentUrl','hasAttachment','sourceMessageId','priority']};
+const allow={materials:['id','title','subject','description','pdfUrl','className','chapter','language','tags','order','createdAt','uploadedAt'],announcements:['id','title','subject','category','description','published','createdAt','messageDate','originalMessage','message','fullMessage','eventDate','attachmentUrl','hasAttachment','sourceMessageId','priority']};
 function clean(kind,items){return items.map(item=>Object.fromEntries(allow[kind].filter(k=>item[k]!==undefined).map(k=>[k,item[k]])))}
 async function read(kind){if(!supported()||!allow[kind])return null;try{const cache=await caches.open(DATA),response=await cache.match(key(kind));const data=await response?.json();return data&&Array.isArray(data.items)?data:null}catch{return null}}
 async function write(kind,items){if(!supported()||!allow[kind]||!Array.isArray(items))return false;try{const json=JSON.stringify({savedAt:Date.now(),items:clean(kind,items)});if(new Blob([json]).size>12*1024*1024)return false;const cache=await caches.open(DATA);await cache.put(key(kind),new Response(json,{headers:{'Content-Type':'application/json'}}));return true}catch{return false}}
 let busy=false,retryTimer=0,retryDelay=10000,latestTargets=[],lastFailed=0;
-const MAX_PARALLEL=2;
-// Do not let speculative PDF transfers contend with navigation, fonts or user actions.
-let engaged=false,idleTimer=0,idleHandle=0,pageLoaded=document.readyState==='complete';
-const canSync=()=>pageLoaded&&engaged&&!document.hidden&&navigator.onLine&&!navigator.connection?.saveData&&!/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||'');
-function scheduleSync(delay=12000){
+const MAX_PARALLEL=4;
+// Start automatic offline downloads after initial load without requiring interaction.
+let idleTimer=0,idleHandle=0,pageLoaded=document.readyState==='complete';
+const canSync=()=>pageLoaded&&navigator.onLine;
+function scheduleSync(delay=1000){
  clearTimeout(idleTimer);if(idleHandle&&window.cancelIdleCallback)cancelIdleCallback(idleHandle);idleHandle=0;
  if(!canSync()||busy||!latestTargets.length)return;
  idleTimer=setTimeout(()=>{idleTimer=0;if(!canSync())return;
@@ -21,15 +21,14 @@ function scheduleSync(delay=12000){
   else runSync().catch(()=>{});
  },delay);
 }
-function interaction(event){if(event.isTrusted===false)return;engaged=true;scheduleSync();}
-for(const event of ['pointerdown','keydown','touchstart','scroll'])window.addEventListener(event,interaction,{passive:true});
+
 window.addEventListener('load',()=>{pageLoaded=true;scheduleSync()},{once:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(idleTimer);if(idleHandle&&window.cancelIdleCallback)cancelIdleCallback(idleHandle);idleHandle=0;}else scheduleSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleSync()});
 navigator.connection?.addEventListener?.('change',()=>scheduleSync());
 function selectTargets(items,saved=[]){
  const seen=new Set(),urls=[],ids=new Set(saved.map(String));let count=0;
  const add=item=>{const url=item?.pdfUrl;if(!safePdf(url)||seen.has(url))return false;seen.add(url);urls.push(url);return true};
- // Latest twelve unique PDF files first, then all bookmarked PDFs, without duplicates.
+ // Latest fifteen unique PDF files first, then ALL bookmarked PDFs, without duplicates.
  for(const item of items){if(add(item)&&++count>=MAX_PDFS)break}
  for(const item of items)if(ids.has(String(item.id)))add(item);
  return urls;
@@ -66,13 +65,14 @@ async function runSync(){
  busy=true;clearTimeout(retryTimer);lastFailed=0;const targets=latestTargets.slice();
  try{
   const cache=await caches.open(PDF),keep=new Set(targets.map(pdfKey));
-  for(const request of await cache.keys())if(!keep.has(request.url))await cache.delete(request);
   const checks=await Promise.all(targets.map(async url=>await cache.match(pdfKey(url))?null:url));
   const queue=checks.filter(Boolean);
   // Reuse existing bytes, transfer only missing files and fill all available worker slots.
   const parallel=Math.min(MAX_PARALLEL,queue.length);
   await Promise.all(Array.from({length:parallel},async()=>{while(queue.length&&canSync()){const url=queue.shift();try{if(!await cachePdf(url,cache))lastFailed++}catch{lastFailed++}}}));
   if(queue.length)lastFailed+=queue.length;
+  // Keep the previous offline set until every new target has downloaded successfully.
+  if(!lastFailed&&targets.join('\n')===latestTargets.join('\n'))for(const request of await cache.keys())if(!keep.has(request.url))await cache.delete(request);
  }catch{lastFailed=Math.max(1,lastFailed)}finally{
   busy=false;
   if(targets.join('\n')!==latestTargets.join('\n')&&navigator.onLine)scheduleSync();

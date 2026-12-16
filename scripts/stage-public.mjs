@@ -1,5 +1,5 @@
 /* Stage browser assets only; Vercel builds /api functions from source separately. */
-import { readdir, mkdir, copyFile, rm, lstat } from 'node:fs/promises';
+import { readdir, mkdir, copyFile, rm, lstat, readFile, writeFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 const out='public';
 const dirs=new Set(['assets','features','shared','admin','chat','music-library','data','HTML CODE']);
@@ -19,3 +19,25 @@ for(const item of await readdir('.',{withFileTypes:true})){
 }
 for(const path of ['index.html','sw.js','features/aura-local-runtime.js','admin.html','admin/admin.bundle.js','data/school-calendar.json'])await lstat(join(out,path));
 console.log('[performance] staged',count,'public browser assets; server sources excluded');
+
+// Discover final versioned browser assets from the public HTML files at build time.
+// Never precache private admin or chat pages, API data, or arbitrary external URLs.
+const publicPages=['index.html','about.html','mocktest.html','pdf-explorer.html','school-calendar.html','school-inbox.html','messages.html','music-player.html','HTML CODE.HTML','pdf.html','tasks.html','settings.html','chatbot.html','features/limited-aura.html'];
+const discovered=new Set();
+for(const page of publicPages){
+ const html=await readFile(join(out,page),'utf8');
+ for(const match of html.matchAll(/<(?:link|script|img)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/gi)){
+  try{
+   const url=new URL(match[1].replace(/&amp;/g,'&'),'https://offline.invalid/'+page);
+   if(url.origin!=='https://offline.invalid'||!/\.(?:css|js|png|webp|svg|ico|woff2?|json|webmanifest)$/i.test(url.pathname)||/^\/(?:admin|chat|api)\b/.test(url.pathname))continue;
+   if(!(await lstat(join(out,decodeURIComponent(url.pathname).slice(1)))).isFile())continue;
+   discovered.add(url.pathname+url.search);
+  }catch{}
+ }
+}
+for(const path of ['/data/school-calendar-days.json','/shared/school-calendar-core.js','/shared/school-inbox.js','/features/legacy-music-panel.js?v=1','/assets/study-landscape-light.webp']){
+ try{if((await lstat(join(out,path.split('?')[0].slice(1)))).isFile())discovered.add(path)}catch{}
+}
+const workerPath=join(out,'sw.js'),worker=await readFile(workerPath,'utf8');
+await writeFile(workerPath,worker.replace('const ASSETS=[','const ASSETS=['+[...discovered].map(JSON.stringify).join(',')+','));
+console.log('[offline] discovered',discovered.size,'public dependencies');
