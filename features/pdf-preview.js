@@ -172,7 +172,9 @@ export async function openPdfPreview(item){
  dialog.showModal();document.documentElement.style.overflow='hidden';scroller.scrollTo(0,0);
  try{
   const [lib,data]=await Promise.all([engine(),getBytes(item.pdfUrl,s.controller.signal)]);if(!valid(s))return;
-  s.task=lib.getDocument({data,cMapUrl:ROOT+'cmaps/',cMapPacked:true,standardFontDataUrl:ROOT+'standard_fonts/',wasmUrl:ROOT+'wasm/',iccUrl:ROOT+'iccs/',isEvalSupported:false,enableXfa:false,enableHWA:!weak(),stopAtErrors:false});
+  // Render embedded PDF glyph outlines directly instead of browser font faces.
+  // Bundled standard fonts and CMaps remain available offline for unembedded fonts.
+  s.task=lib.getDocument({data,disableFontFace:true,useSystemFonts:false,cMapUrl:ROOT+'cmaps/',cMapPacked:true,standardFontDataUrl:ROOT+'standard_fonts/',wasmUrl:ROOT+'wasm/',iccUrl:ROOT+'iccs/',isEvalSupported:false,enableXfa:false,enableHWA:!weak(),stopAtErrors:false});
   s.doc=await s.task.promise;if(!valid(s))return;
   const first=await s.doc.getPage(1);if(!valid(s))return;const v=first.getViewport({scale:1});s.ratio=v.width/v.height;
   const fragment=document.createDocumentFragment();
