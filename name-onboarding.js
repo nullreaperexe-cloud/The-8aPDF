@@ -1,6 +1,6 @@
-/* One-time orbital identity prompt. No account, server request or tracking. */
+/* One-time orbital identity prompt for personalization. No server request in this module. */
 (()=>{'use strict';
-const marker='8apdf_orbital_name_v20261205';
+const marker='8apdf_orbital_name_v20261216_reconfirm';
 const keys=['eightapdf_user_name_v2','eightapdf_user_name'];
 function read(key){for(const kind of ['localStorage','sessionStorage'])try{const value=window[kind].getItem(key);if(value)return value}catch{}return ''}
 function savedName(){return (read(keys[0])||read(keys[1])).trim()}
@@ -17,7 +17,7 @@ window.initNameOnboarding=({onConfirm=()=>{},onFinish=()=>{}}={})=>{
  let submitting=false;const inerted=[];
  for(const el of document.body.children){if(el!==modal&&el.id!=='welcomeScreen'&&!el.inert){el.inert=true;inerted.push(el)}}
  modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.documentElement.dataset.entryPending='name';document.body.classList.add('locked');
- input.value=normalize(previous);if(previous==='Student')input.value='';
+ input.value='';
  const update=()=>{const name=normalize(input.value);button.disabled=!name||submitting;input.removeAttribute('aria-invalid');if(live)live.textContent=name||'you';if(feedback)feedback.textContent=name?'Ready when you are.':'Make this space yours.';modal.dataset.named=name?'true':'false'};
  input.addEventListener('input',update);update();
  function trap(event){if(event.key!=='Tab'||submitting)return;const focusable=[input,...(button.disabled?[]:[button])];const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}
