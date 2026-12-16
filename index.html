@@ -53,6 +53,11 @@ document.documentElement.dataset.uiMode='studio';document.documentElement.datase
 delete document.documentElement.dataset.entryPending;
 setTimeout(()=>{if(!document.documentElement.dataset.entryPending||document.documentElement.dataset.entryPending==='name')return;document.getElementById('welcomeScreen')?.classList.remove('show');delete document.documentElement.dataset.entryPending},12000);
 </script>
+<!-- Discover the original aura runtime before the rest of the app's styles and scripts. -->
+<script id="8apdf-aura-preload">(function(){var r=document.documentElement;if(r.dataset.uiMode!=='studio'||r.dataset.motion==='off'||r.dataset.ultraLow==='on'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var l=document.createElement('link');l.rel='preload';l.as='script';l.href='/features/aura-local-runtime.js?v=scene-1.4.31';l.fetchPriority='high';document.head.appendChild(l)})();</script>
+<script defer src="/features/aura-loader.js?v=adaptive-20261216"></script>
+<script defer src="/features/limited-ui.js?v=light-20261206"></script>
+
 <style id="8apdf-ultra-low-first-paint">html[data-ultra-low="on"]{--duration:0ms!important;--fluid-speed:0ms!important;scroll-behavior:auto!important}
 html[data-ultra-low="on"] *,html[data-ultra-low="on"] *::before,html[data-ultra-low="on"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html[data-ultra-low="on"] #welcomeScreen.show .welcome-content,html[data-ultra-low="on"] #nameModal.show .name-card{opacity:1!important;transform:none!important}</style>
@@ -1463,8 +1468,8 @@ MIT License, Copyright (c) marcelodolza (Marcelo Dolza), mahiatlinux (Maheswar K
 <script defer src="/crimson-v6-motion.js?v=unified-motion-20261205"></script><script defer src="/crimson-v8-overview.js?v=live-status-20261205"></script>
 
 <script defer src="/features/student-polish.js?v=20261204-2"></script>
-<script defer src="/features/aura-loader.js?v=adaptive-20261216"></script>
-<script defer src="/features/limited-ui.js?v=light-20261206"></script>
+
+
 <script defer src="/features/limited-workspace.js?v=local-original-aura-20261205"></script>
 </body>
 </html>

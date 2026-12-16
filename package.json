@@ -15,7 +15,8 @@
     "test:admin:browser": "node tests/admin-browser.mjs",
     "test:onboarding:browser": "node tests/name-onboarding-browser.mjs",
     "dev:music": "node scripts/serve-music-local.mjs",
-    "test:ai-finder": "node tests/ai-chat.test.cjs && node tests/ai-finder-quality.test.cjs"
+    "test:ai-finder": "node tests/ai-chat.test.cjs && node tests/ai-finder-quality.test.cjs",
+    "build:performance": "npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund beasties@0.5.5 && node scripts/optimize-home.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",

@@ -254,5 +254,6 @@
     "api/pdf-summarize.js": {
       "maxDuration": 100
     }
-  }
+  },
+  "buildCommand": "npm run build:performance"
 }

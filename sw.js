@@ -19,7 +19,7 @@ function safePath(value) {
   } catch { return '/'; }
 }
 /* Offline engine: only public app shell, explicit public assets, normalized catalogue and validated public PDF bytes. */
-const STATIC_ASSET_CACHE='8apdf-static-offline-v27';
+const STATIC_ASSET_CACHE='8apdf-static-offline-v28';
 const PDF_CACHE='8apdf-public-pdfs-v1';
 const SHELL='/index.html';
 const PAGES=new Set(['/','/index.html','/pdfs','/announcements','/updates','/settings','/tasks','/tests','/pdf-explorer','/school-calendar']);
@@ -71,6 +71,8 @@ self.addEventListener('fetch',event=>{
  if(url.pathname==='/__8apdf_offline/pdf'){event.respondWith(pdfResponse(request,url));return}
  if(noCache(url.pathname)||recoveryQuery(url))return;
  if(request.mode==='navigate'){const p=url.pathname.replace(/\/$/,'')||'/';if(PAGES.has(p)||TOOL_PAGES.has(p))event.respondWith(navigation(request,url));return}
+ // The original shader bundle is versioned; never make returning users wait for a network round trip.
+ if(url.pathname==='/features/aura-local-runtime.js'&&url.search==='?v=scene-1.4.31'){event.respondWith((async()=>{const cache=await caches.open(STATIC_ASSET_CACHE);return await cache.match(request)||staticAsset(request)})());return}
  if(publicAsset(url.pathname))event.respondWith(staticAsset(request));
 });
 self.addEventListener('push', event => {
