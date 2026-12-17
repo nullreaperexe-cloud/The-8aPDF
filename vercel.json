@@ -138,12 +138,8 @@
       "destination": "/index.html"
     },
     {
-      "source": "/:slug([^/]+--pdf-[A-Za-z0-9_-]+)",
+      "source": "/:slug([^/.]+)",
       "destination": "/index.html"
-    },
-    {
-      "source": "/:slug([a-zA-Z0-9-]{3,32})",
-      "destination": "/api/redirect?slug=:slug"
     }
   ],
   "headers": [

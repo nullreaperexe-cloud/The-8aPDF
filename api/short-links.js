@@ -1,5 +1,8 @@
 import {createHash} from 'node:crypto';
 import {get,list,del} from '@vercel/blob';
+import '../shared/title-clarity.js';
+import '../shared/pdf-title-routes.js';
+import {fetchAllStudyMaterials} from '../supabase-materials.js';
 
 const EDGE='https://xudhjwojgxblbsebkzso.supabase.co/functions/v1/apdf_short_links';
 const OLD_ROOT='short-links/v1/';
@@ -35,6 +38,11 @@ async function supabase(action,payload={}){
  let body;
  try{body=await response.json()}catch{body={error:'Invalid short-link service response.'}}
  return {status:response.status,body};
+}
+async function titleReserved(slug){
+ const rows=await fetchAllStudyMaterials();
+ const routes=globalThis.__8apdfPdfRoutes;
+ return routes.reserved.has(slug)||routes.build(rows).bySlug.has(slug)||rows.some(x=>x.published!==false&&x.pdf_url&&routes.base(x)===slug);
 }
 async function oldRecord(slug){
  if(!blobConfigured())return null;
@@ -90,6 +98,7 @@ export default async function handler(req,res){
  }
  if(action==='check'){
   if(!slug)return respond(res,400,{error:'Invalid short-link name (3–32 letters, numbers or hyphens).'});
+  try{if(await titleReserved(slug))return respond(res,200,{slug,available:false,message:'This name is reserved for a PDF title or site page.'})}catch{return respond(res,503,{error:'Unable to verify PDF title availability. Please retry.'})}
   const result=await supabase('check',{slug});
   if(result.status!==200)return respond(res,result.status,result.body);
   // Preserve old slugs when the historical Blob store is still connected.
@@ -139,6 +148,7 @@ export default async function handler(req,res){
   return respond(res,result.status,result.body);
  }
  if(action!=='create')return respond(res,400,{error:'Unknown short-link action.'});
+ try{if(await titleReserved(slug))return respond(res,409,{error:'This name is reserved for a PDF title or site page.'})}catch{return respond(res,503,{error:'Unable to verify PDF title availability. Please retry.'})}
  // If a historical Blob slug still exists, never overwrite it in Supabase.
  if(await oldRecord(slug))return respond(res,409,{error:'This short name already belongs to an older link.'});
  const result=await supabase('create',{

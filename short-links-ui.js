@@ -168,7 +168,7 @@
       body.querySelector('#slBack').textContent='Back to sharing';
     }catch(e){setMessage('Could not share full PDF: '+e.message,'bad')}
   }
-  function nameForm(){available=false;checkedSlug='';setBody(`<p class="sl-sub">Choose a unique short name for <strong>${esc(current.title)}</strong>.</p><label class="sl-label" for="slSlug">Your custom link name</label><div class="sl-slugbox"><span class="sl-domain">${SHORT_HOST}/</span><input id="slSlug" class="sl-field" maxlength="32" placeholder="goku" autocomplete="off" autocapitalize="off" spellcheck="false"/></div><p id="slAvailability" class="sl-info" aria-live="polite">3–32 characters · letters, numbers and hyphens.</p><div class="sl-actions"><button type="button" class="sl-cta sl-outline" id="slBack">Back</button><button type="button" class="sl-cta" id="slCreate" disabled>Create Short Link</button></div><p class="sl-slow">Names are public and permanently reserved after creation. Links point only to PDFs in the school library.</p>`);
+  function nameForm(){available=false;checkedSlug='';setBody(`<p class="sl-sub">Choose a unique short name for <strong>${esc(current.title)}</strong>.</p><label class="sl-label" for="slSlug">Your custom link name</label><div class="sl-slugbox"><span class="sl-domain">${SHORT_HOST}/</span><input id="slSlug" class="sl-field" maxlength="32" placeholder="goku" autocomplete="off" autocapitalize="off" spellcheck="false"/></div><p id="slAvailability" class="sl-info" aria-live="polite">3–32 characters · letters, numbers and hyphens.</p><div class="sl-actions"><button type="button" class="sl-cta sl-outline" id="slBack">Back</button><button type="button" class="sl-cta" id="slCreate" disabled>Create Short Link</button></div><p class="sl-slow">PDF title URLs are reserved. Custom links open the same 8aPDF viewer.</p>`);
     const input=body.querySelector('#slSlug'),button=body.querySelector('#slCreate');
     body.querySelector('#slBack').onclick=choices;
     input.addEventListener('input',()=>{clearTimeout(timer);available=false;checkedSlug='';button.disabled=true;const slug=normalize(input.value);if(!valid(slug)){setMessage('Use 3–32 characters: letters, numbers and single hyphens.');return}
@@ -176,7 +176,7 @@
         try{const r=await fetch(`/api/short-links?slug=${encodeURIComponent(slug)}`,{cache:'no-store'});const data=await r.json();if(normalize(input.value)!==slug)return;
           if(!r.ok){setMessage(data.error||'Service unavailable','bad');return}
           checkedSlug=slug;available=!!data.available;button.disabled=!available;
-          setMessage(data.available?'This name is available':'This name is already used',data.available?'good':'bad');
+          setMessage(data.available?'This name is available':(data.message||'This name is already used'),data.available?'good':'bad');
         }catch{setMessage('Cannot check right now. Please try again.','bad')}
       },450);
     });
@@ -188,7 +188,7 @@
     });
     input.focus({preventScroll:true});
   }
-  function created(url){setBody(`<p class="sl-sub">Your new custom link is ready! Send it to anyone and it will redirect to the original PDF.</p><div class="sl-created"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)} ↗</a></div><div class="sl-actions"><button class="sl-cta" type="button" id="slCopy">Copy Link</button><button class="sl-cta sl-outline" type="button" id="slShare">Share Link</button><button class="sl-cta sl-outline" type="button" id="slAgain">Done</button></div><p class="sl-info" id="slAvailability" aria-live="polite"></p>`);
+  function created(url){setBody(`<p class="sl-sub">Your new custom link is ready! Send it to anyone and it will open directly inside the 8aPDF viewer.</p><div class="sl-created"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)} ↗</a></div><div class="sl-actions"><button class="sl-cta" type="button" id="slCopy">Copy Link</button><button class="sl-cta sl-outline" type="button" id="slShare">Share Link</button><button class="sl-cta sl-outline" type="button" id="slAgain">Done</button></div><p class="sl-info" id="slAvailability" aria-live="polite"></p>`);
     body.querySelector('#slCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);setMessage('Short link copied!','good')}catch{window.prompt('Copy link:',url)}};
     body.querySelector('#slShare').onclick=()=>shareNative(url,current.title);
     body.querySelector('#slAgain').onclick=close;

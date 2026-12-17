@@ -21,7 +21,7 @@ async function fromSupabase(slug){
  if(response.status!==200)return {status:response.status,url:null};
  try{
   const data=await response.json();
-  return {status:200,url:data.slug===slug?safeURL(data.url):null};
+  return {status:200,url:data.slug===slug?safeURL(data.url):null,title:data.title,documentId:data.documentId};
  }catch{return {status:503,url:null}}
 }
 async function fromOldBlob(slug){
@@ -33,7 +33,7 @@ async function fromOldBlob(slug){
    const record=JSON.parse(await new Response(item.stream).text());
    if(record.slug===slug){
     const url=safeURL(record.url);
-    if(url)return url;
+    if(url)return {url,title:record.title,documentId:record.documentId};
    }
   }catch{/* Keep old slugs recoverable if the original Blob connection returns. */}
  }
@@ -49,13 +49,14 @@ export default async function handler(req,res){
  // store is reconnected: never silently hijack an already-shared old URL.
  const historic=await fromOldBlob(slug);
  const current=historic?{status:200,url:null}:await fromSupabase(slug);
- const url=historic||current.url;
+ const record=historic||current;
+ const url=record.url;
  if(!url){
   if(current.status!==404)return res.status(503).send('Short link is temporarily unavailable. Try again later.');
   return res.status(404).send('8aPDF short link not found.');
  }
- res.setHeader('Location',url);
  res.setHeader('Cache-Control','no-store, max-age=0');
  res.setHeader('X-Content-Type-Options','nosniff');
- return res.status(302).end();
+ if(req.method==='HEAD')return res.status(200).end();
+ return res.status(200).json({slug,url,title:record.title||'School PDF',documentId:record.documentId||null});
 }

@@ -15,7 +15,7 @@
   };
   const page=()=>ROUTES.has(location.pathname.replace(/\/+$/,'')||'/')?(location.pathname.replace(/\/+$/,'')||'/'):'/';
   const byId=id=>document.getElementById(id);
-  const pdfRoute=()=>window.__8apdfIsPdfRoute?.()||/^\/[^/]+--pdf-[A-Za-z0-9_-]+\/?$/.test(location.pathname);
+  const pdfRoute=()=>!!window.__8apdfPdfRoutes?.route(location.pathname);
   let applying=false;
   let leavingOverlay=false;
 

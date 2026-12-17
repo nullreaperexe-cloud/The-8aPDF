@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import '../shared/title-clarity.js';
+import '../shared/pdf-title-routes.js';
+const r=globalThis.__8apdfPdfRoutes;
+const rows=[{id:'1',title:'Science UT 2',subject:'Science',pdf_url:'https://example.test/1.pdf'},{id:'2',title:'Science UT 2',subject:'Science',source_date:'2026-12-15',pdf_url:'https://example.test/2.pdf'},{id:'3',title:'हिंदी पाठ',pdf_url:'https://example.test/3.pdf'},{id:'4',title:'Admin',pdf_url:'https://example.test/4.pdf'}];
+const idx=r.build(rows);
+assert.equal(idx.byId.get('1'),'science-ut-2');
+assert.equal(idx.byId.get('2'),'science-ut-2-science-2026-12-15');
+assert.equal(r.route('/'+encodeURIComponent('हिंदी-पाठ')),'हिंदी-पाठ');
+assert.equal(r.route('/admin'),'');
+assert.equal(idx.byId.get('4'),'admin-pdf');
+assert.equal(r.route('/file.js'),'');
+assert.deepEqual([...r.build([...rows].reverse()).byId].sort(),[...idx.byId].sort());
+console.log('PASS title-only PDF routes, duplicates, Unicode, reserved pages');
