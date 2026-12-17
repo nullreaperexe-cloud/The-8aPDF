@@ -18,6 +18,8 @@ const features=[
  ['tests','Tests','Find and prepare for school tests.','#testsLink,[data-limited-tests],a[href="/tests"],[data-feature-route="tests"]','Planning','library'],
  ['mocktest','Mock Tests','Six-day mock test schedule and syllabus.','a[href="/mocktest"],a[href="/mocktest/"],a[href="/mocktest.html"],[data-feature-route="mocktest"]','Planning'],
  ['timetable','Timetable','View your school timetable.','[data-go="timetable"],#todayList','Planning'],
+ ['exam-dates','Exam Dates','View the Class VIII Unit Test 2 schedule.','#examDatesLink,[data-feature-route="exam-dates"]','Planning'],
+ ['subject-syllabus','Subject Syllabus','Review the syllabus and track revision.','#subjectSyllabusLink,[data-feature-route="subject-syllabus"]','Planning'],
  ['calendar','School Calendar','See school dates and events.','#schoolCalendarLink,a[href="/school-calendar"],[data-feature-route="calendar"]','Planning'],
  ['tasks','Auto To-Do','Organize school work and tasks.','[data-go="tasks"],[data-ws-action="todo"],#newSchoolPlanner','Planning'],
  ['ai','AI PDF Finder','Chat, find PDFs and solve school questions in one AI workspace.','#studioAssistantLink,#studioMoreAssistant,[data-limited-click="studioAssistantLink"],a[href="/chatbot"]','AI & extras'],
@@ -39,7 +41,7 @@ function routeFeature(path){
  const u=new URL(path,location.origin),p=u.pathname.replace(/\/+$/,'');
  if(p==='/pdf-explorer')return u.searchParams.get('select')==='zip'?'zip':'explorer';
  if(/^\/chat(?:\/|$)/.test(p))return 'friends';
- return ({'/pdfs':'library','/announcements':'announcements','/updates':'announcements','/tests':'tests','/school-calendar':'calendar','/tasks':'tasks','/chatbot':'ai','/settings':'settings','/mocktest':'mocktest','/mocktest.html':'mocktest','/about':'about','/about.html':'about'})[p]||null;
+ return ({'/pdfs':'library','/announcements':'announcements','/updates':'announcements','/tests':'tests','/school-calendar':'calendar','/exam-dates':'exam-dates','/subject-syllabus':'subject-syllabus','/tasks':'tasks','/chatbot':'ai','/settings':'settings','/mocktest':'mocktest','/mocktest.html':'mocktest','/about':'about','/about.html':'about'})[p]||null;
 }
 const goFeature=go=>({home:null,library:'library',latest:'latest',announcements:'announcements',search:'search',saved:'saved',zip:'zip',timetable:'timetable',tasks:'tasks',about:'about',settings:'settings'})[go]||null;
 function renderVisibility(){

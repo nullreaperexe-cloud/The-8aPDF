@@ -138,6 +138,22 @@
       "destination": "/index.html"
     },
     {
+      "source": "/exam-dates",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/exam-dates/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/subject-syllabus",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/subject-syllabus/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/:slug([^/.]+)",
       "destination": "/pdf-reader.html"
     }

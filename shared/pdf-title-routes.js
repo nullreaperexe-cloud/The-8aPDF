@@ -1,7 +1,7 @@
 /* Shared title routes: identical naming rules in the browser and short-link API. */
 (function(root){
 'use strict';
-const reserved=new Set('api app admin about help privacy terms settings home index login logout register signup dashboard library chatbot timetable updates tasks pdfs classic announcement announcements pdf share s short download manifest favicon robots sitemap assets static public support contact status vercel www database live-database chat school-calendar school-reminders my-short-links mocktest html tests important-messages notification-settings pdf-explorer features shared data music-library music-player messages school-inbox'.split(' '));
+const reserved=new Set('api app admin about help privacy terms settings home index login logout register signup dashboard library chatbot timetable updates tasks pdfs classic announcement announcements pdf share s short download manifest favicon robots sitemap assets static public support contact status vercel www database live-database chat school-calendar exam-dates subject-syllabus school-reminders my-short-links mocktest html tests important-messages notification-settings pdf-explorer features shared data music-library music-player messages school-inbox'.split(' '));
 const slug=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'');
 const title=x=>root.__8apdfTitleClarity?.display(x)||x.title||'PDF';
 const base=x=>slug(title(x))||'untitled-pdf';

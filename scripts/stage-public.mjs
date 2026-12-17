@@ -22,7 +22,7 @@ console.log('[performance] staged',count,'public browser assets; server sources 
 
 // Discover final versioned browser assets from the public HTML files at build time.
 // Never precache private admin or chat pages, API data, or arbitrary external URLs.
-const publicPages=['pdf-reader.html','index.html','about.html','mocktest.html','pdf-explorer.html','school-calendar.html','school-inbox.html','messages.html','music-player.html','HTML CODE.HTML','pdf.html','tasks.html','settings.html','chatbot.html','features/limited-aura.html'];
+const publicPages=['pdf-reader.html','index.html','about.html','mocktest.html','pdf-explorer.html','school-calendar.html','exam-hub.html','school-inbox.html','messages.html','music-player.html','HTML CODE.HTML','pdf.html','tasks.html','settings.html','chatbot.html','features/limited-aura.html'];
 const discovered=new Set();
 for(const page of publicPages){
  const html=await readFile(join(out,page),'utf8');
