@@ -14,7 +14,7 @@
 <script src="/shared/title-clarity.js?v=20261101-complete-v1" defer></script>
 <script src="/shared/pdf-title-routes.js?v=1" defer></script>
 <script src="/features/offline-engine.js?v=instant15-saved-20261216" defer></script>
-<script id="reader-resolve-early">window.__8apdfReaderLookup=fetch('/api/pdf-link?path='+encodeURIComponent(location.pathname),{cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)}).then(async r=>({ok:r.ok,status:r.status,data:await r.json()})).catch(()=>({ok:false,status:503}));</script>
+<script id="reader-resolve-early">window.__8apdfReaderLookup=fetch('/api/redirect?path='+encodeURIComponent(location.pathname),{cache:'no-store',headers:{Accept:'application/json'},signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(20000):undefined}).then(async r=>({ok:r.ok,status:r.status,data:await r.json()})).catch(()=>({ok:false,status:503}));</script>
 <script type="module" src="/features/pdf-link-entry.js?v=1"></script>
 </head>
 <body><main id="readerBoot" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="readerMessage">Opening PDF…</span><a id="readerHome" href="/" hidden>Back to 8aPDF</a></main><noscript>Enable JavaScript to open the PDF.</noscript></body>

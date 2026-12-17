@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {resolvePdfLink} from '../api/pdf-link.js';
+import {resolvePdfLink} from '../api/redirect.js';
 const rows=[{id:'x',title:'Science Revision Worksheet',pdf_url:'https://example.org/a.pdf'},{id:'y',title:'Hidden',pdf_url:'https://example.org/b.pdf',published:false}];
 const deps={load:async()=>rows,alias:async name=>name==='science'?{status:200,url:rows[0].pdf_url,documentId:'x',title:rows[0].title}:{status:404}};
 assert.equal((await resolvePdfLink('/science-revision-worksheet',deps)).item.id,'x');
