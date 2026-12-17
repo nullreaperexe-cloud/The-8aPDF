@@ -685,7 +685,7 @@ function originalShowWelcome(name,notifyAfter=false){
   const remaining=shownAt?Math.max(0,1700-(performance.now()-shownAt)):1700;
   welcomeTimer=setTimeout(()=>{closeOriginalWelcome();if(notifyAfter)offerNotificationAfterWelcome()},remaining);
 }
-const premiumOnboardingOpen=window.initNameOnboarding({
+const premiumOnboardingOpen=!window.__8apdfDirectPdfEntry&&window.initNameOnboarding?.({
   onConfirm(name){
     state.name=name;
     $('#profileBtn').textContent=Array.from(name)[0].toUpperCase();
@@ -705,7 +705,11 @@ try{
  comingBackFromChat=sessionStorage.getItem('8apdf_from_chat_v1')==='1';
  if(comingBackFromChat)sessionStorage.removeItem('8apdf_from_chat_v1');
 }catch{}
-if(premiumOnboardingOpen){
+if(window.__8apdfDirectPdfEntry){
+  originalNameModal.classList.remove('show');originalNameModal.setAttribute('aria-hidden','true');
+  originalWelcome.classList.remove('show','orbital-exit');originalWelcome.setAttribute('aria-hidden','true');
+  delete document.documentElement.dataset.entryPending;document.body.classList.remove('locked');
+}else if(premiumOnboardingOpen){
   // The versioned name experience owns this visit's welcome transition.
 }else if(window.__8apdfOrbitalWelcomeActive){
   // First-paint splash owns its full two-second lifecycle, independently of API loading.
