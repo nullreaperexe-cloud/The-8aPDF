@@ -1,4 +1,4 @@
-/* 8aPDF local reader: cached bytes -> dedicated PDF.js worker -> visible page canvases. */
+/* 8aPDF local reader: cached bytes -> dedicated PDF.js worker -> visible page canvases and selectable text. */
 const ROOT='/assets/pdfjs-5.4.149/';
 const CACHE='8apdf-public-pdfs-v1';
 let libraryPromise,dialog,scroller,pages,status,closeButton,toolbar,zoomLabel,zoomOut,zoomIn,fitButton,active,serial=0;
@@ -47,7 +47,7 @@ function mount(){
  closeButton.addEventListener('click',close);dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.addEventListener('close',()=>{if(!dialog.open&&active)close()});
  scroller.addEventListener('scroll',()=>{if(active)schedule(active)},{passive:true});
  scroller.addEventListener('wheel',e=>{const s=active;if(!s?.doc||(!e.ctrlKey&&!e.metaKey))return;e.preventDefault();zoom(s,s.zoom*Math.exp(-e.deltaY*.012),e.clientX,e.clientY)},{passive:false});
- scroller.addEventListener('dblclick',e=>{const s=active;if(s?.doc)zoom(s,s.zoom>1.1?1:2.2,e.clientX,e.clientY)});
+ scroller.addEventListener('dblclick',e=>{const s=active;if(s?.doc&&!e.target.closest('.ap-preview-text span'))zoom(s,s.zoom>1.1?1:2.2,e.clientX,e.clientY)});
  dialog.addEventListener('keydown',e=>{const s=active;if(!s?.doc)return;if(['+','=','-','0'].includes(e.key)){e.preventDefault();if(e.key==='0'&&desktop.matches)fitPage(s);else zoom(s,e.key==='0'?1:s.zoom*(e.key==='-'?1/1.25:1.25),scroller.clientWidth/2,scroller.clientHeight/2)}});
  let pinch=null,tap=null;
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -61,6 +61,7 @@ function mount(){
  scroller.addEventListener('touchend',e=>{
   if(pinch){if(e.touches.length<2){const s=pinch.s;pinch=null;if(s===active)finishZoom(s)}return}
   if(e.changedTouches.length!==1||e.touches.length)return;
+  if(e.target.closest?.('.ap-preview-text span')){tap=null;return}
   const t=e.changedTouches[0],now=performance.now();
   if(tap&&now-tap.time<280&&Math.hypot(t.clientX-tap.x,t.clientY-tap.y)<30&&active?.doc){e.preventDefault();zoom(active,active.zoom>1.1?1:2.2,t.clientX,t.clientY);tap=null}
   else tap={time:now,x:t.clientX,y:t.clientY};
@@ -105,15 +106,17 @@ function zoom(s,value,x,y,pinching=false){
  const before=s.base*s.zoom,oldTop=scroller.scrollTop,oldLeft=scroller.scrollLeft,oldMargin=Math.max(0,(scroller.clientWidth-before)/2);
  const ratio=next/s.zoom,anchorX=(oldLeft+x-oldMargin)/before;
  s.zoom=next;s.zooming=true;layout(s);
+ for(const p of s.records){if(p.textEl&&p.page){const raw=p.page.getViewport({scale:1});p.textEl.style.setProperty('--total-scale-factor',String(pageBase(s,raw.width/raw.height)*s.zoom/raw.width*(raw.userUnit||1)))}}
  const after=s.base*s.zoom,newMargin=Math.max(0,(scroller.clientWidth-after)/2);
  scroller.scrollLeft=Math.max(0,anchorX*after+newMargin-x);
  scroller.scrollTop=Math.max(0,(oldTop+y)*ratio-y);
  clearTimeout(s.zoomTimer);if(!pinching)s.zoomTimer=setTimeout(()=>finishZoom(s),140);
 }
-function finishZoom(s){if(!s||!valid(s))return;clearTimeout(s.zoomTimer);s.zooming=false;s.epoch++;for(const p of s.records){p.task?.cancel();p.rendered=0}schedule(s)}
+function finishZoom(s){if(!s||!valid(s))return;clearTimeout(s.zoomTimer);s.zooming=false;s.epoch++;for(const p of s.records){p.task?.cancel();p.textTask?.cancel();p.rendered=0}schedule(s)}
 function schedule(s){if(!valid(s)||s.raf||s.zooming)return;s.raf=requestAnimationFrame(()=>{s.raf=0;pump(s)})}
 function clearCanvas(p){
  if(p.task||p.loading)return;
+ p.textEl?.remove();p.textEl=null;
  if(p.canvas){p.canvas.width=0;p.canvas.height=0;p.canvas.remove();p.canvas=null;p.rendered=0}
  try{p.page?.cleanup()}catch{}p.page=null;
 }
@@ -125,7 +128,7 @@ function pump(s){
  for(const p of s.records){
   const rect=p.el.getBoundingClientRect(),distance=Math.max(viewport.top-rect.bottom,rect.top-viewport.bottom,0);
   if(distance<=limit)nearby.push({p,distance});
-  else if(distance>viewport.height*2.1){if(p.task)p.task.cancel();else clearCanvas(p)}
+  else if(distance>viewport.height*2.1){if(p.task)p.task.cancel();if(p.textTask)p.textTask.cancel();if(!p.task)clearCanvas(p)}
  }
  nearby.sort((a,b)=>a.distance-b.distance||a.p.number-b.p.number);
  const workers=weak()?1:2;
@@ -148,6 +151,17 @@ async function render(s,p){
   if(p.canvas){p.canvas.width=0;p.canvas.height=0;p.canvas.remove()}
   p.canvas=canvas;p.el.append(canvas);p.rendered=epoch;canvas=null;
   if(!s.firstPaint){s.firstPaint=true;message('')}
+  // Native selection/copy, using the same viewport as the visual canvas.
+  const layer=document.createElement('div');layer.className='ap-preview-text textLayer';
+  layer.style.setProperty('--total-scale-factor',String(viewport.scale*(viewport.userUnit||1)));
+  layer.style.setProperty('--scale-round-x','1px');layer.style.setProperty('--scale-round-y','1px');
+  p.textEl?.remove();p.textEl=layer;p.el.append(layer);
+  try{
+   const textTask=new s.lib.TextLayer({textContentSource:page.streamTextContent(),container:layer,viewport});
+   p.textTask=textTask;await textTask.render();
+   if(!valid(s)||epoch!==s.epoch){layer.remove();if(p.textEl===layer)p.textEl=null}
+  }catch(error){layer.remove();if(p.textEl===layer)p.textEl=null;if(valid(s)&&epoch===s.epoch)console.warn('PDF text layer:',error)}
+  finally{p.textTask=null}
  }catch(error){
   if(error?.name!=='RenderingCancelledException'&&valid(s)&&epoch===s.epoch){p.failed=true;console.warn('PDF page render:',error);if(!s.firstPaint)message('Unable to display this PDF page.')}
  }finally{
@@ -157,7 +171,7 @@ async function render(s,p){
 }
 function dispose(s){
  s.controller.abort();cancelAnimationFrame(s.raf);clearTimeout(s.zoomTimer);
- for(const p of s.records){p.task?.cancel();if(p.canvas){p.canvas.width=0;p.canvas.height=0}}
+ for(const p of s.records){p.task?.cancel();p.textTask?.cancel();if(p.canvas){p.canvas.width=0;p.canvas.height=0}}
  try{Promise.resolve(s.task?.destroy()).catch(()=>{})}catch{}
 }
 function close(){
@@ -174,11 +188,11 @@ export async function openPdfPreview(item){
   const [lib,data]=await Promise.all([engine(),getBytes(item.pdfUrl,s.controller.signal)]);if(!valid(s))return;
   // Render embedded PDF glyph outlines directly instead of browser font faces.
   // Bundled standard fonts and CMaps remain available offline for unembedded fonts.
-  s.task=lib.getDocument({data,disableFontFace:true,useSystemFonts:false,cMapUrl:ROOT+'cmaps/',cMapPacked:true,standardFontDataUrl:ROOT+'standard_fonts/',wasmUrl:ROOT+'wasm/',iccUrl:ROOT+'iccs/',isEvalSupported:false,enableXfa:false,enableHWA:!weak(),stopAtErrors:false});
+  s.lib=lib;s.task=lib.getDocument({data,disableFontFace:true,useSystemFonts:false,cMapUrl:ROOT+'cmaps/',cMapPacked:true,standardFontDataUrl:ROOT+'standard_fonts/',wasmUrl:ROOT+'wasm/',iccUrl:ROOT+'iccs/',isEvalSupported:false,enableXfa:false,enableHWA:!weak(),stopAtErrors:false});
   s.doc=await s.task.promise;if(!valid(s))return;
   const first=await s.doc.getPage(1);if(!valid(s))return;const v=first.getViewport({scale:1});s.ratio=v.width/v.height;
   const fragment=document.createDocumentFragment();
-  for(let n=1;n<=s.doc.numPages;n++){const el=document.createElement('div');el.className='ap-preview-page';el.style.setProperty('--ap-pdf-ratio',s.ratio);el.setAttribute('role','img');el.setAttribute('aria-label','Page '+n);const p={number:n,el,rendered:0,task:null,loading:false,failed:false,page:n===1?first:null,canvas:null};s.records.push(p);fragment.append(el)}
+  for(let n=1;n<=s.doc.numPages;n++){const el=document.createElement('div');el.className='ap-preview-page';el.style.setProperty('--ap-pdf-ratio',s.ratio);el.setAttribute('role','group');el.setAttribute('aria-label','Page '+n);const p={number:n,el,rendered:0,task:null,loading:false,failed:false,page:n===1?first:null,canvas:null,textEl:null,textTask:null};s.records.push(p);fragment.append(el)}
   layout(s);pages.append(fragment);scroller.scrollTo(s.isDesktop?0:Math.max(0,(scroller.scrollWidth-scroller.clientWidth)/2),0);schedule(s);
  }catch(error){if(valid(s)){console.warn('Local PDF preview:',error);message(error?.name==='PasswordException'?'This PDF is password protected.':error?.message||'Unable to open PDF.')}}
 }

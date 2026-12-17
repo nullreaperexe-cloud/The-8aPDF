@@ -79,3 +79,13 @@ html#limited-ui #apPdfPreview .ap-preview-close,#apPdfPreview .ap-preview-close{
  html#limited-ui #apPdfPreview .ap-preview-tools button,#apPdfPreview .ap-preview-tools button{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#fff!important;font:22px/1 system-ui!important;box-shadow:none!important;transform:none!important;}
  #apPdfPreview .ap-preview-tools button:disabled{opacity:.35!important}#apPdfPreview .ap-preview-tools svg{width:17px;height:17px}#apPdfPreview .ap-preview-zoom,#apPdfPreview .ap-preview-tool-divider{display:none!important}
 }
+
+/* Selectable PDF.js text overlay; the canvas remains the visual source. */
+#apPdfPreview .ap-preview-text{position:absolute;inset:0;z-index:1;overflow:clip;line-height:1;text-align:initial;text-size-adjust:none;-webkit-text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;opacity:1;user-select:text!important;-webkit-user-select:text!important;cursor:text;}
+#apPdfPreview .ap-preview-text :is(span,br){position:absolute;color:transparent!important;white-space:pre;cursor:text;transform-origin:0 0;user-select:text!important;-webkit-user-select:text!important;letter-spacing:normal!important;word-spacing:normal!important;text-shadow:none!important;background:transparent!important;}
+#apPdfPreview .ap-preview-text span.markedContent{top:0;height:0;}
+#apPdfPreview .ap-preview-text ::selection{background:rgba(43,121,255,.32)!important;color:transparent!important;}
+#apPdfPreview .ap-preview-text br::selection{background:transparent!important;}
+#apPdfPreview .ap-preview-text[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%);}
+#apPdfPreview .ap-preview-text[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%);}
+#apPdfPreview .ap-preview-text[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%);}
