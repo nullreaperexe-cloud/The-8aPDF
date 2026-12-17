@@ -44,7 +44,7 @@ function mount(){
   if(action==='fit'){fitPage(s);return}
   zoom(s,s.zoom*(action==='in'?1.25:1/1.25),scroller.clientWidth/2,scroller.clientHeight/2);
  });
- closeButton.addEventListener('click',close);dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.addEventListener('close',()=>{if(!dialog.open&&active)close()});
+ closeButton.addEventListener('click',()=>close());dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.addEventListener('close',()=>{if(!dialog.open&&active)close()});
  scroller.addEventListener('scroll',()=>{if(active)schedule(active)},{passive:true});
  scroller.addEventListener('wheel',e=>{const s=active;if(!s?.doc||(!e.ctrlKey&&!e.metaKey))return;e.preventDefault();zoom(s,s.zoom*Math.exp(-e.deltaY*.012),e.clientX,e.clientY)},{passive:false});
  scroller.addEventListener('dblclick',e=>{const s=active;if(s?.doc&&!e.target.closest('.ap-preview-text span'))zoom(s,s.zoom>1.1?1:2.2,e.clientX,e.clientY)});
@@ -174,13 +174,15 @@ function dispose(s){
  for(const p of s.records){p.task?.cancel();p.textTask?.cancel();if(p.canvas){p.canvas.width=0;p.canvas.height=0}}
  try{Promise.resolve(s.task?.destroy()).catch(()=>{})}catch{}
 }
-function close(){
+function close(notify=true){
  const s=active;active=null;if(s)dispose(s);pages?.replaceChildren();message('');
  if(dialog?.open)dialog.close();document.documentElement.style.overflow=s?.previousOverflow||'';
  try{s?.focus?.focus({preventScroll:true})}catch{}
+ if(s&&notify)document.dispatchEvent(new Event('8apdf:pdf-preview-closed'));
 }
+export function closePdfPreview(){if(active)close(false)}
 export async function openPdfPreview(item){
- mount();if(active)close();
+ mount();if(active)close(false);
  const s={id:++serial,controller:new AbortController(),records:[],running:0,epoch:1,zoom:1,ratio:.707,base:1,raf:0,firstPaint:false,focus:document.activeElement,previousOverflow:document.documentElement.style.overflow};
  active=s;pages.replaceChildren();pages.style.removeProperty('--ap-pdf-width');dialog.toggleAttribute('data-desktop',desktop.matches);updateControls(s);message('Opening PDF…',true);
  dialog.showModal();document.documentElement.style.overflow='hidden';scroller.scrollTo(0,0);

@@ -15,6 +15,7 @@
   };
   const page=()=>ROUTES.has(location.pathname.replace(/\/+$/,'')||'/')?(location.pathname.replace(/\/+$/,'')||'/'):'/';
   const byId=id=>document.getElementById(id);
+  const pdfRoute=()=>window.__8apdfIsPdfRoute?.()||/^\/[^/]+--pdf-[A-Za-z0-9_-]+\/?$/.test(location.pathname);
   let applying=false;
   let leavingOverlay=false;
 
@@ -106,16 +107,16 @@
     if(matches('a.brand[href="#home"]'))routeTo('/');
   });
   document.addEventListener('keyup',event=>{
-    if(applying||event.key!=='Escape')return;
+    if(applying||pdfRoute()||event.key!=='Escape')return;
     if(page()==='/chatbot'&&!visibleChat())leaveOverlay();
     else if(page()==='/settings'){
       if(visibleSettings())quietClick('closeSettings');
       leaveOverlay();
     }
   });
-  window.addEventListener('popstate',()=>{leavingOverlay=false;showRoute(page())});
+  window.addEventListener('popstate',()=>{leavingOverlay=false;if(!pdfRoute())showRoute(page())});
   const initial=page();
   if(!history.state?.[KEY])history.replaceState(preserveState(initial,null),'',location.href);
-  setTitle(initial);
+  if(!pdfRoute())setTitle(initial);
   if(initial!=='/')queueMicrotask(()=>showRoute(initial));
 })();

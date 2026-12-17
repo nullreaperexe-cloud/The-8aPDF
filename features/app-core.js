@@ -445,7 +445,64 @@ async function downloadPdfInPlace(x){
  }catch(error){console.warn('8aPDF download:',error);toast('PDF could not be downloaded. Please try again.')}
  finally{activePdfDownloads.delete(x.id);if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),60000)}
 }
-async function pdfAction(x,what){const feature=what==='download'?'download':what==='share'?'shortlinks':what==='summary'?'summary':'library';if(window.__8apdfFeatures?.enter(feature)===false)return;if(!validURL(x.pdfUrl)){toast('This screenshot-only preview has no PDF link yet. Live Supabase data is required.');return}if(what==='summary'){await summarizePdf(x);return}if(what==='preview'){try{const {openPdfPreview}=await import('/features/pdf-preview.js?v=selectable-text-20261217');await openPdfPreview(x);rememberRecent(x)}catch(error){console.warn('8aPDF preview:',error);toast('PDF preview unavailable. Connect once to finish caching the viewer.')}return}if(what==='download'){await downloadPdfInPlace(x);return}if(what==='share' && typeof window.__8aPDFShortLinks==='function'){window.__8aPDFShortLinks(x);return;}if(what==='share'){const txt=x.title+'\n'+x.pdfUrl+'\nby 8aPDF';try{if(navigator.share)await navigator.share({title:x.title,text:txt,url:x.pdfUrl});else if(navigator.clipboard){await navigator.clipboard.writeText(txt);toast('PDF link copied to clipboard')}else window.prompt('Copy this link',txt)}catch(e){if(e.name!=='AbortError')toast('Unable to share right now')}}}
+
+// Stable title-based PDF permalinks. The reserved double hyphen cannot collide with custom short links.
+const PDF_ROUTE_RE=/^\/[^/]+--pdf-([A-Za-z0-9_-]+)\/?$/;
+const PDF_ROUTE_KEY='__8apdf_pdf_route_v1';
+const pdfRouteToken=id=>btoa(Array.from(new TextEncoder().encode(String(id)),b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function pdfPreviewPath(x){
+ if(x?.id===undefined||x?.id===null||String(x.id)==='')return '';
+ const title=String(window.__8apdfTitleClarity?.display(x)||x.title||'PDF');
+ const slug=Array.from(title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')).slice(0,100).join('').replace(/-+$/,'')||'pdf';
+ return '/'+encodeURIComponent(slug)+'--pdf-'+pdfRouteToken(x.id);
+}
+window.__8apdfPreviewURL=x=>{const path=pdfPreviewPath(x);return path?'https://8apdf.me'+path:''};
+window.__8apdfIsPdfRoute=()=>PDF_ROUTE_RE.test(location.pathname);
+let previewModule,previewRouteToken='',previewSerial=0,failedRoute='';
+async function openDocumentPreview(x,fromRoute=false){
+ const path=pdfPreviewPath(x),token=pdfRouteToken(x.id),ticket=++previewSerial;
+ if(!fromRoute&&path&&!previewMode&&PDF_ROUTE_RE.exec(location.pathname)?.[1]!==token){
+  const old=location.pathname+location.search+location.hash;
+  history.pushState({...history.state,[PDF_ROUTE_KEY]:{previous:old}},'',path);
+ }
+ previewRouteToken=token;failedRoute='';
+ document.title=String(window.__8apdfTitleClarity?.display(x)||x.title||'PDF')+' | 8aPDF';
+ try{
+  const mod=previewModule||await import('/features/pdf-preview.js?v=pdf-deep-links-20261217');
+  if(ticket!==previewSerial)return;
+  previewModule=mod;
+  await mod.openPdfPreview(x);
+  if(ticket===previewSerial)rememberRecent(x);
+ }catch(error){
+  if(ticket!==previewSerial)return;
+  previewRouteToken='';console.warn('8aPDF preview:',error);toast('PDF preview unavailable. Connect once to finish caching the viewer.');
+ }
+}
+function resolvePdfRoute(final=false){
+ const match=PDF_ROUTE_RE.exec(location.pathname);
+ if(!match)return;
+ const token=match[1];if(previewRouteToken===token)return;
+ const item=state.materials.find(x=>x.id&&validURL(x.pdfUrl)&&pdfRouteToken(x.id)===token);
+ if(item){openDocumentPreview(item,true);return}
+ if(final&&failedRoute!==location.pathname){failedRoute=location.pathname;toast(navigator.onLine&&!state.error?'This PDF is no longer available.':'Connect to load this PDF, or open a previously cached PDF.')}
+}
+document.addEventListener('8apdf:library-updated',()=>resolvePdfRoute());
+document.addEventListener('8apdf:pdf-preview-closed',()=>{
+ ++previewSerial;previewRouteToken='';
+ if(!PDF_ROUTE_RE.test(location.pathname))return;
+ if(history.state?.[PDF_ROUTE_KEY]?.previous){history.back();return}
+ const next={...history.state};delete next[PDF_ROUTE_KEY];
+ history.replaceState(next,'','/');
+ window.dispatchEvent(new PopStateEvent('popstate'));
+});
+window.addEventListener('popstate',()=>{
+ const token=PDF_ROUTE_RE.exec(location.pathname)?.[1]||'';
+ if(token===previewRouteToken&&token)return;
+ ++previewSerial;previewRouteToken='';previewModule?.closePdfPreview();
+ if(token)resolvePdfRoute(state.live||state.error);
+});
+
+async function pdfAction(x,what){const feature=what==='download'?'download':what==='share'?'shortlinks':what==='summary'?'summary':'library';if(window.__8apdfFeatures?.enter(feature)===false)return;if(!validURL(x.pdfUrl)){toast('This screenshot-only preview has no PDF link yet. Live Supabase data is required.');return}if(what==='summary'){await summarizePdf(x);return}if(what==='preview'){await openDocumentPreview(x);return}if(what==='download'){await downloadPdfInPlace(x);return}if(what==='share' && typeof window.__8aPDFShortLinks==='function'){window.__8aPDFShortLinks(x);return;}if(what==='share'){const url=window.__8apdfPreviewURL(x)||x.pdfUrl,txt=x.title+'\n'+url+'\nby 8aPDF';try{if(navigator.share)await navigator.share({title:x.title,text:txt,url});else if(navigator.clipboard){await navigator.clipboard.writeText(txt);toast('PDF link copied to clipboard')}else window.prompt('Copy this link',txt)}catch(e){if(e.name!=='AbortError')toast('Unable to share right now')}}}
 
 async function createPdfZip(selectedIds,onReady){
  if(!Array.isArray(selectedIds)){window.__8apdfOpenPage?.('/pdf-explorer?select=zip');return;}
@@ -754,7 +811,7 @@ async function refreshSupabaseMaterials(){
   if(welcomeBlocksCatalogPaint())pendingFirstPdfRender=true;else renderMaterials();
   document.dispatchEvent(new Event('8apdf:library-updated'));
  }catch(err){console.warn('8aPDF Supabase study_materials could not load:',err);showOffline();syncBookmarkedOfflinePdfs()}
- finally{pdfSyncInProgress=false}
+ finally{pdfSyncInProgress=false;resolvePdfRoute(true)}
 }
 // The school announcements have migrated to the dedicated Supabase table.
 // Preserve the original Firestore-format timestamp objects stored in 'raw'.

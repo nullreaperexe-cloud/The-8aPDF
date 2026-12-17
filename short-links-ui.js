@@ -138,8 +138,8 @@
     try{await navigator.clipboard.writeText(url);setMessage('Link copied to clipboard','good');return true}
     catch{window.prompt('Copy the PDF link:',url);return false}
   }
-  function choices(){setBody(`<p class="sl-sub">${esc(current.title)}</p><button type="button" class="sl-option" id="slOriginal"><span><strong>Original PDF Link</strong><small>Open your phone’s native share sheet, or copy the original PDF URL.</small></span><span class="sl-arrow">↗</span></button><button type="button" class="sl-option" id="slSendActual"><span><strong>Send Entire PDF File</strong><small>Share the full downloadable PDF via your phone’s share sheet, not just its URL.</small></span><span class="sl-arrow">↗</span></button><button type="button" class="sl-option" id="slCustom"><span><strong>Create Custom Short Link</strong><small>Choose your own name, like <b>${SHORT_HOST}/goku</b>.</small></span><span class="sl-arrow">→</span></button>`);
-    body.querySelector('#slOriginal').addEventListener('click',()=>shareNative(current.pdfUrl,current.title));
+  function choices(){setBody(`<p class="sl-sub">${esc(current.title)}</p><button type="button" class="sl-option" id="slOriginal"><span><strong>8aPDF Preview Link</strong><small>Share a permanent link that opens directly in the 8aPDF reader.</small></span><span class="sl-arrow">↗</span></button><button type="button" class="sl-option" id="slSendActual"><span><strong>Send Entire PDF File</strong><small>Share the full downloadable PDF via your phone’s share sheet, not just its URL.</small></span><span class="sl-arrow">↗</span></button><button type="button" class="sl-option" id="slCustom"><span><strong>Create Custom Short Link</strong><small>Choose your own name, like <b>${SHORT_HOST}/goku</b>.</small></span><span class="sl-arrow">→</span></button>`);
+    body.querySelector('#slOriginal').addEventListener('click',()=>shareNative(window.__8apdfPreviewURL?.(current)||current.pdfUrl,current.title));
     body.querySelector('#slCustom').addEventListener('click',nameForm);
     body.querySelector('#slSendActual').addEventListener('click',sendEntirePdf);
   }
