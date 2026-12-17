@@ -16,7 +16,7 @@
     "test:onboarding:browser": "node tests/name-onboarding-browser.mjs",
     "dev:music": "node scripts/serve-music-local.mjs",
     "test:ai-finder": "node tests/ai-chat.test.cjs && node tests/ai-finder-quality.test.cjs",
-    "build:performance": "npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund beasties@0.5.5 lightningcss@1.30.2 pdfjs-dist@5.4.149 && npm run build:admin && node scripts/optimize-home.mjs && node --check features/pdf-preview.js && node --check features/app-core.js && node --check features/page-router.js && node --check short-links-ui.js && node --check sw.js && node --check api/redirect.js && node --check api/short-links.js && node tests/pdf-title-routes.test.js && node tests/name-onboarding.test.cjs && node scripts/stage-public.mjs"
+    "build:performance": "npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund beasties@0.5.5 lightningcss@1.30.2 pdfjs-dist@5.4.149 && npm run build:admin && node scripts/optimize-home.mjs && node --check features/pdf-preview.js && node --check features/app-core.js && node --check features/page-router.js && node --check short-links-ui.js && node --check sw.js && node --check api/redirect.js && node --check api/short-links.js && node tests/pdf-title-routes.test.js && node tests/name-onboarding.test.cjs && node --check features/pdf-link-entry.js && node tests/pdf-link-entry.test.js && node scripts/stage-public.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",

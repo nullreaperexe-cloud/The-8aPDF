@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-pdf-reader-only="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>PDF | 8aPDF</title>
+<link rel="icon" href="/favicon.png?v=neon-brand-20261205">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff;color:#222;font:15px system-ui,sans-serif}#readerBoot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:14px;padding:24px;box-sizing:border-box}#readerBoot[hidden]{display:none}#readerBoot .spinner{width:23px;height:23px;border:2px solid #ddd;border-top-color:#555;border-radius:50%;margin:auto;animation:spin .7s linear infinite}#readerBoot[data-error] .spinner{display:none}#readerBoot a{color:#444}#readerBoot a[hidden]{display:none}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#readerBoot .spinner{animation:none}}</style>
+<link rel="stylesheet" href="/features/pdf-preview.css?v=selectable-text-20261217">
+<link rel="modulepreload" href="/features/pdf-preview.js?v=reader-only-20261217">
+<link rel="modulepreload" href="/assets/pdfjs-5.4.149/pdf.min.mjs">
+<script src="/shared/title-clarity.js?v=20261101-complete-v1" defer></script>
+<script src="/shared/pdf-title-routes.js?v=1" defer></script>
+<script src="/features/offline-engine.js?v=instant15-saved-20261216" defer></script>
+<script id="reader-resolve-early">window.__8apdfReaderLookup=fetch('/api/pdf-link?path='+encodeURIComponent(location.pathname),{cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)}).then(async r=>({ok:r.ok,status:r.status,data:await r.json()})).catch(()=>({ok:false,status:503}));</script>
+<script type="module" src="/features/pdf-link-entry.js?v=1"></script>
+</head>
+<body><main id="readerBoot" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="readerMessage">Opening PDF…</span><a id="readerHome" href="/" hidden>Back to 8aPDF</a></main><noscript>Enable JavaScript to open the PDF.</noscript></body>
+</html>

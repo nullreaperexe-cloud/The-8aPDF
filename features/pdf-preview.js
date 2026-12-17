@@ -9,6 +9,7 @@ const maxPixels=()=>weak()?3500000:8000000;
 function engine(){
  return libraryPromise||=(import(ROOT+'pdf.min.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=ROOT+'pdf.worker.min.mjs';return lib}).catch(error=>{libraryPromise=null;throw error}));
 }
+export function preloadPdfEngine(){return engine()}
 async function getBytes(url,signal){
  // CacheStorage is read directly. Airplane mode does not require an HTTP request,
  // an active service-worker controller, a browser PDF plugin, or a new tab.

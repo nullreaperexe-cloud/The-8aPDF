@@ -139,7 +139,7 @@
     },
     {
       "source": "/:slug([^/.]+)",
-      "destination": "/index.html"
+      "destination": "/pdf-reader.html"
     }
   ],
   "headers": [

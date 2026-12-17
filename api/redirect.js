@@ -39,6 +39,11 @@ async function fromOldBlob(slug){
  }
  return null;
 }
+export async function resolveShortLink(slug){
+ if(!VALID.test(slug)||slug.includes('--'))return {status:404,url:null};
+ const historic=await fromOldBlob(slug);
+ return historic?{status:200,...historic}:await fromSupabase(slug);
+}
 export default async function handler(req,res){
  if(req.method!=='GET'&&req.method!=='HEAD'){
   res.setHeader('Allow','GET, HEAD');return res.status(405).end();
@@ -47,12 +52,10 @@ export default async function handler(req,res){
  if(!VALID.test(slug)||slug.includes('--'))return res.status(404).send('8aPDF short link not found.');
  // A historical alias must retain its original target if its old Blob
  // store is reconnected: never silently hijack an already-shared old URL.
- const historic=await fromOldBlob(slug);
- const current=historic?{status:200,url:null}:await fromSupabase(slug);
- const record=historic||current;
+ const record=await resolveShortLink(slug);
  const url=record.url;
  if(!url){
-  if(current.status!==404)return res.status(503).send('Short link is temporarily unavailable. Try again later.');
+  if(record.status!==404)return res.status(503).send('Short link is temporarily unavailable. Try again later.');
   return res.status(404).send('8aPDF short link not found.');
  }
  res.setHeader('Cache-Control','no-store, max-age=0');
