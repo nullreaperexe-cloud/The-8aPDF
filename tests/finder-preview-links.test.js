@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {finderSources} from '../api/pdf-chat.js';
+import {readFileSync} from 'node:fs';
+const pdfs=[{id:'a',title:'Science Revision Worksheet',pdf_url:'https://example.test/a.pdf'},{id:'b',title:'हिंदी पाठ',pdf_url:'https://example.test/b.pdf'},{id:'c',title:'Private',pdf_url:'https://example.test/c.pdf',published:false}];
+const candidates=[...pdfs.map(x=>({id:x.id,title:x.title,type:'pdf'})),{id:'n',title:'Notice',type:'announcement'}];
+const items=finderSources(candidates,{ids:['a','b','c'],announcementIds:['n']},pdfs);
+assert.equal(items.length,3);
+assert.equal(items[0].previewUrl,'https://8apdf.me/science-revision-worksheet');
+assert.equal(items[1].previewUrl,'https://8apdf.me/'+encodeURIComponent('हिंदी-पाठ'));
+assert.equal(items[2].previewUrl,undefined);
+const source=readFileSync('features/ai-chat-client.js','utf8');
+assert(source.includes('link.href=url'));assert(source.includes('copy.textContent=\'Copy link\''));
+assert(readFileSync('features/study-chat.js','utf8').includes('finderAnswerText(data.answer,results)'));
+console.log('PASS Finder returns verified title-only URLs, clickable reader links and copyable answers');

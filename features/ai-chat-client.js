@@ -122,7 +122,31 @@ function rank(q,docs,kind='pdf'){
  return rows.slice(0,broad?(isNotice?40:50):(isNotice?8:12)).map(x=>x.doc);
 }
 function makeMessage(text,type='ai'){const initial=el('pdfAiWelcome');if(initial)initial.hidden=true;const p=document.createElement('div');p.className='pdf-ai-message '+(type==='user'?'user':'ai');const z=document.createElement('p');z.textContent=text;p.append(z);feed.append(p);feed.scrollTop=feed.scrollHeight;return p}
-function showResults(text,docs){const node=makeMessage(text);if(!docs.length)return;const grid=document.createElement('div');grid.className='pdf-ai-results';for(const doc of docs.slice(0,50)){const card=document.createElement('article');card.className='pdf-ai-result';const h=document.createElement('h3');h.textContent=doc.title;const small=document.createElement('small');small.textContent=[doc.subject,doc.term==='term1'?'Term 1':doc.term==='term2'?'Term 2':'Date unavailable',doc.chapter].filter(Boolean).join(' · ');card.append(h,small);const actions=document.createElement('div');actions.className='pdf-ai-result-actions';for(const [label,action] of (bridge()?.documents?.()||[]).some(d=>String(d.id)===String(doc.id))?[['Preview','preview'],['Download','download'],['Share','share']]:[['Open library','library']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>{if(action==='library'){close();bridge()?.navigate?.('library');return}if(!bridge()?.openDocument)return;bridge().openDocument(doc.id,action)});actions.append(b)}card.append(actions);grid.append(card)}node.append(grid);feed.scrollTop=feed.scrollHeight}
+function previewLink(doc){
+ try{const u=new URL(doc?.previewUrl);return u.origin==='https://8apdf.me'&&!u.username&&!u.password&&!u.search&&!u.hash&&window.__8apdfPdfRoutes?.route(u.pathname)?u.href:''}catch{return ''}
+}
+function finderAnswerText(text,docs){const links=(docs||[]).map(d=>({title:d.title,url:previewLink(d)})).filter(d=>d.url);return text+(links.length?'\n\nPDF links:\n'+links.map(d=>d.title+'\n'+d.url).join('\n\n'):'')}
+function showResults(text,docs){
+ const node=makeMessage(text);if(!docs.length)return;
+ const grid=document.createElement('div');grid.className='pdf-ai-results';
+ const known=new Set((bridge()?.documents?.()||[]).map(d=>String(d.id)));
+ for(const doc of docs.slice(0,50)){
+  const card=document.createElement('article');card.className='pdf-ai-result';
+  const h=document.createElement('h3');h.textContent=doc.title;
+  const small=document.createElement('small');small.textContent=[doc.subject,doc.term==='term1'?'Term 1':doc.term==='term2'?'Term 2':'',doc.chapter].filter(Boolean).join(' · ');card.append(h,small);
+  const url=previewLink(doc),actions=document.createElement('div');actions.className='pdf-ai-result-actions';
+  if(url){
+   const link=document.createElement('a');link.className='finder-preview-link';link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open PDF';actions.append(link);
+   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy link';copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);copy.textContent='Copied!'}catch{window.prompt('Copy PDF link:',url)}};actions.append(copy);
+   const visible=document.createElement('a');visible.className='finder-visible-url';visible.href=url;visible.target='_blank';visible.rel='noopener noreferrer';visible.textContent=url;card.append(visible);
+  }
+  if(known.has(String(doc.id))){for(const [label,action] of [['Download','download'],['Share','share']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>bridge()?.openDocument?.(doc.id,action);actions.append(b)}}
+  else if(!url){const b=document.createElement('button');b.type='button';b.textContent='Open library';b.onclick=()=>{close();bridge()?.navigate?.('library')};actions.append(b)}
+  card.append(actions);grid.append(card);
+ }
+ node.append(grid);feed.scrollTop=feed.scrollHeight;
+}
+
 let lastFocus=null;
 
 async function open(){void warmTraining();lastFocus=document.activeElement;layer.hidden=false;document.body.classList.add('pdf-ai-open');if(document.documentElement.dataset.studioMobileMenu==='open')el('studioSidebarClose')?.click();input.focus({preventScroll:true});}
@@ -174,5 +198,5 @@ function answerLocal(query,docs){
  return null;
 }
 window.__8apdfAiFinderTest={rank,answerLocal,normalize,subjectOf,chapterOf,termOf};
-window.__8apdfUnifiedFinder={showNoticeResults,answerLocal,makeMessage,close};
+window.__8apdfUnifiedFinder={showNoticeResults,answerLocal,makeMessage,close,finderAnswerText};
 })();

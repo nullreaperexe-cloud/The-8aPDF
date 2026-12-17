@@ -44,3 +44,8 @@ html[data-motion="off"] #pdfAiFeed .ap-finder-stage-label,html[data-ultra-low="o
 html[data-motion="off"] #pdfAiFeed .ap-finder-light,html[data-ultra-low="on"] #pdfAiFeed .ap-finder-light{color:rgb(var(--dcolor));filter:none}
 html[data-motion="off"] #pdfAiFeed .ap-finder-stage-detail,html[data-ultra-low="on"] #pdfAiFeed .ap-finder-stage-detail{opacity:1}
 @media(prefers-reduced-motion:reduce){#pdfAiFeed .ap-finder-progress *{animation:none!important}#pdfAiFeed .ap-finder-stage-label,#pdfAiFeed .ap-finder-stage-detail{opacity:1}#pdfAiFeed .ap-finder-light{color:rgb(var(--dcolor));filter:none}}
+
+/* Finder links use the same public reader route as library cards. */
+.pdf-ai-result .finder-visible-url{display:block;overflow-wrap:anywhere;font-size:.72rem;color:var(--text-soft,var(--text));margin-top:9px;text-decoration:underline;text-underline-offset:3px;}
+.pdf-ai-result-actions .finder-preview-link{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-radius:10px;border:1px solid transparent;background:var(--button);color:var(--button-text);font-weight:720;font-size:.7rem;font-family:inherit;cursor:pointer;text-decoration:none;}
+.pdf-ai-result-actions .finder-preview-link:hover{filter:brightness(.93)}
