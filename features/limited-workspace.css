@@ -226,3 +226,21 @@ html#limited-ui #settingsPanel .limited-setting-row button { min-height: 40px; }
   html#limited-ui #settingsPanel .limited-setting-section.ap-motion-hover { padding: 16px !important; }
   html#limited-ui #settingsPanel .limited-setting-row { gap: 12px; padding: 15px 0; }
 }
+
+/* Same original homepage shader behind transparent exam hub frames. */
+html#limited-ui[data-tone="dark"] #workspacePage[data-exam-hub-active]{background:radial-gradient(ellipse 85% 70% at 50% -12%,#2d1539 0%,#170d20 38%,transparent 78%),radial-gradient(ellipse at 95% 38%,#24101d 0%,transparent 55%),#000!important}
+html#limited-ui #workspacePage[data-exam-hub-active]>.limited-overlay-aura{opacity:0;transition:opacity .65s cubic-bezier(.2,.8,.2,1);height:100%;filter:hue-rotate(90deg)!important}
+html#limited-ui #workspacePage[data-exam-hub-active]>.limited-overlay-aura[data-aura-state="ready"]{opacity:1}
+html#limited-ui[data-tone="light"] #workspacePage[data-exam-hub-active]{background:radial-gradient(ellipse at 50% 0%,#e5dff7 0%,#f6f8fc 72%)!important}
+html#limited-ui[data-tone="light"] #workspacePage[data-exam-hub-active]>.limited-overlay-aura{display:none!important}
+html#limited-ui #workspacePage[data-exam-hub-active] #workspacePageFrames,html#limited-ui #workspacePage[data-exam-hub-active] #workspacePageFrames>iframe{background:transparent!important}
+html#limited-ui #workspacePage[data-exam-hub-active] .workspace-page-header{display:grid;grid-template-columns:1fr auto 1fr;min-height:66px;padding:10px clamp(14px,3vw,48px);background:#08080a50!important;backdrop-filter:blur(24px) saturate(1.3);border-color:#ffffff17!important}
+html#limited-ui #workspacePage[data-exam-hub-active] .workspace-page-header strong{font-size:13px;letter-spacing:.035em;font-weight:600}
+html#limited-ui #workspacePage[data-exam-hub-active] #workspacePageBack{justify-self:start;min-height:40px;border-radius:999px;background:#ffffff0c;border:1px solid #ffffff26;padding:8px 16px;transition:background .22s,border-color .22s,transform .25s cubic-bezier(.2,.8,.2,1)}
+html#limited-ui #workspacePage[data-exam-hub-active] #workspacePageBack:hover{background:#ffffff19;border-color:#ffffff55}
+html#limited-ui #workspacePage[data-exam-hub-active] #workspacePageBack:active{transform:scale(.94)}
+html#limited-ui[data-tone="light"] #workspacePage[data-exam-hub-active] .workspace-page-header{background:#ffffff65!important;border-color:#25305220!important}
+html#limited-ui[data-tone="light"] #workspacePage[data-exam-hub-active] #workspacePageBack{background:#ffffffc9;border-color:#a9b3ca}
+@media(max-width:600px){html#limited-ui #workspacePage[data-exam-hub-active] .workspace-page-header{min-height:56px;padding:8px 10px}html#limited-ui #workspacePage[data-exam-hub-active] #workspacePageBack{padding:6px 10px;font-size:10px;min-height:34px}html#limited-ui #workspacePage[data-exam-hub-active] .workspace-page-header strong{font-size:12px}}
+html#limited-ui:is([data-motion="off"],[data-ultra-low="on"]) #workspacePage[data-exam-hub-active] :is(.limited-overlay-aura,#workspacePageBack){transition:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){html#limited-ui #workspacePage[data-exam-hub-active] :is(.limited-overlay-aura,#workspacePageBack){transition:none!important;transform:none!important}}
