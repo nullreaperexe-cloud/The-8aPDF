@@ -9,6 +9,10 @@ const shortValid=x=>/^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/.test(x)&&!x.includes
 const route=path=>{try{const s=decodeURIComponent(path.replace(/^\/|\/$/g,''));return s&&!reserved.has(s)&&/^[\p{L}\p{M}\p{N}-]+$/u.test(s)?s:''}catch{return ''}};
 const date=x=>{const v=x.createdAt??x.source_date??x.date_iso??x.date_display??x.created_at;const d=new Date(v);return v&&Number.isFinite(d.getTime())?d.toISOString().slice(0,10):''};
 const order=x=>String(x.uploadedAt??x.inserted_at??x.uploaded_at??x.created_at??x.createdAt??'');
+// Preserve previously shared title URLs when a document is renamed.
+const legacyTitleRoutes=new Map([
+ ['revision-test-chapter-1-5-part-ii','edusecure-718f3b14b445d154adeb53e52842f4b4d32e0d265086dac9b8eb2994fe1f7d07']
+]);
 function build(rows){
  const groups=new Map(),bySlug=new Map(),byId=new Map(),used=new Set(reserved);
  for(const x of rows||[]){if(x?.published===false||!x?.id||!(x.pdfUrl||x.pdf_url))continue;const b=base(x);if(!groups.has(b))groups.set(b,[]);groups.get(b).push(x)}
@@ -32,6 +36,11 @@ function build(rows){
    }
    first=false;used.add(name);seen.set(url,name);byId.set(String(x.id),name);bySlug.set(name,x);
   }
+ }
+ // Existing canonical routes take priority; aliases never change the current share URL.
+ for(const [name,id] of legacyTitleRoutes){
+  const canonical=byId.get(id);
+  if(canonical&&!bySlug.has(name)&&!reserved.has(name))bySlug.set(name,bySlug.get(canonical));
  }
  return {byId,bySlug};
 }
