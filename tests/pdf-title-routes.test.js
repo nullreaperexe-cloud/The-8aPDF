@@ -12,3 +12,16 @@ assert.equal(idx.byId.get('4'),'admin-pdf');
 assert.equal(r.route('/file.js'),'');
 assert.deepEqual([...r.build([...rows].reverse()).byId].sort(),[...idx.byId].sort());
 console.log('PASS title-only PDF routes, duplicates, Unicode, reserved pages');
+
+const renamed={id:'edusecure-718f3b14b445d154adeb53e52842f4b4d32e0d265086dac9b8eb2994fe1f7d07',title:'Mathematics UT-II Mock Test – Chapters 1 & 5 (Part II)',pdf_url:'https://example.test/math.pdf'};
+const legacy='revision-test-chapter-1-5-part-ii';
+const current='mathematics-ut-ii-mock-test-chapters-1-5-part-ii';
+const renamedIndex=r.build([renamed]);
+assert.equal(renamedIndex.bySlug.get(legacy),renamed);
+assert.equal(renamedIndex.bySlug.get(current),renamed);
+assert.equal(renamedIndex.byId.get(renamed.id),current);
+assert.equal(r.build([{...renamed,published:false}]).bySlug.has(legacy),false);
+assert.equal(r.build([]).bySlug.has(legacy),false);
+const collision={id:'other',title:'Revision Test Chapter 1 5 Part II',pdf_url:'https://example.test/other.pdf'};
+assert.equal(r.build([renamed,collision]).bySlug.get(legacy),collision);
+console.log('PASS legacy title aliases, current URLs, unpublished PDFs and collisions');
