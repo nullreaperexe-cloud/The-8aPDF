@@ -1,5 +1,5 @@
 /* Reader-only public links: no homepage, onboarding, animations or catalogue UI. */
-import {openPdfPreview,preloadPdfEngine} from './pdf-preview.js?v=reader-only-20261217';
+import {openPdfPreview,preloadPdfEngine} from './pdf-preview.js?v=preview-download-20261220';
 const boot=document.getElementById('readerBoot'),message=document.getElementById('readerMessage'),home=document.getElementById('readerHome');
 function fail(text){boot.hidden=false;boot.dataset.error='true';message.textContent=text;home.hidden=false}
 function valid(item){try{const u=new URL(item?.pdfUrl);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password}catch{return false}}

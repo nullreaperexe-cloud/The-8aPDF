@@ -1,7 +1,7 @@
 /* 8aPDF local reader: cached bytes -> dedicated PDF.js worker -> visible page canvases and selectable text. */
 const ROOT='/assets/pdfjs-5.4.149/';
 const CACHE='8apdf-public-pdfs-v1';
-let libraryPromise,dialog,scroller,pages,status,closeButton,toolbar,zoomLabel,zoomOut,zoomIn,fitButton,active,serial=0;
+let libraryPromise,dialog,scroller,pages,status,closeButton,toolbar,zoomLabel,zoomOut,zoomIn,fitButton,downloadButton,downloadLabel,active,serial=0;
 const desktop=matchMedia('(hover:hover) and (pointer:fine)');
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const weak=()=>navigator.deviceMemory>0&&navigator.deviceMemory<=4;
@@ -37,14 +37,16 @@ function message(text,loading=false){status.textContent=text;status.hidden=!text
 function mount(){
  if(dialog)return;
  dialog=document.createElement('dialog');dialog.id='apPdfPreview';dialog.setAttribute('aria-label','PDF preview');
- dialog.innerHTML='<div class="ap-preview-scroll" tabindex="0" aria-label="PDF pages"><div class="ap-preview-pages"></div></div><div class="ap-preview-status" role="status" aria-live="polite" hidden></div><div class="ap-preview-tools" role="group" aria-label="PDF zoom controls"><button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button><output class="ap-preview-zoom" aria-live="polite">100%</output><button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><span class="ap-preview-tool-divider" aria-hidden="true"></span><button type="button" data-zoom="fit" aria-label="Fit PDF to screen width" title="Fit to width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16M21 4v16M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg></button></div><button class="ap-preview-close" type="button" aria-label="Close PDF preview">×</button>';
- document.body.append(dialog);scroller=dialog.querySelector('.ap-preview-scroll');pages=dialog.querySelector('.ap-preview-pages');status=dialog.querySelector('.ap-preview-status');closeButton=dialog.querySelector('.ap-preview-close');
+ dialog.innerHTML='<div class="ap-preview-scroll" tabindex="0" aria-label="PDF pages"><div class="ap-preview-pages"></div></div><div class="ap-preview-status" role="status" aria-live="polite" hidden></div><div class="ap-preview-tools" role="group" aria-label="PDF zoom controls"><button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button><output class="ap-preview-zoom" aria-live="polite">100%</output><button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><span class="ap-preview-tool-divider" aria-hidden="true"></span><button type="button" data-zoom="fit" aria-label="Fit PDF to screen width" title="Fit to width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16M21 4v16M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg></button></div><button class="ap-preview-download" type="button" aria-label="Download PDF" title="Download PDF" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span aria-live="polite">Download</span></button><button class="ap-preview-close" type="button" aria-label="Close PDF preview">×</button>';
+ document.body.append(dialog);scroller=dialog.querySelector('.ap-preview-scroll');pages=dialog.querySelector('.ap-preview-pages');status=dialog.querySelector('.ap-preview-status');closeButton=dialog.querySelector('.ap-preview-close');downloadButton=dialog.querySelector('.ap-preview-download');downloadLabel=downloadButton.querySelector('span');
  toolbar=dialog.querySelector('.ap-preview-tools');zoomLabel=toolbar.querySelector('output');zoomOut=toolbar.querySelector('[data-zoom="out"]');zoomIn=toolbar.querySelector('[data-zoom="in"]');fitButton=toolbar.querySelector('[data-zoom="fit"]');
  toolbar.addEventListener('click',e=>{
   const action=e.target.closest('button')?.dataset.zoom,s=active;if(!action||!s?.doc)return;
   if(action==='fit'){fitPage(s);return}
   zoom(s,s.zoom*(action==='in'?1.25:1/1.25),scroller.clientWidth/2,scroller.clientHeight/2);
  });
+ downloadButton.addEventListener('click',()=>downloadPdf(active));
+ document.addEventListener('8apdf:features-changed',()=>{if(active)updateControls(active)});
  closeButton.addEventListener('click',()=>close());dialog.addEventListener('cancel',e=>{e.preventDefault();close()});dialog.addEventListener('close',()=>{if(!dialog.open&&active)close()});
  scroller.addEventListener('scroll',()=>{if(active)schedule(active)},{passive:true});
  scroller.addEventListener('wheel',e=>{const s=active;if(!s?.doc||(!e.ctrlKey&&!e.metaKey))return;e.preventDefault();zoom(s,s.zoom*Math.exp(-e.deltaY*.012),e.clientX,e.clientY)},{passive:false});
@@ -75,10 +77,41 @@ function valid(s){return active===s&&!s.controller.signal.aborted}
 function pageBase(s,ratio){
  return !s.isDesktop&&s.doc?.numPages===1&&!s.singleFit ? Math.max(s.fitWidth,s.fitHeight*ratio) : s.fitWidth;
 }
+function downloadFilename(item){
+ const title=String(window.__8apdfTitleClarity?.display(item)||item.title||'study-material');
+ let stem=title.trim().replace(/\.pdf$/i,'').replace(/[\\\/:*?"<>|\u0000-\u001f\u007f]/g,'-').replace(/[. ]+$/g,'').trim()||'study-material';
+ if(/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(stem))stem='_'+stem;
+ const encoder=new TextEncoder();while(encoder.encode(stem).length>240)stem=Array.from(stem).slice(0,-1).join('');
+ return stem+'.pdf';
+}
+function updateDownload(s){
+ const enabled=window.__8apdfFeatures?.enabled('download')!==false;
+ downloadButton.hidden=!enabled;downloadButton.disabled=!s?.doc||!!s.downloading;
+ const label=s?.downloading?'Downloading…':s?.downloadFailed?'Retry download':'Download';
+ downloadLabel.textContent=label;
+ downloadButton.setAttribute('aria-label',s?.downloadFailed?'Retry PDF download':'Download PDF');
+ downloadButton.title=s?.downloadFailed?'Download failed. Click to retry.':'Download PDF';
+ downloadButton.setAttribute('aria-busy',String(!!s?.downloading));
+}
+async function downloadPdf(s){
+ if(!s?.doc||!valid(s)||s.downloading||window.__8apdfFeatures?.enabled('download')===false)return;
+ s.downloading=true;s.downloadFailed=false;updateDownload(s);
+ let objectUrl;
+ try{
+  // The PDF.js document owns the original bytes, even when it came from the offline cache.
+  const bytes=await s.doc.getData();if(!valid(s))return;
+  const blob=new Blob([bytes],{type:'application/pdf'});
+  objectUrl=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=objectUrl;link.download=downloadFilename(s.item);link.hidden=true;
+  // Keep the link in the modal's active top layer instead of its inert background.
+  dialog.append(link);try{link.click()}finally{link.remove()}
+ }catch(error){if(valid(s)){console.warn('8aPDF preview download:',error);s.downloadFailed=true}}
+ finally{if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);if(valid(s)){s.downloading=false;updateDownload(s)}}
+}
 function updateControls(s){
  const ready=!!s?.doc,z=s?.zoom||1;
  zoomLabel.textContent=Math.round(z*100)+'%';
- zoomOut.disabled=!ready||z<=(0.25)+.001;zoomIn.disabled=!ready||z>=4.999;fitButton.disabled=!ready;
+ zoomOut.disabled=!ready||z<=(0.25)+.001;zoomIn.disabled=!ready||z>=4.999;fitButton.disabled=!ready;updateDownload(s);
 }
 function layout(s){
  const w=scroller.clientWidth||innerWidth,h=scroller.clientHeight||innerHeight;
@@ -184,7 +217,7 @@ function close(notify=true){
 export function closePdfPreview(){if(active)close(false)}
 export async function openPdfPreview(item){
  mount();if(active)close(false);
- const s={id:++serial,controller:new AbortController(),records:[],running:0,epoch:1,zoom:1,ratio:.707,base:1,raf:0,firstPaint:false,focus:document.activeElement,previousOverflow:document.documentElement.style.overflow};
+ const s={id:++serial,item,controller:new AbortController(),records:[],running:0,epoch:1,zoom:1,ratio:.707,base:1,raf:0,firstPaint:false,focus:document.activeElement,previousOverflow:document.documentElement.style.overflow};
  active=s;pages.replaceChildren();pages.style.removeProperty('--ap-pdf-width');dialog.toggleAttribute('data-desktop',desktop.matches);updateControls(s);message('Opening PDF…',true);
  dialog.showModal();document.documentElement.style.overflow='hidden';scroller.scrollTo(0,0);
  try{

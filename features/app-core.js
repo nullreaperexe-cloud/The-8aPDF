@@ -467,7 +467,7 @@ async function openDocumentPreview(x,fromRoute=false){
  previewRouteName=routeName();failedRoute='';
  document.title=String(window.__8apdfTitleClarity?.display(x)||x.title||'PDF')+' | 8aPDF';
  try{
-  const mod=previewModule||await import('/features/pdf-preview.js?v=reader-only-20261217');
+  const mod=previewModule||await import('/features/pdf-preview.js?v=preview-download-20261220');
   if(ticket!==previewSerial)return;
   previewModule=mod;
   await mod.openPdfPreview(x);
