@@ -24,7 +24,7 @@ try{
  // Search library data through the same UI bridge, with real DOM input.
  await page.evaluate(()=>{window.__8apdfStudyBridge.navigate('library');document.querySelector('[data-school-term="all"]').click();const e=document.querySelector('#searchInput');e.value='Fully Completed Chapter 1';e.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForTimeout(1200);
- const grid=await page.locator('#pdfGrid').innerText();console.log('SEARCH RESULT',JSON.stringify({grid:grid.slice(0,450),status:await page.locator('#libraryStatus').innerText()}));assert(/fully completed|chapter 1/i.test(grid),'Search should find the Maths material');
+ const grid=await page.locator('#pdfGrid').textContent();console.log('SEARCH RESULT',JSON.stringify({grid:grid.slice(0,450),status:await page.locator('#libraryStatus').innerText()}));assert.equal(await page.locator('#pdfGrid .pdf-card').count(),1,'Search should produce one matching card');assert(/fully completed|chapter 1/i.test(grid),'Search should find the Maths material');assert.match(await page.locator('#libraryStatus').textContent(),/1 results/);
  assert(blocked.has('/api/materials'));assert(blocked.has('/api/announcements'));assert(blocked.has('/api/school-calendar'));
  console.log('BROWSER OUTAGE RESULT',JSON.stringify({...result,search:true,blockedApis:[...blocked].filter(x=>x.startsWith('/api/'))}));
 }finally{await browser.close()}
