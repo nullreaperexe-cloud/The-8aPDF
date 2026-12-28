@@ -14,6 +14,13 @@ await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const base='http://127.0.0.1:'+server.address().port;
 const materials=Array.from({length:25},(_,i)=>({id:'pdf-'+i,title:'Worksheet '+String(i).padStart(2,'0'),description:'Revision worksheet',subject:i%2?'Maths':'Science',pdf_url:'https://example.com/pdf-'+i+'.pdf',published:true,source_date:i<10?'2026-09-10':'2026-11-10',inserted_at:new Date(Date.UTC(2026,10,1+i)).toISOString(),order:i}));
 const announcements=Array.from({length:13},(_,i)=>({id:'ann-'+i,title:'School message '+i,category:i%2?'Homework':'General',description:'School information for revision',published:true,created_at:new Date(Date.UTC(2026,10,1+i)).toISOString()}));
+// The student catalogue now uses the same-origin public index, while legacy
+// consumers may still use the original anonymous REST endpoints.
+const normalizedAnnouncements=announcements.map(a=>({...a,createdAt:a.created_at,messageDate:a.created_at}));
+async function routePublicIndex(ctx,status=()=>200){
+ await ctx.route('**/api/materials?view=public-index',route=>route.fulfill({status:status(),contentType:'application/json',body:JSON.stringify({items:materials,generatedAt:new Date().toISOString()})}));
+ await ctx.route('**/api/announcements?view=public-index',route=>route.fulfill({status:status(),contentType:'application/json',body:JSON.stringify({items:normalizedAnnouncements,generatedAt:new Date().toISOString()})}));
+}
 const browser=await chromium.launch({headless:true});
 const errors=[];
 let fail=false;
@@ -23,6 +30,7 @@ async function makeContext(saved={},width=1440){
   if(!sessionStorage.getItem('smoke-seeded')){for(const [key,value] of Object.entries(saved))localStorage.setItem(key,value);sessionStorage.setItem('smoke-seeded','1')}
   window.__opened=[];window.open=(url)=>{window.__opened.push(String(url));return {}};
  },saved);
+ await routePublicIndex(ctx,()=>fail?503:200);
  await ctx.route('**/rest/v1/study_materials*',route=>route.fulfill({status:fail?503:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(fail?{message:'Fixture error'}:materials)}));
  await ctx.route('**/rest/v1/announcements*',route=>route.fulfill({status:fail?503:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(fail?{message:'Fixture error'}:announcements)}));
  // CORS preflights require the Supabase request headers in our offline fixture.
@@ -169,6 +177,7 @@ try {
  // Mobile touch: single tap, no synthetic click dispatch.
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  await mobile.addInitScript(saved=>{for(const [k,v] of Object.entries(saved))localStorage.setItem(k,v);window.__opened=[];window.open=url=>{window.__opened.push(String(url));return null}},stored);
+ await routePublicIndex(mobile);
  await mobile.route('**/rest/v1/study_materials*',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(materials)}));
  await mobile.route('**/rest/v1/announcements*',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(announcements)}));
  await mobile.route('**/rest/v1/**',r=>r.request().method()==='OPTIONS'?r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'apikey,accept,content-type,authorization'}}):r.fallback());
