@@ -21,6 +21,15 @@ export default async function handler(req, res) {
   }
 
   const host = target.hostname.toLowerCase();
+  // Same-site static PDFs: never proxy the bytes through a Vercel function.
+  if (target.protocol === 'https:' && ['8apdf.me','www.8apdf.me'].includes(host) &&
+      !target.port && !target.username && !target.password && !target.search && !target.hash &&
+      /^\/assets\/study-pdfs\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(target.pathname)) {
+    res.setHeader('Location', target.toString());
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.status(307).end();
+  }
+
   const blocked =
     host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' ||
     host === '::1' || host.endsWith('.local') ||

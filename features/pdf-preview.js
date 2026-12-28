@@ -21,7 +21,8 @@ async function getBytes(url,signal){
  if(!navigator.onLine)throw Error('This PDF has not finished downloading for offline use. Connect once, then try again.');
  const proxy='/api/download?url='+encodeURIComponent(url)+'&filename=preview.pdf';
  const trusted=offline?.safePdf(url);
- const endpoints=trusted&&new URL(url).hostname==='edusecure.org'?[proxy,url]:trusted?[url,proxy]:[url];
+ const isStatic=(()=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&(['8apdf.me','www.8apdf.me'].includes(u.hostname)&&u.port===''&&/^\/assets\/study-pdfs\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(u.pathname))}catch{return false}})();
+ const endpoints=isStatic?[url]:trusted&&new URL(url).hostname==='edusecure.org'?[proxy,url]:trusted?[url,proxy]:[url];
  for(const endpoint of endpoints){
   if(signal.aborted)throw new DOMException('Closed','AbortError');
   try{

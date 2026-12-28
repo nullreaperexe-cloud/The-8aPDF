@@ -424,6 +424,10 @@ function pdfDownloadFilename(x){
  while(encoder.encode(stem).length>240)stem=Array.from(stem).slice(0,-1).join('');
  return stem+'.pdf';
 }
+function pdfDownloadEndpoint(value,filename){
+ try{const u=new URL(value);if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&(['8apdf.me','www.8apdf.me'].includes(u.hostname)&&u.port===''&&/^\/assets\/study-pdfs\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(u.pathname)))return u.href}catch{}
+ return '/api/download?url='+encodeURIComponent(value)+'&filename='+encodeURIComponent(filename);
+}
 async function downloadPdfInPlace(x){
  if(activePdfDownloads.has(x.id))return;
  activePdfDownloads.add(x.id);
@@ -433,7 +437,7 @@ async function downloadPdfInPlace(x){
   const offline=window.__8apdfOffline;
   let blob=await offline?.readPdf?.(x.pdfUrl);
   if(!blob){
-   const url='/api/download?url='+encodeURIComponent(x.pdfUrl)+'&filename='+encodeURIComponent(filename);
+   const url=pdfDownloadEndpoint(x.pdfUrl,filename);
    const response=await fetch(url);
    if(!response.ok)throw Error('PDF download unavailable');
    blob=await response.blob();
@@ -471,7 +475,7 @@ async function openDocumentPreview(x,fromRoute=false){
  previewRouteName=routeName();failedRoute='';
  document.title=String(window.__8apdfTitleClarity?.display(x)||x.title||'PDF')+' | 8aPDF';
  try{
-  const mod=previewModule||await import('/features/pdf-preview.js?v=egress-20261228');
+  const mod=previewModule||await import('/features/pdf-preview.js?v=static-egress-20261228');
   if(ticket!==previewSerial)return;
   previewModule=mod;
   await mod.openPdfPreview(x);
@@ -551,7 +555,7 @@ async function createPdfZip(selectedIds,onReady){
    if(button)button.textContent='Downloading '+(i+1)+'/'+files.length;
    try{
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
-    let response;try{response=await fetch('/api/download?url='+encodeURIComponent(x.pdfUrl)+'&filename=file.pdf',{signal:ctrl.signal})}finally{clearTimeout(timer)}
+    let response;try{response=await fetch(pdfDownloadEndpoint(x.pdfUrl,'file.pdf'),{signal:ctrl.signal})}finally{clearTimeout(timer)}
     if(!response.ok)throw Error('PDF unavailable');
     const buffer=await response.arrayBuffer();
     if(buffer.byteLength>50000000||!buffer.byteLength)throw Error('PDF size unsupported');
@@ -575,7 +579,7 @@ async function summarizePdf(x){
  try{
   const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
-  const response=await fetch('/api/download?url='+encodeURIComponent(x.pdfUrl)+'&filename=summary.pdf');
+  const response=await fetch(pdfDownloadEndpoint(x.pdfUrl,'summary.pdf'));
   if(!response.ok)throw new Error('PDF download unavailable');
   const buffer=await response.arrayBuffer();if(buffer.byteLength>12000000)throw new Error('Large PDF');
   const pdf=await pdfjs.getDocument({data:new Uint8Array(buffer)}).promise;
@@ -824,7 +828,7 @@ async function refreshSupabaseMaterials(){
   const offline=window.__8apdfOffline;
   if(!state.live){const cached=await offline?.read('materials');if(cached){state.materials=cached.items;state.live=true;state.error=!navigator.onLine;renderMaterials();document.dispatchEvent(new Event('8apdf:library-updated'))}}
   if(!navigator.onLine){state.error=true;renderMaterials();return}
-  const {fetchPublicStudyIndex}=await import('/shared/public-study-client.js?v=egress-20261228');
+  const {fetchPublicStudyIndex}=await import('/shared/public-study-client.js?v=static-egress-20261228');
   const records=await fetchPublicStudyIndex('materials');
   state.materials=records.filter(d=>d&&d.published!==false&&d.pdf_url).map(normalizeDoc)
    .sort(comparePdfDates);
@@ -849,7 +853,7 @@ async function refreshSupabaseAnnouncements(){
   const offline=window.__8apdfOffline;
   if(!state.annReady){const cached=await offline?.read('announcements');if(cached){state.announcements=cached.items;state.annReady=true;state.annError=!navigator.onLine;renderAnnouncements()}}
   if(!navigator.onLine){state.annError=true;renderAnnouncements();return}
-  const {fetchPublicStudyIndex}=await import('/shared/public-study-client.js?v=egress-20261228');
+  const {fetchPublicStudyIndex}=await import('/shared/public-study-client.js?v=static-egress-20261228');
   const rows=await fetchPublicStudyIndex('announcements');
   state.announcements=rows.filter(x=>x&&x.published===true)
    .filter(x=>!AFormat.blocked(x))
