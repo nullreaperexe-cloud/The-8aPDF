@@ -59,3 +59,14 @@ console.log('[offline] self-hosted PDF.js 5.4.149 with worker, fonts and decoder
 const workerPath=join(out,'sw.js'),worker=await readFile(workerPath,'utf8');
 await writeFile(workerPath,worker.replace('const ASSETS=[','const ASSETS=['+[...discovered].map(JSON.stringify).join(',')+','));
 console.log('[offline] discovered',discovered.size,'public dependencies');
+
+// Fresh anonymous public snapshots, generated during deployment only. A failed
+// Supabase read never blocks deployment or overwrites a production database.
+const {loadPublicMaterials,loadPublicAnnouncements}=await import('../shared/public-study-index.js');
+await Promise.all([['materials',loadPublicMaterials],['announcements',loadPublicAnnouncements]].map(async ([kind,load])=>{
+ try{
+  const items=await load();
+  await writeFile(join(out,'data','public-'+kind+'-index.json'),JSON.stringify({items,generatedAt:new Date().toISOString()}));
+  console.log('[public-index]',kind,items.length,'published records');
+ }catch{console.warn('[public-index]',kind,'unavailable; runtime cache/device fallback will be used')}
+}));

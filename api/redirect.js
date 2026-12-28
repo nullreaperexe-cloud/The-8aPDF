@@ -1,6 +1,6 @@
 import '../shared/title-clarity.js';
 import '../shared/pdf-title-routes.js';
-import {fetchAllStudyMaterials} from '../supabase-materials.js';
+import {loadPublicMaterials} from '../shared/public-study-index.js';
 const routes=globalThis.__8apdfPdfRoutes;
 import {get} from '@vercel/blob';
 const EDGE='https://xudhjwojgxblbsebkzso.supabase.co/functions/v1/apdf_short_links';
@@ -48,7 +48,7 @@ export async function resolveShortLink(slug){
  const historic=await fromOldBlob(slug);
  return historic?{status:200,...historic}:await fromSupabase(slug);
 }
-export async function resolvePdfLink(path,{load=fetchAllStudyMaterials,alias=resolveShortLink}={}){
+export async function resolvePdfLink(path,{load=loadPublicMaterials,alias=resolveShortLink}={}){
  const name=routes.route(path);
  if(!name)return {status:404};
  let rows;

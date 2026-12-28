@@ -26,9 +26,10 @@ async function getBytes(url,signal){
   if(signal.aborted)throw new DOMException('Closed','AbortError');
   try{
    const response=await fetch(endpoint,{signal,credentials:'omit',priority:'high'});
+   if([402,403,429].includes(response.status))break;
    if(!response.ok||response.type==='opaque')continue;
    const bytes=new Uint8Array(await response.arrayBuffer());
-   if(new TextDecoder().decode(bytes.subarray(0,1024)).includes('%PDF-'))return bytes;
+   if(new TextDecoder().decode(bytes.subarray(0,1024)).includes('%PDF-')){await offline?.savePdf?.(url,bytes);return bytes}
   }catch(error){if(signal.aborted)throw error}
  }
  throw Error('Unable to open this PDF. Check your connection or wait for its offline download.');

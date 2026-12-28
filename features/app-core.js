@@ -430,12 +430,16 @@ async function downloadPdfInPlace(x){
  let objectUrl;
  try{
   const filename=pdfDownloadFilename(x);
-  const offline=!navigator.onLine&&window.__8apdfOffline?.safePdf(x.pdfUrl);
-  const url=offline?window.__8apdfOffline.offlineUrl(x.pdfUrl,true):'/api/download?url='+encodeURIComponent(x.pdfUrl)+'&filename='+encodeURIComponent(filename);
-  const response=await fetch(url,{cache:'no-store'});
-  if(!response.ok)throw Error('PDF download unavailable');
-  const blob=await response.blob();
+  const offline=window.__8apdfOffline;
+  let blob=await offline?.readPdf?.(x.pdfUrl);
+  if(!blob){
+   const url='/api/download?url='+encodeURIComponent(x.pdfUrl)+'&filename='+encodeURIComponent(filename);
+   const response=await fetch(url);
+   if(!response.ok)throw Error('PDF download unavailable');
+   blob=await response.blob();
+  }
   if(!(await blob.slice(0,1024).text()).includes('%PDF-'))throw Error('Invalid PDF response');
+  await offline?.savePdf?.(x.pdfUrl,blob);
   objectUrl=URL.createObjectURL(blob);
   const link=document.createElement('a');
   link.href=objectUrl;link.download=filename;link.hidden=true;
@@ -467,7 +471,7 @@ async function openDocumentPreview(x,fromRoute=false){
  previewRouteName=routeName();failedRoute='';
  document.title=String(window.__8apdfTitleClarity?.display(x)||x.title||'PDF')+' | 8aPDF';
  try{
-  const mod=previewModule||await import('/features/pdf-preview.js?v=preview-download-20261220');
+  const mod=previewModule||await import('/features/pdf-preview.js?v=egress-20261228');
   if(ticket!==previewSerial)return;
   previewModule=mod;
   await mod.openPdfPreview(x);
@@ -820,11 +824,11 @@ async function refreshSupabaseMaterials(){
   const offline=window.__8apdfOffline;
   if(!state.live){const cached=await offline?.read('materials');if(cached){state.materials=cached.items;state.live=true;state.error=!navigator.onLine;renderMaterials();document.dispatchEvent(new Event('8apdf:library-updated'))}}
   if(!navigator.onLine){state.error=true;renderMaterials();return}
-  const {fetchAllStudyMaterials}=await import('/supabase-materials.js');
-  const records=await fetchAllStudyMaterials();
+  const {fetchPublicStudyIndex}=await import('/shared/public-study-client.js?v=egress-20261228');
+  const records=await fetchPublicStudyIndex('materials');
   state.materials=records.filter(d=>d&&d.published!==false&&d.pdf_url).map(normalizeDoc)
    .sort(comparePdfDates);
-  state.live=true;state.error=false;
+  state.live=true;state.error=Boolean(records.stale);
   offline?.write('materials',state.materials).catch(()=>{});
   offline?.syncPdfs(catalogue.unique(state.materials.slice().sort(comparePdfDates)),state.saved).catch(()=>{});
   try{localStorage.setItem('8a_cache_pdfs',JSON.stringify(state.materials.slice(0,150)))}catch{}
@@ -845,13 +849,12 @@ async function refreshSupabaseAnnouncements(){
   const offline=window.__8apdfOffline;
   if(!state.annReady){const cached=await offline?.read('announcements');if(cached){state.announcements=cached.items;state.annReady=true;state.annError=!navigator.onLine;renderAnnouncements()}}
   if(!navigator.onLine){state.annError=true;renderAnnouncements();return}
-  const {fetchAllSupabaseAnnouncements,normalizeSupabaseAnnouncement}=await import('/supabase-announcements.js');
-  const rows=await fetchAllSupabaseAnnouncements();
+  const {fetchPublicStudyIndex}=await import('/shared/public-study-client.js?v=egress-20261228');
+  const rows=await fetchPublicStudyIndex('announcements');
   state.announcements=rows.filter(x=>x&&x.published===true)
-   .map(normalizeSupabaseAnnouncement)
    .filter(x=>!AFormat.blocked(x))
    .sort(compareAnnouncementDates);
-  state.annReady=true;state.annError=false;
+  state.annReady=true;state.annError=Boolean(rows.stale);
   offline?.write('announcements',state.announcements).catch(()=>{});
   if(welcomeBlocksCatalogPaint())pendingFirstAnnouncementsRender=true;else renderAnnouncements();
  }catch(e){
@@ -874,7 +877,7 @@ refreshSupabaseAnnouncements();
 window.addEventListener('online',()=>{refreshSupabaseMaterials();refreshSupabaseAnnouncements()});
 window.addEventListener('offline',()=>{state.error=true;state.annError=true;renderMaterials();renderAnnouncements()});
 let lastBackgroundRefresh=Date.now();
- setInterval(()=>{if(document.hidden||!navigator.onLine)return;if(window.__8apdfUltraLow?.enabled&&Date.now()-lastBackgroundRefresh<360000)return;lastBackgroundRefresh=Date.now();refreshSupabaseMaterials();refreshSupabaseAnnouncements()},120000);
+ setInterval(()=>{if(document.hidden||!navigator.onLine)return;if(window.__8apdfUltraLow?.enabled&&Date.now()-lastBackgroundRefresh<360000)return;lastBackgroundRefresh=Date.now();refreshSupabaseMaterials();refreshSupabaseAnnouncements()},600000);
 // Admin saves refresh already-open student tabs immediately on this origin.
 try{new BroadcastChannel('8apdf-catalogue').addEventListener('message',()=>{refreshSupabaseMaterials();refreshSupabaseAnnouncements()});}catch{}
 window.addEventListener('storage',e=>{if(e.key==='8apdf_admin_catalogue_changed'){refreshSupabaseMaterials();refreshSupabaseAnnouncements()}});
