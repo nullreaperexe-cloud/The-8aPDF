@@ -1,0 +1,22 @@
+name: Test browser during simulated Supabase 402
+on:
+  push:
+    branches: ['verify-402-fallback-2026-12-28']
+    paths: ['.github/workflows/verify-402-ui.yml','tests/verify-402-ui.mjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Start local same-source site and simulate 402
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/8apdf-http.log 2>&1 &
+          node tests/verify-402-ui.mjs
