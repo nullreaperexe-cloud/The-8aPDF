@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.0';
-import { MAX_PDF_BYTES, PUBLIC_ORIGIN, fail, httpsURL, canonicalURL, image2urlPDFURL, validSlug, metadata, validatePDF, duplicateGroups } from '../../../admin/domain.js';
+import { MAX_PDF_BYTES, PUBLIC_ORIGIN, fail, httpsURL, canonicalURL, hostedPDFURL, validSlug, metadata, validatePDF, duplicateGroups } from '../../../admin/domain.js';
 
 const project = Deno.env.get('SUPABASE_URL')!;
 const db = createClient(project, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false },global:{fetch:(url,init)=>fetch(url,{...init,signal:AbortSignal.timeout(25000)})} });
@@ -71,22 +71,22 @@ async function boundedBody(req:Pick<Request,'body'>,maximum:number){
   const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
   return new Blob([bytes]);
 }
-async function image2urlFile(value:unknown):Promise<File>{
-  let url=image2urlPDFURL(value);if(!url)fail('Enter a public HTTPS PDF link from Image2URL.');
+async function hostedPDFFile(value:unknown):Promise<File>{
+  let url=hostedPDFURL(value);if(!url)fail('Enter a public HTTPS PDF link from Image2URL or the approved 8aPDF static files.');
   for(let redirect=0;redirect<4;redirect++){
     const response:Response=await fetch(url!,{redirect:'manual',signal:AbortSignal.timeout(25000)});
     if([301,302,303,307,308].includes(response.status)){
       const location:string|null=response.headers.get('location');await response.body?.cancel();
-      url=location?image2urlPDFURL(new URL(location,url!).href):null;
-      if(!url)fail('The Image2URL redirect must stay on Image2URL.');continue;
+      url=location?hostedPDFURL(new URL(location,url!).href):null;
+      if(!url)fail('The redirect must stay on an approved PDF host.');continue;
     }
-    if(!response.ok)fail('The Image2URL PDF could not be opened. Check that the link is public.');
+    if(!response.ok)fail('The hosted PDF could not be opened. Check that the link is public.');
     if(Number(response.headers.get('content-length')||0)>MAX_PDF_BYTES){await response.body?.cancel();fail('PDF must be at most 20 MB.',413);}
     const body=await boundedBody(response,MAX_PDF_BYTES);
     let filename='image2url-document.pdf';try{const name=decodeURIComponent(new URL(url!).pathname.split('/').at(-1)||'');if(/\.pdf$/i.test(name))filename=name;}catch{}
     return new File([body],filename,{type:'application/pdf'});
   }
-  fail('The Image2URL link has too many redirects.');
+  fail('The hosted PDF link has too many redirects.');
 }
 async function uploadLinks(ctx:Context,record:any,target:string,input:any){
   if(target!=='study_materials')return {shortLink:null,shortLinkError:null,reusedShortLink:false};
@@ -106,11 +106,15 @@ async function upload(req: Request, ctx: Context, stage: (s:string)=>void = ()=>
   try { input = JSON.parse(String(form.get('metadata'))); } catch { fail('Upload metadata is invalid.'); }
   const details: any = metadata(target, input);
   stage('validating');
-  const externalURL=input.image2url_url?image2urlPDFURL(input.image2url_url):null;
-  if(input.image2url_url&&!externalURL)fail('Enter a public HTTPS PDF link from Image2URL.');
-  if(externalURL&&target!=='study_materials')fail('Image2URL links are available for PDF library entries.');
+  const externalURL=input.image2url_url?hostedPDFURL(input.image2url_url):null;
+  if(input.image2url_url&&!externalURL)fail('Enter a public HTTPS PDF link from Image2URL or the approved 8aPDF static files.');
+  if(externalURL&&target!=='study_materials')fail('Hosted links are available for PDF library entries.');
   if(externalURL&&form.get('file') instanceof File)fail('Choose a PDF file or an Image2URL link.');
-  const file=externalURL?await image2urlFile(externalURL):form.get('file') as File;
+  if(!externalURL){
+    console.warn('[EGRESS_GUARD] Direct Supabase PDF upload blocked; use verified static hosting or Image2URL.');
+    fail('Direct Supabase PDF uploads are paused to protect the free bandwidth quota. Publish a reviewed PDF in 8aPDF static hosting or use an Image2URL link first.', 409);
+  }
+  const file=await hostedPDFFile(externalURL);
   const verified = await validatePDF(file);
   if (input.short_slug) { validSlug(input.short_slug); if (!details.published || target !== 'study_materials') fail('Publish the PDF before creating its short link.'); }
   let job: any = check(await db.from('admin_uploads').select('*').eq('id', uid).maybeSingle());
@@ -136,13 +140,14 @@ async function upload(req: Request, ctx: Context, stage: (s:string)=>void = ()=>
   try {
     // Idempotent UUID path. Never upsert or overwrite an existing Storage object.
     stage('uploading');
-    if(path){const { error } = await db.storage.from('study-pdfs').upload(path, verified.bytes, { contentType: 'application/pdf', upsert: false, cacheControl: '3600' });
-      if (error && error.message !== 'The resource already exists' && error.message !== 'The resource already exists.' && (error as any).statusCode !== '409') throw error;}
+    // All new file bytes must already be on an approved external/static host.
+    // Historical assets retain their storage_path for recovery; never write to it.
+    if(!hostedPDFURL(publicURL)){
+      console.warn('[EGRESS_GUARD] Legacy Storage asset reuse blocked; review existing link.');
+      fail('This saved asset still refers to Supabase Storage. Review its URL before reusing it.',409);
+    }
     stage('link');
-    if(path){const verify = await fetch(publicURL, { headers: { Range: 'bytes=0-7' }, signal: AbortSignal.timeout(15000) });
-      const signature = new Uint8Array(await verify.arrayBuffer());
-      if (!verify.ok || !new TextDecoder().decode(signature.subarray(0, 5)).startsWith('%PDF-')) fail('Storage verification failed. Keep this file queued and retry.', 503);
-    }else if(publicURL!==externalURL){const retained=await validatePDF(await image2urlFile(publicURL));if(retained.checksum!==verified.checksum)fail('The retained Image2URL PDF has changed. Review its link before reusing it.',409);}
+    if(publicURL!==externalURL){const retained=await validatePDF(await hostedPDFFile(publicURL));if(retained.checksum!==verified.checksum)fail('The retained hosted PDF has changed. Review its link before reusing it.',409);}
     stage('saving');
     const existing: any = check(await db.from(target).select('*').eq('id', recordId).maybeSingle());
     let record: any;
@@ -150,7 +155,7 @@ async function upload(req: Request, ctx: Context, stage: (s:string)=>void = ()=>
     else {
       let recordURL=publicURL;
       if(target==='study_materials'){const used:any=check(await db.from(target).select('id').eq('pdf_url',publicURL).limit(1));if(used.length)recordURL=publicURL+'#8apdf-copy='+uid;}
-      const data = target === 'study_materials' ? { ...details, pdf_url: recordURL, source: path?'Admin Upload':'Image2URL', storage_path: path, original_filename: verified.filename, file_checksum: verified.checksum, size_bytes: file.size } : { ...details, attachment_url: publicURL, has_attachment: true, storage_path: path, source: path?'Admin Upload':'Image2URL' };
+      const data = target === 'study_materials' ? { ...details, pdf_url: recordURL, source: publicURL.startsWith('https://www.8apdf.me/')||publicURL.startsWith('https://8apdf.me/')?'Vercel Static':'Image2URL', storage_path: path, original_filename: verified.filename, file_checksum: verified.checksum, size_bytes: file.size } : { ...details, attachment_url: publicURL, has_attachment: true, storage_path: path, source: publicURL.startsWith('https://www.8apdf.me/')||publicURL.startsWith('https://8apdf.me/')?'Vercel Static':'Image2URL' };
       record = await mutate(ctx, target,target==='study_materials'||recordId===uid?'create':'edit', recordId, recordVersion, data);
     }
     check(await db.from('admin_uploads').update({ state: 'ready', error: null, updated_at: new Date().toISOString() }).eq('id', uid));

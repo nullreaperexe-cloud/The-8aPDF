@@ -1,6 +1,8 @@
 import '../shared/title-clarity.js';
 import '../shared/pdf-title-routes.js';
 import {loadPublicMaterials} from '../shared/public-study-index.js';
+import {staticPdfUrl} from '../shared/static-pdf-urls.js';
+import {SHORT_LINK_SNAPSHOT} from '../public-catalogue-snapshot.mjs';
 const routes=globalThis.__8apdfPdfRoutes;
 import {get} from '@vercel/blob';
 const EDGE='https://xudhjwojgxblbsebkzso.supabase.co/functions/v1/apdf_short_links';
@@ -46,7 +48,15 @@ async function fromOldBlob(slug){
 export async function resolveShortLink(slug){
  if(!VALID.test(slug)||slug.includes('--'))return {status:404,url:null};
  const historic=await fromOldBlob(slug);
- return historic?{status:200,...historic}:await fromSupabase(slug);
+ if(historic)return {status:200,...historic,url:staticPdfUrl(historic.url)};
+ const current=await fromSupabase(slug);
+ if(current.url)return {...current,url:staticPdfUrl(current.url)};
+ // A 404 is authoritative, never resurrect an intentionally removed alias.
+ if(current.status===402||current.status>=500||current.status===429){
+  const cached=Object.hasOwn(SHORT_LINK_SNAPSHOT,slug)?SHORT_LINK_SNAPSHOT[slug]:null;
+  if(cached)return {status:200,...cached,stale:true};
+ }
+ return current;
 }
 export async function resolvePdfLink(path,{load=loadPublicMaterials,alias=resolveShortLink}={}){
  const name=routes.route(path);

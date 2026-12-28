@@ -1,0 +1,23 @@
+name: Verify storage migration and outage fallback
+on:
+  push:
+    branches: ['vercel-static-egress-2026-12-28']
+    paths: ['.github/workflows/verify-storage-resilience.yml','public-catalogue-snapshot.mjs','shared/public-study-index.js']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/public-study-index.test.js tests/storage-outage-fallback.test.js tests/admin-domain.test.js tests/admin-dialog.test.js tests/static-pdf-download.test.js
+      - run: node tests/pdf-title-routes.test.js && node tests/pdf-link-entry.test.js && node tests/short-links-backend.test.js
+      - name: Check exact original PDF bytes
+        run: |
+          cd assets/study-pdfs/d2821525-d8d5-4448-bc5e-55a9ad7f0f64
+          printf '%s\n' '8cf2336df592f8fa84b3c8fef1dec1b40b516d1d40e372b07ea356f2c3a379f2  17896330-30fb-4ff1-a205-cd1f4a806b6b.pdf' 'f2f864dc22b0e0060e09e7df2c7767c9f590e2bb15080662d5a93206f2a8ee28  afe49c4e-fa54-4b83-be70-9aa54f8250bb.pdf' '73a4e4d747526893b204245b45d643bd288677875118b5245bb1b950a6c4ef58  aa9218ae-24ae-4845-b441-c24ca9c61790.pdf' 'e479a97c270eb63a103714a53faedb1f5038558117a27327916e1fe5e38edaf3  d895772b-37be-421a-b28d-2fd55951147b.pdf' | sha256sum -c -

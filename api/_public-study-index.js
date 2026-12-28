@@ -7,8 +7,8 @@ export async function publicStudyIndex(req,res,kind){
   const items=await (kind==='materials'?loadPublicMaterials():loadPublicAnnouncements());
   res.statusCode=200;
   res.setHeader('Cache-Control','public, max-age=60');
-  res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=600, stale-while-revalidate=300');
-  res.end(JSON.stringify({items,generatedAt:new Date().toISOString()}));
+  res.setHeader('Vercel-CDN-Cache-Control',items.stale?'public, s-maxage=60':'public, s-maxage=600, stale-while-revalidate=300');
+  res.end(JSON.stringify({items,generatedAt:items.generatedAt||new Date().toISOString(),stale:Boolean(items.stale)}));
  }catch{
   res.statusCode=503;
   res.setHeader('Cache-Control','no-store');

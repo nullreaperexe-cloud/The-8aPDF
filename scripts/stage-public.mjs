@@ -66,7 +66,7 @@ const {loadPublicMaterials,loadPublicAnnouncements}=await import('../shared/publ
 await Promise.all([['materials',loadPublicMaterials],['announcements',loadPublicAnnouncements]].map(async ([kind,load])=>{
  try{
   const items=await load();
-  await writeFile(join(out,'data','public-'+kind+'-index.json'),JSON.stringify({items,generatedAt:new Date().toISOString()}));
-  console.log('[public-index]',kind,items.length,'published records');
+  await writeFile(join(out,'data','public-'+kind+'-index.json'),JSON.stringify({items,generatedAt:items.generatedAt||new Date().toISOString(),stale:Boolean(items.stale)}));
+  console.log('[public-index]',kind,items.length,'published records',items.stale?'(verified fallback)':'(fresh)');
  }catch{console.warn('[public-index]',kind,'unavailable; runtime cache/device fallback will be used')}
 }));

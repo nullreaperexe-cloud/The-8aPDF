@@ -51,6 +51,7 @@ export async function api(action,payload={},signal) {
   return result;
 }
 export async function uploadFile(job,metadata,callbacks) {
+  if(job.file){console.warn('[EGRESS_GUARD] Direct Supabase PDF upload blocked');throw Error('Direct PDF uploads are paused. Host a reviewed PDF in 8aPDF static files or use Image2URL, then save its public link.');}
   const token=await accessToken(),form=new FormData();
   if(job.file)form.set('file',job.file); form.set('uploadId',job.id);form.set('table',job.table||'study_materials');form.set('metadata',JSON.stringify(metadata));
   if(job.recordId){form.set('recordId',job.recordId);form.set('recordVersion',String(job.version));}

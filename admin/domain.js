@@ -21,6 +21,13 @@ export function image2urlPDFURL(value) {
   const host=new URL(url).hostname;
   return host==='image2url.com'||host.endsWith('.image2url.com')?url:null;
 }
+// Explicit allow-list; never allow arbitrary remote fetches or private URLs.
+export function hostedPDFURL(value) {
+  const existing=image2urlPDFURL(value);if(existing)return existing;
+  const url=httpsURL(value);if(!url)return null;
+  const u=new URL(url);
+  return ['www.8apdf.me','8apdf.me'].includes(u.hostname)&&!u.port&&!u.search&&!u.hash&&/^\/assets\/study-pdfs\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.pdf$/i.test(u.pathname)?url:null;
+}
 export function validSlug(value) {
   const slug = String(value || '').trim().toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(slug) || slug.includes('--') || RESERVED_SLUGS.has(slug)) fail('Use an available name with 3–32 letters, numbers or single hyphens.');
