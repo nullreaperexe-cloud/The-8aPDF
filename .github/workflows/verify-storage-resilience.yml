@@ -2,7 +2,7 @@ name: Verify storage migration and outage fallback
 on:
   push:
     branches: ['vercel-static-egress-2026-12-28']
-    paths: ['.github/workflows/verify-storage-resilience.yml','public-catalogue-snapshot.mjs','shared/public-study-index.js']
+    paths: ['.github/workflows/verify-storage-resilience.yml','public-catalogue-snapshot.mjs','shared/public-study-index.js','tests/admin-domain.test.js']
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:admin
       - run: node --test tests/public-study-index.test.js tests/storage-outage-fallback.test.js tests/admin-domain.test.js tests/admin-dialog.test.js tests/static-pdf-download.test.js
       - run: node tests/pdf-title-routes.test.js && node tests/pdf-link-entry.test.js && node tests/short-links-backend.test.js
       - name: Check exact original PDF bytes

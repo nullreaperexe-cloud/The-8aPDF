@@ -68,8 +68,10 @@ test('admin edits override raw fields while original legacy timestamp data is pr
 });
 test('admin route wins before short-link rewrite; bundle contains no server secrets',()=>{
   const config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url)));
-  assert.equal(config.rewrites[0].source,'/admin');assert.equal(config.rewrites[0].destination,'/admin.html');
+  const adminIndex=config.rewrites.findIndex(r=>r.source==='/admin');const catchAll=config.rewrites.findIndex(r=>r.source.startsWith('/:slug'));assert(adminIndex>=0&&catchAll>adminIndex);assert.equal(config.rewrites[adminIndex].destination,'/admin.html');
   const bundle=readFileSync(new URL('../admin/admin.bundle.js',import.meta.url),'utf8');
   assert(!bundle.includes('SUPABASE_SERVICE_ROLE_KEY'));assert(!bundle.includes('sb_secret_'));assert(!bundle.includes('service_role'));
   assert(bundle.length<120000,'Keep the isolated admin bundle small');
 });
+
+test('only approved public static and Image2URL hosts can be fetched for new PDF records',async()=>{const {hostedPDFURL}=await import('../admin/domain.js');assert(hostedPDFURL('https://www.8apdf.me/assets/study-pdfs/example/chapter.pdf'));assert(hostedPDFURL('https://www.image2url.com/document.pdf'));assert.equal(hostedPDFURL('https://www.8apdf.me/api/download?url=x'),null);assert.equal(hostedPDFURL('https://www.8apdf.me/assets/study-pdfs/example/a.pdf?token=x'),null);assert.equal(hostedPDFURL('https://xudhjwojgxblbsebkzso.supabase.co/storage/v1/object/public/study-pdfs/a.pdf'),null);});
