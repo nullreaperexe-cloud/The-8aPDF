@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b0c">
+<meta name="robots" content="noindex,nofollow">
+<title>Health Command Center · 8aPDF</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preload" as="font" crossorigin href="/assets/orb/manrope.woff2" type="font/woff2">
+<link rel="stylesheet" href="/features/orb.css">
+<script type="module" src="/features/orb.js"></script>
+</head>
+<body class="locked">
+<header>
+<a class="brand" href="/"><span data-icon="mark"></span>8aPDF</a>
+<nav hidden><a href="#overview">Overview</a><a href="#systems">Systems</a><a href="#events">Events</a></nav>
+<div class="tools"><button id="motion" title="Pause animation" aria-label="Pause animation" data-icon="pause"></button><a id="home" href="/">Back to site <span data-icon="arrow"></span></a><button hidden id="exit" title="Sign out" aria-label="Sign out" data-icon="exit"></button></div>
+</header>
+<main id="overview">
+<div id="heading" hidden>
+ <div><div class="label" id="time"></div><h1>Health Command Center</h1></div>
+ <div class="tools"><button id="auto" role="switch" aria-checked="false">Auto · 5 min <i></i></button><button id="refresh" class="primary"><span data-icon="refresh"></span> Recheck</button></div>
+</div>
+<div id="banner" role="alert" hidden></div>
+<div class="stage">
+ <section class="map" aria-label="Interactive web">
+  <canvas aria-hidden="true"></canvas>
+  <div id="pins"></div>
+  <div class="mapUI" hidden>
+   <div class="label" id="legend"></div>
+   <div class="zoom"><button data-icon="minus" aria-label="Zoom out" id="minus"></button><button data-icon="target" aria-label="Reset map" id="fit"></button><button data-icon="plus" aria-label="Zoom in" id="plus"></button></div>
+   <span class="hint">Drag to pan · Select a node</span>
+  </div>
+ </section>
+ <section id="gate">
+  <div class="label accent"><span data-icon="lock"></span> Owner access</div>
+  <h1>Health <br>Command Center<span class="accent">.</span></h1>
+  <p>Sign in with your 8aPDF owner account to inspect the network.</p>
+  <form id="signin" method="post">
+   <label for="email">Email address</label><div class="field"><span data-icon="mail"></span><input required type="email" id="email" autocomplete="username" placeholder="Owner email"></div>
+   <label for="password">Password</label><div class="field"><span data-icon="lock"></span><input type="password" id="password" autocomplete="current-password" placeholder="Enter password" required><button id="show" type="button" data-icon="eye" aria-label="Show password"></button></div>
+   <button type="submit" class="primary">Unlock command center <span data-icon="right"></span></button>
+  </form>
+  <div id="notice" role="status"></div>
+  <div class="gateNote"><span data-icon="shield"></span> Private session <a href="/admin">Account help <span data-icon="arrow"></span></a></div>
+ </section>
+ <aside hidden>
+  <section class="score">
+   <div class="label">Platform health</div>
+   <div id="gauge"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="71"/><circle id="arc" cx="80" cy="80" r="71" pathLength="100"/></svg><strong id="number"></strong></div>
+   <h2 id="verdict"></h2><p id="coverage"></p>
+  </section>
+  <section class="guardian">
+   <div class="label"><span class="accent" data-icon="mark"></span> AI Guardian</div>
+   <p id="review"></p>
+   <button id="ask">Ask the Guardian <span data-icon="right"></span></button>
+  </section>
+ </aside>
+</div>
+<div id="lower" hidden>
+<section id="systems"><div class="sectionHead"><h2>Systems</h2><select id="filter" aria-label="Filter systems"><option value="">All states</option><option value="ok">Healthy</option><option value="warn">Warning</option><option value="bad">Critical</option><option value="off">Not connected</option></select></div>
+<div id="list"></div></section>
+<div class="stream"><section><h2>Recent publications</h2><div id="feed"></div></section>
+<section id="events"><h2>Event log</h2><p>Newest first · Current session</p><div id="log"></div></section></div>
+</div>
+<noscript>Enable JavaScript to access this private console.</noscript>
+</main>
+<dialog aria-labelledby="detailTitle"><div class="bar"><h2 id="detailTitle"></h2><button aria-label="Close" data-icon="close" id="close"></button></div><div id="detail"></div></dialog>
+</body></html>
