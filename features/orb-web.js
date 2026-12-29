@@ -149,6 +149,7 @@ export function web(open) {
     live = false,
     visible = true,
     zoom = 1,
+    yaw = 0, pitch = 0,
     panX = 0,
     panY = 0,
     pointer,
@@ -177,7 +178,7 @@ export function web(open) {
   const motion = document.querySelector('#motion');
   const reset = () => {
     zoom = 1;
-    panX = panY = 0;
+    yaw = pitch = panX = panY = 0;
   };
   const dust = document.createElement('canvas');
   function resize() {
@@ -243,8 +244,17 @@ export function web(open) {
   }
   function draw(dt) {
     if (!w || !h || !c) return;
-    const cx = w / 2 + panX,
-      cy = h * (live ? 0.5 : 0.46) + panY,
+    // Rotate a tensioned dome in camera space, then project each silk junction.
+    const small = w < 760,
+      turn = yaw + (small ? 0.055 : 0.14) * sin(t * 0.31),
+      tilt = pitch + (small ? 0.14 : 0.29) + 0.04 * sin(t * 0.45),
+      ct = cos(turn), st = sin(turn), cp = cos(tilt), sp = sin(tilt),
+      height = small ? 0.32 : 0.48,
+      focal = small ? 5 : 3.8,
+      centerScale = focal / (focal - height * ct * cp),
+      ox = w / 2 + panX, oy = h * (live ? 0.5 : 0.46) + panY,
+      cx = ox + rx * zoom * height * st * centerScale,
+      cy = oy - ry * zoom * height * ct * sp * centerScale,
       entry = paused ? 1 : Math.min(1, t / 1.25);
     c.clearRect(0, 0, w, h);
     c.drawImage(dust, 0, 0, w, h);
@@ -255,8 +265,13 @@ export function web(open) {
         const p = points[i][j],
           r = (j / 10) * zoom * (1 + (w > 540 ? 0.062 : 0.01) * sin(i * 3.8 + j * 0.42));
         const wobble = sin(4 * i + j * 0.47) * 1.8 + sin(i * 2.13 + t * 0.65) * 2.8;
-        const bx = cx + r * (cos(a) * rx + wobble),
-          by = cy + r * (sin(a) * ry + sin(8 * i + j * 0.3 + t * 0.5) * 3);
+        const u = r / zoom, x = u * cos(a), y = u * sin(a),
+          z = height * Math.exp(-3.6 * u * u) + u * 0.07 * sin(4 * a + u * 3 + t * 0.55),
+          depth = z * ct - x * st,
+          scale = focal / (focal - depth * cp - y * sp),
+          bx = ox + rx * zoom * (x * ct + z * st) * scale + r * wobble,
+          by = oy + ry * zoom * (y * cp - depth * sp) * scale + r * sin(8 * i + j * 0.3 + t * 0.5) * 3;
+        p.scale = scale;
         let ax = 0,
           ay = 0;
         if (pointer && !paused) {
@@ -279,6 +294,7 @@ export function web(open) {
     for (let i = 0; i < 36; i++) {
       const a = points[i],
         b = points[(i + 1) % 36];
+      c.globalAlpha = 1;
       const slot = slots.findIndex(([, s, j]) => s === i && j > 0),
         n = nodes[slot],
         risk = n && ['warn', 'bad'].includes(n.state);
@@ -312,7 +328,8 @@ export function web(open) {
         const p = a[j],
           q = b[j],
           f = 0.96 + 0.016 * sin(i * 6 + j * 0.8 + t * 0.7);
-        c.lineWidth = j % 5 === 0 ? 0.98 : 0.66;
+        c.globalAlpha = clamp(0.86 + (p.scale - 1) * 3, 0.31, 1);
+        c.lineWidth = (j % 5 === 0 ? 1.15 : 0.78) * p.scale ** 3;
         c.strokeStyle =
           'rgba(211,235,235,' +
           ((j % 5 === 0 ? 0.48 : 0.27) + 0.11 * sin(i * 3 + j * 0.5)) * (j > 10 ? 0.56 : 1) +
@@ -339,13 +356,14 @@ export function web(open) {
         }
       }
     }
+    c.globalAlpha = 1;
     for (let i = 0; i < nodes.length; i++) {
       const [, s, j] = slots[i],
         p = points[s][j],
         pin = pins.children[i],
         hue = hues[nodes[i].state];
       pin.style.transform =
-        'translate3d(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px,0) translate(-50%,-50%)';
+        'translate3d(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px,0) translate(-50%,-50%) scale(' + clamp(p.scale,0.9,1.12) + ')';
       pin.style.opacity = entry * 14 >= j ? '1' : '0';
       halo(c, p.x, p.y, 25 + sin(t * 2 + i) * 4, hue);
       if (nodes[i].id === 'pdf' && wrap > t) {
@@ -402,7 +420,7 @@ export function web(open) {
       y + sin(t * 2) * 1.3,
       live ? angle : Math.PI / 2 + 0.16 * sin(t * 0.65),
       stride,
-      live ? (w < 520 ? 0.48 : 0.7) : Math.min(2.3, Math.min(w, h) / 231),
+      live ? (w < 520 ? 0.48 : 0.7) * points[spoke][Math.round(radius)].scale : Math.min(2.3, Math.min(w, h) / 231),
       hues[nodes[target]?.state] || '#ff344c',
     );
   }
@@ -479,8 +497,14 @@ export function web(open) {
       dist = d;
       hold = null;
     } else if (hold) {
-      panX = clamp(panX + e.clientX - hold.clientX, -w / 2, w / 2);
-      panY = clamp(panY + e.clientY - hold.clientY, -h / 2, h / 2);
+      const dx = e.clientX - hold.clientX, dy = e.clientY - hold.clientY;
+      if (zoom > 1.05 || e.shiftKey) {
+        panX = clamp(panX + dx, -w / 2, w / 2);
+        panY = clamp(panY + dy, -h / 2, h / 2);
+      } else {
+        yaw = clamp(yaw + dx * 2 / w, -0.74, 0.74);
+        pitch = clamp(pitch - dy * 2 / h, -0.87, 0.5);
+      }
       hold = e;
       if (paused) draw(0);
     }
