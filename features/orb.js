@@ -1,4 +1,3 @@
-import { login, accessToken, logout } from '../admin/client.js';
 import { web } from './orb-web.js';
 const $ = (s) => document.querySelector(s),
   el = (tag, cls = '', value = '') => {
@@ -77,7 +76,7 @@ let data,
   selected = '',
   last = 0;
 const status = (msg, cls = '') => {
-  const box = data ? $('#banner') : $('#notice');
+  const box = $('#banner');
   box.hidden = !msg;
   box.textContent = msg;
   box.className = cls;
@@ -95,12 +94,6 @@ const categories = {
   backups: ['jobs', 'drive', 'fallback'],
   security: ['admin', 'storage', 'links'],
 };
-function showDashboard() {
-  document.body.classList.remove('locked');
-  $('#intro').hidden = true;
-  $('#gate').hidden = $('#home').hidden = true;
-  for (const s of ['nav', '#heading', '#lower', '.mapUI', 'aside', '#exit']) $(s).hidden = false;
-}
 function log(n, what) {
   const e = el('div', 'entry ' + n.state);
   e.append(el('time', '', clock(n.at)), el('span', '', n.name + ' · ' + what));
@@ -220,9 +213,6 @@ function render(manual) {
   $('#coverage').textContent = observed + ' of ' + (nodes.length - 1) + ' systems measured';
   $('#review').textContent = data.message;
   $('#refresh').title = 'Cached results keep their original check times';
-  if (first?.state === 'bad' && nodes.find((n) => n.id === 'ai').state === 'ok') {
-    $('#banner').prepend(el('strong', '', 'Guardian · ' + data.message.split('\n\n')[0]));
-  }
   $('#issueCount').textContent = nodes.slice(1).filter((n) => n.alerts.length).length;
   if (data.automation) paintWorker(data.automation);
   switchView(view, false);
@@ -230,60 +220,43 @@ function render(manual) {
   if (selected && selected !== 'chat') renderDetail(nodes.find((n) => n.id === selected));
 }
 async function request(body, route = '/api/health') {
-  const token = await accessToken();
   const res = await fetch(route, {
     method: body ? 'POST' : 'GET',
-    headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    credentials: 'omit',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
     signal: AbortSignal.timeout(54000),
   });
   if (!res.ok) {
-    if ([401, 403].includes(res.status) && data) location.replace('/health');
     throw Object.assign(Error('Request failed'), { status: res.status });
   }
   return res.json();
 }
-async function load(manual = false, credentials = false) {
+async function load(manual = false) {
   if (busy) return;
   busy = true;
   document.body.classList.add('busy');
-  $('#refresh').disabled = $('#signin button.primary').disabled = true;
-  if (!data) status('Verifying owner session…', 'accent');
+  $('#refresh').disabled = true;
+  if (!data) status('Checking live systems…', 'accent');
   try {
-    if (credentials) {
-      await login($('#email').value.trim(), $('#password').value);
-      $('#password').value = '';
-    }
     if (manual) orb.rescan();
-    if (!data) {
-      await accessToken();
-      status('Inspecting the network…', 'accent');
-    }
     data = await request();
     last = Date.now();
-    showDashboard();
+    for (const s of ['.mapUI', 'aside']) $(s).hidden = false;
+    $('nav').inert = false;
     render(manual);
-  } catch (e) {
-    if (e.status === 401 && data) location.replace('/health');
+  } catch {
     status(
-      e.status === 401 && !credentials
-        ? ''
-        : e.status === 403
-          ? 'Only the designated owner can open this console.'
-          : credentials && [400, 401, 422].includes(e.status)
-            ? 'Check your email and password.'
-            : e.status === 429
-              ? 'Too many attempts. Try again later.'
-              : data
-                ? 'Check interrupted. Last readings may be stale. Retry shortly.'
-                : 'Could not verify the session. Check your connection and retry.',
+      data
+        ? 'Check interrupted. Last readings may be stale. Retry shortly.'
+        : 'Could not load system status. Select Recheck to retry.',
       'bad',
     );
   } finally {
     busy = false;
     document.body.classList.remove('busy');
-    $('#refresh').disabled = $('#signin button.primary').disabled = false;
+    $('#refresh').disabled = false;
   }
 }
 function spark(series) {
@@ -424,20 +397,6 @@ function chat() {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
-$('#signin').onsubmit = (e) => {
-  e.preventDefault();
-  load(false, true);
-};
-$('#show').onclick = () => {
-  const f = $('#password');
-  f.type = f.type === 'text' ? 'password' : 'text';
-  $('#show').setAttribute('aria-label', f.type === 'text' ? 'Hide password' : 'Show password');
-};
-$('#exit').onclick = async () => {
-  document.body.style.visibility = 'hidden';
-  await logout().catch(() => {});
-  location.replace('/health');
-};
 $('#refresh').onclick = () => load(true);
 $('#auto').onclick = () => {
   $('#auto').setAttribute('aria-checked', String((auto = !auto)));

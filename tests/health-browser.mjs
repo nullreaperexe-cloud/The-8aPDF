@@ -31,8 +31,10 @@ try {
     await page.route('**/*', async (route) => {
       const url = new URL(route.request().url());
       if (url.pathname === '/api/health') return route.fulfill({ json: snapshot() });
-      if (url.pathname === '/auth/v1/token')
-        return route.fulfill({ json: { access_token: 'local-test-only', expires_in: 500 } });
+      if (url.pathname.includes('/auth/') || url.pathname.includes('/admin/')) {
+        errors.push('Unexpected admin request');
+        return route.abort();
+      }
       const path = url.pathname === '/health' ? 'health.html' : url.pathname.slice(1);
       try {
         return await route.fulfill({
@@ -55,12 +57,7 @@ try {
     };
     await page.goto('https://health.invalid/health');
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(1450);
-    await shot('gate');
-    assert.equal(await page.locator('.pin').count(), 0);
-    await page.fill('#email', 'owner@example.invalid');
-    await page.fill('#password', 'only-local');
-    await page.click('#signin .primary');
+    assert.equal(await page.locator('input[type=password], #signin, #gate').count(), 0);
     await page.waitForSelector('.pin', { timeout: 4000 });
     await page.waitForTimeout(2000);
     await shot('map');

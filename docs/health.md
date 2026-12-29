@@ -1,12 +1,12 @@
-# Private health monitor
+# Public health monitor
 
-Open `/health` in the same tab as the admin session, or sign in on the private screen. The public shell contains the canvas and a form. The Node handler authenticates both reads and chat through a Supabase RPC **before** reading any cached result. The calendar entry point dispatches the reserved health route so Hobby needs no additional function. The normal calendar handler has no monitoring side effects.
+Anyone can open `/health`. The page sends no credentials. Recheck, Guardian questions and the worker view read status only. The calendar entry point dispatches the health route without changing ordinary calendar requests.
 
 ## Access and recovery
 
-Install `db/health.sql` once, in one transaction, on a new environment. It is already installed for the primary project. The private singleton accepts one verified auth UUID. Set it privately from a trusted SQL console. Never commit the owner's ID or email. Only an enabled super-admin with a matching, live Supabase session passes. There is no password fallback during a Supabase outage. A missing owner row locks the route. No existing account or RLS policies need changing.
+Install `db/health-public.sql` once. The anonymous catalogue RPC uses existing row policies and explicitly selects published, unarchived content. Public storage status comes from a HEAD request. Public responses exclude drafts, private table counts, billing, account details and raw logs. Public questions use a shared ranking and local intent matching.
 
-To revoke access, remove the private singleton in the SQL console and end the active Auth session. To undo the feature, revert the health commits or redeploy the previous main commit. Once no version uses the RPC, the only database objects added are the public function `public.orb_health_metrics()` and the dedicated schema `orb_health` containing its helper and owner table. Do not remove unrelated objects.
+The separate owner RPC in `db/health.sql` remains restricted to the designated enabled super-admin with a live session. Explicit bearer requests must pass this check before reading any owner snapshot. The browser never sends a bearer token. Revert to the preceding deployment to restore the login screen.
 
 ## Automation
 
@@ -14,7 +14,7 @@ Automation reads the public Library Sync workflow, the running job and individua
 
 ## Production settings
 
-Configure these optional values only in Vercel server environment settings, then redeploy. Never prefix them for browser access. No provider key is required to sign in.
+Configure these optional values only in Vercel server environment settings, then redeploy. Never prefix them for browser access. Viewing status requires no sign-in.
 
 - `GROQ_API_KEY` enables GPT-OSS 20B ranking. The server converts chat into a topic and intent, sends only structured signals and maps validated IDs to local evidence and fixes. Chat and daily review are on demand. A failed model call leaves the other checks available.
 - `HEALTH_GITHUB_TOKEN` enables automatic sync artifact reads. Use a fine-grained token limited to read-only Actions and Contents on the two repositories. Only the small count report matching the current completed run and GitHub SHA-256 digest is parsed. `HEALTH_SYNC_RECEIPT` optionally holds a base64 copy of a verified sync-counts ZIP. It cannot match another report unless the bytes are identical. It can be removed when automatic access is available. A green workflow does not verify Drive copies.
@@ -27,4 +27,4 @@ Each measured node contributes one point for OK, half for warning or zero for cr
 
 The public build snapshot supplies search input and eligible URLs. At most eight unique approved links enter a rolling round every four minutes per cache. HEAD never follows redirects, never reads file bodies and excludes Supabase Storage. A header check does not validate PDF contents. Title search tests the shared ranker. The site check does not collect visitor analytics. Local console performance readings are labeled separately. Upload and secret indicators are source checks, not a security audit. No log text is sent to Groq.
 
-Run `node --test tests/health.test.mjs` and `node tests/health-browser.mjs` with Playwright Chromium or set `CHROME_PATH`. Browser tests intercept network calls in an isolated test context. Run the regular performance build and check the preview shell, unauthorized health endpoint, calendar, admin and public routes before release.
+Run `node --test tests/health.test.mjs` and `node tests/health-browser.mjs` with Playwright Chromium or set `CHROME_PATH`. Browser tests intercept network calls in an isolated test context. Run the regular performance build and check the preview shell, public health endpoint and denied owner requests, calendar, admin and public routes before release.

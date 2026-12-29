@@ -23,7 +23,7 @@ function response() {
     },
   };
 }
-test('owner check precedes every GET, chat and calendar alias', async (t) => {
+test('invalid owner credentials cannot open private snapshots or fall back to public data', async (t) => {
   let calls = 0;
   t.mock.method(globalThis, 'fetch', async (url) => {
     calls++;
@@ -31,10 +31,13 @@ test('owner check precedes every GET, chat and calendar alias', async (t) => {
     return new Response('denied', { status: 403 });
   });
   for (const method of ['GET', 'POST']) {
-    for (const headers of [{}, { authorization: 'Bearer ' + 'x'.repeat(64) }]) {
+    for (const authorization of ['invalid', 'Bearer ' + 'x'.repeat(64)]) {
       const res = response();
-      await calendar({ method, headers, query: { __orb: 'health' } }, res);
-      assert.equal(res.code, headers.authorization ? 403 : 401);
+      await calendar(
+        { method, headers: { authorization }, query: { __orb: 'health' }, body: { question: 'health' } },
+        res,
+      );
+      assert.equal(res.code, authorization === 'invalid' ? 401 : 403);
       assert.deepEqual(Object.keys(res.body), ['error']);
       assert.match(res.headers['Cache-Control'], /no-store/);
     }
@@ -158,4 +161,39 @@ test('isolated owner flow handles an outage, untrusted model output and private 
   assert.equal(snapshot.nodes.at(-1).state, 'off');
   assert.match(snapshot.message, /offline/);
   assert.equal(requests, 2);
+});
+test('public read and chat never use owner RPC, billing or drafts, even after an owner read', async (t) => {
+  let reads = 0;
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    requests.push(url);
+    if (url.endsWith('/rpc/orb_published_metrics')) {
+      reads++;
+      assert.equal(opts.headers.Authorization, undefined);
+      return Response.json({
+        published: 5,
+        publications: 3,
+        drafts: 91234,
+        rows: { admin_users: 91234 },
+        recent: [{ title: 'Published', at_time: '2026-12-01', private: 'secret-field' }],
+      });
+    }
+    return new Response(null, { status: 503 });
+  });
+  for (const method of ['GET', 'POST']) {
+    const res = response();
+    await calendar({ method, headers: {}, query: { __orb: 'health' }, body: { question: 'status' } }, res);
+    assert.equal(res.code, 200);
+    if (method === 'GET') {
+      assert.equal(res.body.nodes.length, 18);
+      assert.equal(res.body.recent[0].title, 'Published');
+      assert.equal(res.body.nodes.find((n) => n.id === 'db').state, 'ok');
+    } else assert.ok(res.body.message);
+    assert.doesNotMatch(
+      JSON.stringify(res.body),
+      /private notice|drafts|admin_users|secret-field|91234|owner verified|function calls/i,
+    );
+  }
+  assert.equal(reads, 1);
+  assert(!requests.some((x) => x.endsWith('orb_health_metrics')));
 });

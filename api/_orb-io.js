@@ -24,6 +24,7 @@ export async function cached(key, ttl, fn, shared = true) {
       }
     }
     const data = await fn();
+    if (typeof ttl === 'function') ttl = ttl(data);
     const item = { data, until: Date.now() + ttl * 1000 };
     if (local.size >= 300) local.delete(local.keys().next().value);
     local.set(key, item);
@@ -131,7 +132,16 @@ const headers = {
   Accept: 'application/vnd.github+json',
   ...(token ? { Authorization: 'Bearer ' + token } : {}),
 };
-export const github = (path) => cached(path, 900, () => probe(GH + path, 'json', { headers }), !token);
+export const github = (path, website = false) => {
+  const key = website ? path + ':' + (process.env.VERCEL_GIT_COMMIT_SHA || 'local') : path;
+  const lifetime = (result) => {
+    if (!website) return 900;
+    const runs = result.body?.workflow_runs || [];
+    if (token || runs.some((r) => r.head_sha === runs[0].head_sha && r.status !== 'completed')) return 60;
+    return 900;
+  };
+  return cached(key, lifetime, () => probe(GH + path, 'json', { headers }), !token);
+};
 
 const syncPath = '8apdf-automation/actions/workflows/sync.yml/runs?per_page=15';
 export const syncRuns = () =>

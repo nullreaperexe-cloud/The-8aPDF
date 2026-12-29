@@ -197,31 +197,46 @@ export default async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   const reject = (status, error) => res.status(status).json({ error });
   if (!['GET', 'POST'].includes(req.method)) return reject(405, 'Unsupported method');
-  if (req.headers['sec-fetch-site'] === 'cross-site') return reject(403, 'Owner access required');
+  if (req.headers['sec-fetch-site'] === 'cross-site') return reject(403, 'Open the dashboard directly');
   const bearer = req.headers.authorization || '';
-  if (!/^Bearer [\w.-]{40,4096}$/.test(bearer)) return reject(401, 'Sign in with the owner account');
-  try {
-    const auth = await probe(SUPABASE_PROJECT_URL + '/rest/v1/rpc/orb_health_metrics', 'json', {
+  const owner = Boolean(bearer);
+  if (owner && !/^Bearer [\w.-]{40,4096}$/.test(bearer)) return reject(401, 'Invalid authorization');
+  const chat = req.method === 'POST',
+    q = chat ? req.body?.question : '',
+    daily = chat && req.body?.daily === true;
+  if (typeof q !== 'string' || q.length > 300 || (chat && !daily && !q.trim()))
+    return reject(400, 'Enter a short health question');
+  const metrics = (rpc) =>
+    probe(SUPABASE_PROJECT_URL + '/rest/v1/rpc/' + rpc, 'json', {
       method: 'POST',
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY,
-        Authorization: bearer,
+        ...(owner ? { Authorization: bearer } : {}),
         'Content-Type': 'application/json',
       },
       body: '{}',
     });
-    if (!auth.ok || !auth.body?.rows)
-      return auth.code === 401 || auth.code === 403
-        ? reject(auth.code, 'Owner access required')
-        : reject(503, 'Owner check unavailable. Retry shortly.');
-    if (req.method === 'GET' && req.query?.view === 'worker') return res.status(200).json(await worker());
-    const chat = req.method === 'POST',
-      q = chat ? req.body?.question : '',
-      daily = chat && req.body?.daily === true;
-    if (typeof q !== 'string' || q.length > 300 || (chat && !daily && !q.trim()))
-      return reject(400, 'Enter a short health question');
-    const snapshot = await cached('snapshot', 60, () => collect(auth.body, auth), false);
-    const review = await guardian(snapshot.nodes, q, daily);
+  try {
+    let auth;
+    if (owner) {
+      auth = await metrics('orb_health_metrics');
+      if (!auth.ok || !auth.body?.rows)
+        return auth.code === 401 || auth.code === 403
+          ? reject(auth.code, 'Owner access required')
+          : reject(503, 'Owner check unavailable. Retry shortly.');
+    }
+    if (!chat && req.query?.view === 'worker') return res.status(200).json(await worker());
+    const snapshot = owner
+      ? await cached('owner-snapshot', 60, () => collect(auth.body, auth), false)
+      : await cached('public-snapshot:' + (process.env.VERCEL_GIT_COMMIT_SHA || 'local'), 60, async () => {
+          const reading = await metrics('orb_published_metrics');
+          return collect(reading.body || {}, reading, true);
+        });
+    // All visitors share one ranking. Topic selection runs locally against public evidence.
+    const review = owner
+      ? await guardian(snapshot.nodes, q, daily)
+      : await cached('public-ranking', 300, () => guardian(snapshot.nodes, '', false), false);
+    if (!owner && review.offline) review.offline = 'Review temporarily unavailable.';
     const ai = node('ai', review.offline ? 'Offline' : 'Online', review.offline ? 'off' : 'ok', review);
     row(ai, 'AI Guardian', review.offline || 'Grounded review', 'Aggregate signals only', ai.state);
     if (!review.offline) row(ai, 'Model', 'GPT-OSS 20B', 'Groq');

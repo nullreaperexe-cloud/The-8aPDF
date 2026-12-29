@@ -1,3 +1,4 @@
+import { SUPABASE_PROJECT_URL, SUPABASE_PUBLISHABLE_KEY } from '../supabase-materials.js';
 import { syncRuns, worker } from './_orb-io.js';
 import { readFileSync } from 'node:fs';
 import { rankCatalogue } from '../shared/catalogue-rank.js';
@@ -165,7 +166,8 @@ function usage(db, vercel) {
     else gap(n, 'Cycle reset', 'Add reset date from Billing');
   }
 }
-export async function collect(data, auth) {
+export async function collect(data, auth, isPublic = false) {
+  const published = Number.isInteger(data.published) && Number.isInteger(data.publications);
   const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
   const check = (path, mode = 'json', ttl = 240) => cached(path, ttl, () => probe(SITE + path, mode));
   const [home, mat, ann, calendar, adminPage, short, staticM, staticA, main, auto, runs, siteRuns, deploy] =
@@ -184,11 +186,11 @@ export async function collect(data, auth) {
       ),
       check('/data/public-materials-index.json', 'json', 1800),
       check('/data/public-announcements-index.json', 'head', 1800),
-      github('The-8aPDF/commits?per_page=1'),
+      github('The-8aPDF/commits?sha=main&per_page=1', true),
       github('8apdf-automation/commits?per_page=1'),
       syncRuns(),
-      github('The-8aPDF/actions/runs?per_page=1'),
-      process.env.HEALTH_VERCEL_TOKEN
+      github('The-8aPDF/actions/runs?branch=main&event=push&per_page=10', true),
+      !isPublic && process.env.HEALTH_VERCEL_TOKEN
         ? cached(
             'production',
             600,
@@ -243,30 +245,46 @@ export async function collect(data, auth) {
       process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 8),
       process.env.VERCEL_ENV,
     );
-  const db = node('db', auth.ms == null ? 'Connected' : auth.ms + ' ms', 'ok', auth);
-  row(db, 'Owner query', 'Connected', 'Live session + RPC');
-  quota(db, 'Database', data.bytes / 1e6, 500, 'MB');
-  row(db, 'Open connections', data.connections, 'Observed across database');
-  usage(db, vercel);
-  for (const [k, v] of Object.entries(data.rows)) row(db, k, v, 'Table rows');
-  const storage = node('storage', (data.storage / 1e6).toFixed(1) + ' MB', 'ok', auth);
-  quota(storage, 'Objects', data.storage / 1e9, 1);
-  row(storage, 'Stored files', data.objects, 'Metadata only');
-  row(storage, 'Storage downloads', 'Skipped', 'Egress protection');
+  let db, storage;
+  if (isPublic) {
+    db = service('db', auth, published, 'Public catalogue query unavailable. Check again shortly.');
+    if (published) {
+      row(db, 'Published PDFs', data.published);
+      row(db, 'Published notices', data.publications);
+    }
+    const health = await cached('storage-status', 240, () =>
+      probe(SUPABASE_PROJECT_URL + '/storage/v1/status', 'head', {
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
+      }),
+    );
+    storage = service('storage', health, health.ok, 'Storage service unavailable.');
+    row(storage, 'Scope', 'Service status', 'No files downloaded');
+  } else {
+    db = node('db', auth.ms == null ? 'Connected' : auth.ms + ' ms', 'ok', auth);
+    row(db, 'Owner query', 'Connected', 'Live session + RPC');
+    quota(db, 'Database', data.bytes / 1e6, 500, 'MB');
+    row(db, 'Open connections', data.connections, 'Observed across database');
+    usage(db, vercel);
+    for (const [k, v] of Object.entries(data.rows)) row(db, k, v, 'Table rows');
+    storage = node('storage', (data.storage / 1e6).toFixed(1) + ' MB', 'ok', auth);
+    quota(storage, 'Objects', data.storage / 1e9, 1);
+    row(storage, 'Stored files', data.objects, 'Metadata only');
+    row(storage, 'Storage downloads', 'Skipped', 'Egress protection');
+  }
   const pdf = service(
     'pdf',
     mat,
     mat.body?.success && mat.body?.data?.length,
     'Library API failed. Students may see an empty list. Check materials and RLS.',
-    data.published + ' live',
+    published ? data.published + ' live' : undefined,
   );
   for (const [k, v] of Object.entries({
-    'Active PDFs': data.total,
+    ...(!isPublic && { 'Active PDFs': data.total, Drafts: data.drafts }),
     Published: data.published,
-    Drafts: data.drafts,
     'Missing URL': data.missing,
   }))
-    row(pdf, k, v, k === 'Missing URL' ? 'Zero' : 'Inventory', k === 'Missing URL' && v ? 'bad' : 'ok');
+    if (published)
+      row(pdf, k, v, k === 'Missing URL' ? 'Zero' : 'Inventory', k === 'Missing URL' && v ? 'bad' : 'ok');
   if (data.missing) alert(pdf, 'bad', 'Published PDFs have no link. Add a reviewed URL in Admin.');
   for (const [key, label] of Object.entries({
     edu: 'EduSecure',
@@ -275,10 +293,10 @@ export async function collect(data, auth) {
     supabase: 'Supabase',
     other: 'Other',
   }))
-    row(pdf, label, data.hosts?.[key] || 0, 'Published files');
+    if (published) row(pdf, label, data.hosts?.[key] || 0, 'Published files');
   const tested = audit.entries.filter((x) => x.state);
   if (!catalog.length) gap(pdf, 'Link scan', 'Restore the hosted catalogue');
-  if (catalog.length !== data.published)
+  if (published && catalog.length !== data.published)
     alert(pdf, 'warn', 'Link scan covers the deployed index only. Rebuild to include current publications.');
   row(
     pdf,
@@ -326,10 +344,10 @@ export async function collect(data, auth) {
     ann,
     ann.body?.success && ann.body?.data?.length,
     'Announcements feed unavailable. Check publishing status and API logs.',
-    data.publications + ' live',
+    published ? data.publications + ' live' : undefined,
   );
-  row(news, 'All notices', data.rows.announcements);
-  row(news, 'Published', data.publications);
+  if (!isPublic) row(news, 'All notices', data.rows.announcements);
+  if (published) row(news, 'Published', data.publications);
   if (data.latest) row(news, 'Latest published', data.latest, 'Newest insert');
   row(
     news,
@@ -381,16 +399,19 @@ export async function collect(data, auth) {
     adminPage.type?.includes('text/html'),
     'Admin page unreachable. Check its rewrite and latest deployment.',
   );
-  row(admin, 'Health access', 'Owner verified', 'Enabled super-admin + live session');
-  codeChecks(admin);
+  if (isPublic) row(admin, 'Health access', 'Public', 'Read-only status');
+  else {
+    row(admin, 'Health access', 'Owner verified', 'Enabled super-admin + live session');
+    codeChecks(admin);
+  }
   const links = service(
     'links',
     short,
     typeof short.body?.available === 'boolean',
     'Short link lookup failed. Check apdf_short_links Edge Function.',
-    data.rows.short_links + ' links',
+    isPublic ? undefined : data.rows.short_links + ' links',
   );
-  row(links, 'Saved links', data.rows.short_links);
+  if (!isPublic) row(links, 'Saved links', data.rows.short_links);
   const git = node(
     'git',
     main.body?.[0]?.sha?.slice(0, 7) || 'No data',
@@ -399,18 +420,27 @@ export async function collect(data, auth) {
   );
   repository(git, 'Website', main);
   repository(git, 'Automation', auto);
-  const workflow = siteRuns.body?.workflow_runs?.[0];
-  if (workflow) {
+  const workflows = siteRuns.body?.workflow_runs || [];
+  const latest = workflows[0]?.head_sha;
+  if (!latest) gap(git, 'Website workflows', 'Check GitHub API access');
+  for (const workflow of workflows.filter((w) => w.head_sha === latest)) {
+    const failed = ['failure', 'timed_out', 'action_required', 'startup_failure'].includes(
+      workflow.conclusion,
+    );
     row(
       git,
       workflow.name,
       workflow.conclusion || workflow.status,
-      'Latest website workflow',
-      workflow.conclusion === 'failure' ? 'bad' : 'ok',
+      'Website · ' + latest.slice(0, 7),
+      failed ? 'bad' : workflow.conclusion === 'cancelled' ? 'off' : 'ok',
     );
-    if (workflow.conclusion === 'failure')
-      alert(git, 'bad', 'Website workflow failed. Open GitHub Actions and check the first failed step.');
-  } else gap(git, 'Website workflows', 'Check GitHub API access');
+    if (failed)
+      alert(
+        git,
+        'bad',
+        workflow.name + ' failed on ' + latest.slice(0, 7) + '. Check the failed step in GitHub Actions.',
+      );
+  }
   const jobs = node(
     'jobs',
     history.find((x) => x.status === 'in_progress')
@@ -494,13 +524,13 @@ export async function collect(data, auth) {
       !source?.generatedAt ||
       (label.includes('PDFs') && Date.parse(data.revision) > Date.parse(source.generatedAt)) ||
       Date.now() - Date.parse(source.generatedAt) > 7 * 86400000 ||
-      source.items?.length !== count ||
+      (published && source.items?.length !== count) ||
       source.stale;
     row(
       fallback,
       label,
       source?.generatedAt || 'Unavailable',
-      count + ' expected · under 7 days',
+      published ? count + ' expected · under 7 days' : 'Under 7 days',
       old ? 'warn' : 'ok',
     );
     if (old)
@@ -531,7 +561,7 @@ export async function collect(data, auth) {
       fallback,
     ],
     automation,
-    recent: data.recent || [],
+    recent: (data.recent || []).map(({ title, at_time }) => ({ title, at_time })),
     at: stamp(),
   };
 }

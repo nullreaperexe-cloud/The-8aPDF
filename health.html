@@ -9,12 +9,12 @@
 <link rel="icon" href="/favicon.png">
 <link rel="preload" as="font" crossorigin href="/assets/orb/manrope.woff2" type="font/woff2">
 <link rel="stylesheet" href="/features/orb.css"><link rel="stylesheet" href="/features/command.css">
-<script type="module" src="/features/orb.js"></script>
+<script type="module" src="/features/orb.js?v=public-1"></script>
 </head>
-<body class="locked">
+<body>
 <header>
 <a class="brand" href="/"><span data-icon="mark"></span>8aPDF</a><button id="drawerClose" aria-label="Close sidebar" data-icon="close"></button>
-<nav hidden>
+<nav inert>
  <div class="label">Monitor</div>
  <button data-view="map"><span data-icon="network"></span>Network map</button>
  <button data-view="systems"><span data-icon="grid"></span>All systems</button>
@@ -29,11 +29,11 @@
  <div class="label">Intelligence</div>
  <button id="navAsk"><span data-icon="spider"></span>AI Guardian</button>
 </nav>
-<div class="tools"><button id="motion" title="Pause animation" aria-label="Pause animation" data-icon="pause"></button><a id="home" href="/">Back to site <span data-icon="arrow"></span></a><button hidden id="exit" title="Sign out" aria-label="Sign out" data-icon="exit"></button></div>
+<div class="tools"><button id="motion" title="Pause animation" aria-label="Pause animation" data-icon="pause"></button><a id="home" href="/">Back to site <span data-icon="arrow"></span></a></div>
 </header>
 <button hidden id="scrim" aria-label="Dismiss sidebar"></button>
 <main id="overview">
-<div id="heading" hidden>
+<div id="heading">
  <div id="crumb"><button id="drawer" aria-label="Open sidebar" data-icon="menu"></button><span>Command Center</span><i> / </i><h1 id="title">Network map</h1></div><div class="label" id="time"></div>
  <div class="tools"><button id="auto" role="switch" aria-checked="false">Auto · 5 min <i></i></button><button id="refresh" class="primary"><span data-icon="refresh"></span> Recheck</button></div>
 </div>
@@ -47,17 +47,6 @@
    <div class="zoom"><button data-icon="minus" aria-label="Zoom out" id="minus"></button><button data-icon="target" aria-label="Reset map" id="fit"></button><button data-icon="plus" aria-label="Zoom in" id="plus"></button></div>
    <span class="hint">Drag to pan · Select a node</span>
   </div>
- </section>
- <div id="intro"><div class="label"><i></i> 8aPDF &nbsp; / &nbsp; Private network</div><h1>Command Center</h1></div>
- <section id="gate">
-  <div class="seal"><span data-icon="spider"></span></div><h2>Owner sign-in</h2><p>Use your 8aPDF admin credentials to continue.</p>
-  <form id="signin" method="post">
-   <label for="email">Email address</label><div class="field"><span data-icon="mail"></span><input required type="email" id="email" autocomplete="username" placeholder="Owner email"></div>
-   <label for="password">Password</label><div class="field"><span data-icon="lock"></span><input type="password" id="password" autocomplete="current-password" placeholder="Enter password" required><button id="show" type="button" data-icon="eye" aria-label="Show password"></button></div>
-   <button type="submit" class="primary">Sign in <span data-icon="right"></span></button>
-  </form>
-  <div id="notice" role="status"></div>
-  <div class="gateNote"><span data-icon="shield"></span> Private session <a href="/admin">Account help <span data-icon="arrow"></span></a></div>
  </section>
  <aside hidden>
   <section class="score">
@@ -80,7 +69,7 @@
 <div class="stream"><section id="publications"><h2>Recent publications</h2><div id="feed"></div></section>
 <section id="events"><h2>Event log</h2><p>Newest first · Current session</p><div id="log"></div></section></div>
 </div>
-<noscript>Enable JavaScript to access this private console.</noscript>
+<noscript>Enable JavaScript to access the status dashboard.</noscript>
 </main>
 <dialog aria-labelledby="detailTitle"><div class="bar"><h2 id="detailTitle"></h2><button aria-label="Close" data-icon="close" id="close"></button></div><div id="detail"></div></dialog>
 </body></html>
