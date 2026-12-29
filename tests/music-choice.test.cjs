@@ -5,7 +5,7 @@ for(const file of ['index.html','classic.html']){
  const html=fs.readFileSync(file,'utf8');
  assert.doesNotMatch(html,/src=["']\/(?:music-choice|bgm-howler)\.js/);
  assert.doesNotMatch(html,/eightapdfSettingsMusic|eightapdfMusicGroup|data-settings-page="music"|__8apdfMusicConsent/);
- assert.match(html,/src="\/drive-music\.js\?v=manual-only-20261204"/);
+ require('./versioned-script.cjs')(html,'drive-music.js',{offline:file==='index.html'});
 }
 assert.doesNotMatch(fs.readFileSync('features/app-core.js','utf8'),/__8apdfMusicConsent/);
 assert.doesNotMatch(fs.readFileSync('workspace-upgrade.js','utf8'),/wsSimpleMusic|eightapdfSettingsMusic/);

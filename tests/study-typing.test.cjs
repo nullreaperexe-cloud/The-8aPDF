@@ -9,7 +9,10 @@ new vm.Script(js,{filename:'study-typing.js'});
 assert(!html.includes('<h1>Your study space.</h1>'),'Old static hero still rendered');
 assert(html.includes('id="studyTypingHeadline"'),'Typing headline element missing');
 assert(html.includes('id="studyTypingText"'),'Typing output span missing');
-assert(html.includes('study-typing.js?v=daily-intro-20261030-v1'),'Typing script not loaded');
+// Limited UI ships a static hero. Keep testing the standalone engine below.
+assert(html.includes('id="limited-ui"')&&html.includes('class="limited-title animate-on-scroll"'));
+assert(html.includes('#studyTypingHeadline{display:none!important}'));
+assert.doesNotMatch(html,/<script[^>]+src="\/study-typing\.js/,'Hidden typing hero must not start timers');
 const match=js.match(/const lines=\[([\s\S]*?)\];/);
 assert(match,'Phrase catalogue missing');
 const lines=vm.runInNewContext('['+match[1]+']');

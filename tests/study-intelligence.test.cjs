@@ -30,6 +30,12 @@ assert(submit.message.includes('English notebook submission'),'Notebook submissi
 assert.equal(w.__8apdfStudyIntel.answer('Find Science chapter 3 PDF'),null,'PDF questions belong to PDF Finder');
 assert.equal(w.__8apdfStudyIntel.customKey(),'','Default API key must stay private');
 assert(core.includes('announcements:()=>state.announcements.map'),'Real announcements bridge missing');
-assert(html.includes('/features/ai-chat-client.js') && fs.readFileSync('features/ai-chat-client.js','utf8').includes('showNoticeResults(resultAI)'),'Grounded AI result renderer missing');
+const script=require('./versioned-script.cjs');
+assert(script(html,'features/ai-chat-client.js')<script(html,'features/study-chat.js'));
+const finder=fs.readFileSync('features/ai-chat-client.js','utf8');
+const chat=fs.readFileSync('features/study-chat.js','utf8');
+assert(finder.includes('window.__8apdfUnifiedFinder={showNoticeResults'));
+assert(chat.includes('showNoticeResults({message:data.answer,results,announcements:(data.announcementIds||[]).map'),'Grounded notice renderer missing');
+assert(chat.includes('showNoticeResults(local)'),'Local notice fallback missing');
 assert(css.includes('ws-event-toast'),'Visual reminder must exist');
 console.log('PASS local test/notebook announcements, dated memory and default-key privacy');

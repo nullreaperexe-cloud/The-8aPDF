@@ -1,4 +1,5 @@
 import test from 'node:test';
+import versionedScript from './versioned-script.cjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script} from 'node:vm';
@@ -66,6 +67,6 @@ test('all announcement dialogs use adaptive actions with wrapping; other dialogs
   }
   assert.match(core,/classList\.toggle\('announcement-modal',!!\$\('#modalContent'\)\.querySelector\('\.intelligent-notice'\)\)/);
   assert.match(html,/performance-home\.css\?v=20261030-announcement-fit-v3/);
-  assert.match(html,/features\/app-core\.js\?v=theme-lock-20261204/);
+  versionedScript(html,'features/app-core.js');
   assert.doesNotThrow(()=>new Script(core,{filename:'features/app-core.js'}));
 });
