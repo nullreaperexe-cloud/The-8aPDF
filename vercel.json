@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/api/health",
+      "destination": "/api/school-calendar?__orb=health"
+    },
+    {
       "source": "/health",
       "destination": "/health.html"
     },
@@ -303,9 +307,9 @@
     "api/pdf-summarize.js": {
       "maxDuration": 100
     },
-    "api/health.js": {
+    "api/school-calendar.js": {
       "maxDuration": 55,
-      "includeFiles": "{features/app-core.js,features/orb.js,admin/client.js,supabase/functions/admin-command/index.ts}"
+      "includeFiles": "{features/app-core.js,features/orb.js,admin/client.js,api/_orb-build.json}"
     }
   },
   "buildCommand": "npm run build:performance",

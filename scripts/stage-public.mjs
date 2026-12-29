@@ -1,6 +1,11 @@
 /* Stage browser assets only; Vercel builds /api functions from source separately. */
 import { readdir, mkdir, copyFile, rm, lstat, readFile, writeFile, cp } from 'node:fs/promises';
 import { join, extname } from 'node:path';
+// Keep Deno source out of the Vercel Node bundle. Only a boolean is staged server-side.
+try{
+ const edge=await readFile('supabase/functions/admin-command/index.ts','utf8');
+ await writeFile('api/_orb-build.json',JSON.stringify({edgeGuard:edge.includes('[EGRESS_GUARD] Direct Supabase PDF upload blocked')}));
+}catch{console.warn('[health] upload guard source unavailable')}
 const out='public';
 const dirs=new Set(['assets','features','shared','admin','chat','music-library','data','HTML CODE']);
 const ext=new Set(['.html','.css','.js','.mjs','.json','.webmanifest','.png','.webp','.jpg','.jpeg','.gif','.svg','.ico','.woff','.woff2','.ttf','.otf','.mp3','.ogg','.wav','.m4a','.aac','.mp4','.webm','.avif','.pdf','.xml','.txt']);

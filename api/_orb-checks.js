@@ -43,8 +43,8 @@ export function periods(source){
 function codeChecks(admin){
  try{
   const uploader=readFileSync(new URL('../admin/client.js',import.meta.url),'utf8');
-  const edge=readFileSync(new URL('../supabase/functions/admin-command/index.ts',import.meta.url),'utf8');
-  const guard=[uploader,edge].every(s=>s.includes('[EGRESS_GUARD] Direct Supabase PDF upload blocked'));
+  const build=JSON.parse(readFileSync(new URL('./_orb-build.json',import.meta.url),'utf8'));
+  const guard=build.edgeGuard&&uploader.includes('[EGRESS_GUARD] Direct Supabase PDF upload blocked');
   row(admin,'Upload guard · source',guard?'Block present':'Review code','Both upload paths',guard?'ok':'bad');
   if(!guard)alert(admin,'bad','Upload block missing. Storage use badh sakta hai. Pause admin uploads and restore both guards.');
   const publicCode=[uploader,readFileSync(new URL('../features/app-core.js',import.meta.url),'utf8'),readFileSync(new URL('../features/orb.js',import.meta.url),'utf8')].join('\n');

@@ -3,7 +3,7 @@ import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {node} from '../api/_orb-checks.js';
-import {summarize} from '../api/health.js';
+import {summarize} from '../api/_health.js';
 const ids='site vercel db storage pdf news day find admin links edu image git jobs drive fallback ai'.split(' ');
 const data=process.env.ORB_REPLAY?JSON.parse(readFileSync(process.env.ORB_REPLAY)):{recent:[],nodes:ids.map(id=>node(id,'Test','ok')),at:new Date().toISOString()};
 if(data.nodes.length===16)data.nodes.push(node('ai','Offline','off'));

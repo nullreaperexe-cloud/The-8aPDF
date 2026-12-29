@@ -24,6 +24,12 @@ async function getConfiguration(){
  }
 }
 export default async function handler(req,res){
+ // Keep /api/health inside the Hobby function allowance. Regular calendar
+ // requests never import the private monitor or trigger any extra requests.
+ if(req.query?.__orb==='health'||req.url?.split('?')[0]==='/api/health'){
+  const {default:health}=await import('./_health.js');
+  return health(req,res);
+ }
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'Use GET'});}
  try{
   const config=await getConfiguration(),currentDate=dateKey();
