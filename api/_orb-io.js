@@ -133,6 +133,55 @@ const headers = {
 };
 export const github = (path) => cached(path, 900, () => probe(GH + path, 'json', { headers }), !token);
 
+const syncPath = '8apdf-automation/actions/workflows/sync.yml/runs?per_page=15';
+export const syncRuns = () =>
+  cached('library-runs', token ? 20 : 300, () => probe(GH + syncPath, 'json', { headers }), !token);
+export async function worker() {
+  const listing = await syncRuns();
+  const runs = listing.body?.workflow_runs || [];
+  const active = runs.find((x) => x.status === 'in_progress') || runs[0];
+  const interval = token ? 20 : 120;
+  if (!active) return { interval, at: listing.at, error: 'GitHub unavailable. Check the API rate limit.' };
+  const jobs = await cached(
+    'worker:' + active.id,
+    interval,
+    () => probe(GH + '8apdf-automation/actions/runs/' + active.id + '/jobs', 'json', { headers }),
+    !token,
+  );
+  const items = (jobs.body?.jobs || []).map((job) => ({
+    name: job.name,
+    status: job.conclusion || job.status,
+    started: job.started_at,
+    ended: job.completed_at,
+    steps: (job.steps || []).map((s) => ({
+      name: s.name,
+      status: s.conclusion || s.status,
+      started: s.started_at,
+      ended: s.completed_at,
+    })),
+  }));
+  const current = items.find((j) => j.status === 'in_progress');
+  const waiting = items.length && items.every((j) => j.ended) && active.status !== 'completed';
+  return {
+    interval,
+    at: jobs.at,
+    listed: listing.at,
+    number: active.run_number,
+    id: active.id,
+    sha: active.head_sha.slice(0, 7),
+    started: active.run_started_at,
+    ended: active.status === 'completed' ? active.updated_at : null,
+    status: current ? 'in_progress' : waiting ? 'awaiting_run_update' : active.conclusion || active.status,
+    jobs: items,
+    error: jobs.ok ? null : 'Job steps unavailable. Check GitHub Actions access.',
+    history: runs.map((r) => ({
+      number: r.run_number,
+      id: r.id,
+      at: r.created_at,
+      status: r.conclusion || r.status,
+    })),
+  };
+}
 // Read only the small, count-only artifact published by sync.yml. No log text,
 // credentials, filenames or arbitrary archive contents reach the browser.
 export function unpack(zip) {

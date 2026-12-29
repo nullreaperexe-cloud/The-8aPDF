@@ -8,6 +8,10 @@ Install `db/health.sql` once, in one transaction, on a new environment. It is al
 
 To revoke access, remove the private singleton in the SQL console and end the active Auth session. To undo the feature, revert the health commits or redeploy the previous main commit. Once no version uses the RPC, the only database objects added are the public function `public.orb_health_metrics()` and the dedicated schema `orb_health` containing its helper and owner table. Do not remove unrelated objects.
 
+## Automation
+
+Automation reads the public Library Sync workflow, the running job and individual steps from GitHub. The timer derives from the start and completion timestamps. The job poll runs only while the view is open and visible, every 120 seconds with public access or 20 seconds with a token. The run listing uses a separate five-minute cache without a token. The last completed report is independent of the running job. No automation configuration or jobs are changed by the monitor.
+
 ## Production settings
 
 Configure these optional values only in Vercel server environment settings, then redeploy. Never prefix them for browser access. No provider key is required to sign in.

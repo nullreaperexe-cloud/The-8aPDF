@@ -1,3 +1,4 @@
+import { worker } from './_orb-io.js';
 import { SUPABASE_PROJECT_URL, SUPABASE_PUBLISHABLE_KEY } from '../supabase-materials.js';
 import { collect, node, row, priority } from './_orb-checks.js';
 import { cached, digest, probe, stamp } from './_orb-io.js';
@@ -213,6 +214,7 @@ export default async function handler(req, res) {
       return auth.code === 401 || auth.code === 403
         ? reject(auth.code, 'Owner access required')
         : reject(503, 'Owner check unavailable. Retry shortly.');
+    if (req.method === 'GET' && req.query?.view === 'worker') return res.status(200).json(await worker());
     const chat = req.method === 'POST',
       q = chat ? req.body?.question : '',
       daily = chat && req.body?.daily === true;

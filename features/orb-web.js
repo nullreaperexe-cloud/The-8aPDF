@@ -179,6 +179,7 @@ export function web(open) {
     zoom = 1;
     panX = panY = 0;
   };
+  const dust = document.createElement('canvas');
   function resize() {
     w = box.clientWidth;
     h = box.clientHeight;
@@ -186,8 +187,39 @@ export function web(open) {
     canvas.width = w * d;
     canvas.height = h * d;
     c.setTransform(d, 0, 0, d, 0, 0);
-    rx = live ? w / 2 - (w < 315 ? 32 : w < 520 ? 43 : 62) : w * 0.39;
-    ry = live ? h / 2 - 87 : Math.min(h * 0.44, w * 0.43);
+    rx = live ? w / 2 - (w < 315 ? 32 : w < 520 ? 43 : w * 0.1) : w * 0.53;
+    dust.width = canvas.width;
+    dust.height = canvas.height;
+    const bg = dust.getContext('2d');
+    bg.scale(d, d);
+    let seed = 924;
+    const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < (w * h) / 470; i++) {
+      const x = rand() * w,
+        y = rand() * h,
+        r = rand() ** 6;
+      bg.globalAlpha = rand() * 0.67;
+      dot(bg, x, y, 0.28 + r * 0.88, '#e8ecff');
+      if (r > 0.91) halo(bg, x, y, 6 + rand() * 13, '#d4dafa');
+    }
+    for (let group = 0; group < 16; group++) {
+      const x = rand() * w,
+        y = rand() * h;
+      for (let i = 0; i < 35; i++) {
+        const a = rand() * tau,
+          r = rand() ** 0.6 * (35 + rand() * 90),
+          u = x + r * cos(a),
+          v = y + r * sin(a);
+        bg.strokeStyle = '#e3dce9';
+        bg.globalAlpha = rand() * 0.14;
+        bg.lineWidth = 0.6;
+        line(bg, x, y, u, v);
+        bg.globalAlpha = rand() * 0.58;
+        dot(bg, u, v, rand() * 1.3, '#e3e6fd');
+      }
+      halo(bg, x, y, 24, '#d2defa');
+    }
+    ry = live ? h / 2 - (w < 760 ? 102 : 96) : h * 0.5;
     reset();
     draw(0);
     schedule();
@@ -212,15 +244,16 @@ export function web(open) {
   function draw(dt) {
     if (!w || !h || !c) return;
     const cx = w / 2 + panX,
-      cy = h / 2 + panY,
+      cy = h * (live ? 0.5 : 0.46) + panY,
       entry = paused ? 1 : Math.min(1, t / 1.25);
     c.clearRect(0, 0, w, h);
+    c.drawImage(dust, 0, 0, w, h);
     c.lineCap = 'round';
     for (let i = 0; i < 36; i++) {
-      const a = (i * tau) / 36 - Math.PI / 2;
+      const a = (i * tau) / 36 - Math.PI / 2 + (w > 560 ? 0.036 : 0.009) * sin(i * 11.21);
       for (let j = 0; j < 15; j++) {
         const p = points[i][j],
-          r = (j / 10) * zoom;
+          r = (j / 10) * zoom * (1 + (w > 540 ? 0.062 : 0.01) * sin(i * 3.8 + j * 0.42));
         const wobble = sin(4 * i + j * 0.47) * 1.8 + sin(i * 2.13 + t * 0.65) * 2.8;
         const bx = cx + r * (cos(a) * rx + wobble),
           by = cy + r * (sin(a) * ry + sin(8 * i + j * 0.3 + t * 0.5) * 3);
@@ -251,7 +284,7 @@ export function web(open) {
         risk = n && ['warn', 'bad'].includes(n.state);
       const active = slot >= 0 && (slot === hover || (slot === target && (selected || t < heat)));
       const hue = hues[n?.state] || '#c0f3e4';
-      c.strokeStyle = active || risk ? hue + 'ba' : '#d4ecee' + (i % 3 ? '48' : '88');
+      c.strokeStyle = active || risk ? hue + 'ba' : '#dce5ff' + (i % 3 ? '36' : '86');
       c.lineWidth = active ? 1.3 : 0.72;
       c.beginPath();
       c.moveTo(cx, cy);
@@ -290,8 +323,18 @@ export function web(open) {
         c.stroke();
         const dew = sin(i * 313 + j * 99.72);
         if (dew > 0.2) dot(c, p.x, p.y, 0.55 + dew * 0.58, '#ddffffaa');
+        if (!light && dew > 0.43) {
+          const k = 0.45 + 0.39 * sin(i * 12 + j * 3 + t * 0.42);
+          const gx = p.x + (q.x - p.x) * k,
+            gy = p.y + (q.y - p.y) * k;
+          dot(c, gx, gy, 0.8, '#f4fcff99');
+        }
         if (dew > 0.91 && !light) {
-          halo(c, p.x, p.y, 9, '#c6f8f2');
+          halo(c, p.x, p.y, 17, '#d9ebff');
+          c.lineWidth = 0.45;
+          c.strokeStyle = '#eefaff9a';
+          line(c, p.x - 7, p.y, p.x + 7, p.y);
+          line(c, p.x, p.y - 5, p.x, p.y + 5);
           dot(c, p.x, p.y, 1.4, 'white');
         }
       }
@@ -346,8 +389,8 @@ export function web(open) {
       c.stroke();
     }
     if (!live) {
-      halo(c, x, y, Math.min(rx, ry) * 0.56, '#52d4a3');
-      c.strokeStyle = '#b8f7df55';
+      halo(c, x, y, Math.min(rx, ry) * 0.72, '#f4284c');
+      c.strokeStyle = '#ffe7e52e';
       c.lineWidth = 1;
       c.beginPath();
       c.arc(x, y, Math.min(rx, ry) * 0.4, 0, tau);
@@ -359,8 +402,8 @@ export function web(open) {
       y + sin(t * 2) * 1.3,
       live ? angle : Math.PI / 2 + 0.16 * sin(t * 0.65),
       stride,
-      live ? (w < 520 ? 0.48 : 0.7) : Math.min(1.95, Math.min(w, h) / 255),
-      hues[nodes[target]?.state] || hues.ok,
+      live ? (w < 520 ? 0.48 : 0.7) : Math.min(2.3, Math.min(w, h) / 231),
+      hues[nodes[target]?.state] || '#ff344c',
     );
   }
   function schedule() {

@@ -8,18 +8,33 @@
 <title>Health Command Center · 8aPDF</title>
 <link rel="icon" href="/favicon.png">
 <link rel="preload" as="font" crossorigin href="/assets/orb/manrope.woff2" type="font/woff2">
-<link rel="stylesheet" href="/features/orb.css">
+<link rel="stylesheet" href="/features/orb.css"><link rel="stylesheet" href="/features/command.css">
 <script type="module" src="/features/orb.js"></script>
 </head>
 <body class="locked">
 <header>
-<a class="brand" href="/"><span data-icon="mark"></span>8aPDF</a>
-<nav hidden><a href="#overview">Overview</a><a href="#systems">Systems</a><a href="#events">Events</a></nav>
+<a class="brand" href="/"><span data-icon="mark"></span>8aPDF</a><button id="drawerClose" aria-label="Close sidebar" data-icon="close"></button>
+<nav hidden>
+ <div class="label">Monitor</div>
+ <button data-view="map"><span data-icon="network"></span>Network map</button>
+ <button data-view="systems"><span data-icon="grid"></span>All systems</button>
+ <button data-view="issues"><span data-icon="alert"></span>Incidents <small id="issueCount"></small></button>
+ <button data-view="events"><span data-icon="pulse"></span>Event log</button>
+ <div class="label">Workspace</div>
+ <button data-view="library"><span data-icon="book"></span>Library</button>
+ <button data-view="infra"><span data-icon="server"></span>Infrastructure</button>
+ <button data-view="automation"><span data-icon="flow"></span>Automation<i id="runLamp"></i></button>
+ <button data-view="backups"><span data-icon="cloud"></span>Backups</button>
+ <button data-view="security"><span data-icon="shield"></span>Security</button>
+ <div class="label">Intelligence</div>
+ <button id="navAsk"><span data-icon="spider"></span>AI Guardian</button>
+</nav>
 <div class="tools"><button id="motion" title="Pause animation" aria-label="Pause animation" data-icon="pause"></button><a id="home" href="/">Back to site <span data-icon="arrow"></span></a><button hidden id="exit" title="Sign out" aria-label="Sign out" data-icon="exit"></button></div>
 </header>
+<button hidden id="scrim" aria-label="Dismiss sidebar"></button>
 <main id="overview">
 <div id="heading" hidden>
- <div><div class="label" id="time"></div><h1>Health Command Center</h1></div>
+ <div id="crumb"><button id="drawer" aria-label="Open sidebar" data-icon="menu"></button><span>Command Center</span><i> / </i><h1 id="title">Network map</h1></div><div class="label" id="time"></div>
  <div class="tools"><button id="auto" role="switch" aria-checked="false">Auto · 5 min <i></i></button><button id="refresh" class="primary"><span data-icon="refresh"></span> Recheck</button></div>
 </div>
 <div id="banner" role="alert" hidden></div>
@@ -33,21 +48,20 @@
    <span class="hint">Drag to pan · Select a node</span>
   </div>
  </section>
+ <div id="intro"><div class="label"><i></i> 8aPDF &nbsp; / &nbsp; Private network</div><h1>Command Center</h1></div>
  <section id="gate">
-  <div class="label accent"><span data-icon="lock"></span> Owner access</div>
-  <h1>Health <br>Command Center<span class="accent">.</span></h1>
-  <p>Sign in with your 8aPDF owner account to inspect the network.</p>
+  <div class="seal"><span data-icon="spider"></span></div><h2>Owner sign-in</h2><p>Use your 8aPDF admin credentials to continue.</p>
   <form id="signin" method="post">
    <label for="email">Email address</label><div class="field"><span data-icon="mail"></span><input required type="email" id="email" autocomplete="username" placeholder="Owner email"></div>
    <label for="password">Password</label><div class="field"><span data-icon="lock"></span><input type="password" id="password" autocomplete="current-password" placeholder="Enter password" required><button id="show" type="button" data-icon="eye" aria-label="Show password"></button></div>
-   <button type="submit" class="primary">Unlock command center <span data-icon="right"></span></button>
+   <button type="submit" class="primary">Sign in <span data-icon="right"></span></button>
   </form>
   <div id="notice" role="status"></div>
   <div class="gateNote"><span data-icon="shield"></span> Private session <a href="/admin">Account help <span data-icon="arrow"></span></a></div>
  </section>
  <aside hidden>
   <section class="score">
-   <div class="label">Platform health</div>
+   <div class="label">Health score</div>
    <div id="gauge"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="71"/><circle id="arc" cx="80" cy="80" r="71" pathLength="100"/></svg><strong id="number"></strong></div>
    <h2 id="verdict"></h2><p id="coverage"></p>
   </section>
@@ -58,10 +72,12 @@
   </section>
  </aside>
 </div>
+<button id="runStrip" hidden><span data-icon="flow"></span><b>Library Sync</b><span id="runLine"></span><time class="elapsed"></time><span data-icon="right"></span></button>
+<section id="automation" hidden><div id="runTop"></div><div class="workGrid"><div id="steps"></div><div id="runs"></div></div></section>
 <div id="lower" hidden>
 <section id="systems"><div class="sectionHead"><h2>Systems</h2><select id="filter" aria-label="Filter systems"><option value="">All states</option><option value="ok">Healthy</option><option value="warn">Warning</option><option value="bad">Critical</option><option value="off">Not connected</option></select></div>
-<div id="list"></div></section>
-<div class="stream"><section><h2>Recent publications</h2><div id="feed"></div></section>
+<div id="list"></div><div id="info"></div></section>
+<div class="stream"><section id="publications"><h2>Recent publications</h2><div id="feed"></div></section>
 <section id="events"><h2>Event log</h2><p>Newest first · Current session</p><div id="log"></div></section></div>
 </div>
 <noscript>Enable JavaScript to access this private console.</noscript>

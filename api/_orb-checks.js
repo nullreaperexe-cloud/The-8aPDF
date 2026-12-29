@@ -1,3 +1,4 @@
+import { syncRuns, worker } from './_orb-io.js';
 import { readFileSync } from 'node:fs';
 import { rankCatalogue } from '../shared/catalogue-rank.js';
 import { PUBLIC_SNAPSHOTS } from '../public-catalogue-snapshot.mjs';
@@ -185,7 +186,7 @@ export async function collect(data, auth) {
       check('/data/public-announcements-index.json', 'head', 1800),
       github('The-8aPDF/commits?per_page=1'),
       github('8apdf-automation/commits?per_page=1'),
-      github('8apdf-automation/actions/workflows/sync.yml/runs?per_page=15'),
+      syncRuns(),
       github('The-8aPDF/actions/runs?per_page=1'),
       process.env.HEALTH_VERCEL_TOKEN
         ? cached(
@@ -208,7 +209,7 @@ export async function collect(data, auth) {
   const catalog = Array.isArray(staticM.body?.items) ? staticM.body.items : [];
   const history = runs.body?.workflow_runs || [],
     last = history.find((r) => r.status === 'completed' && r.conclusion !== 'cancelled');
-  const [audit, counts] = await Promise.all([scan(catalog), report(last)]);
+  const [audit, counts, automation] = await Promise.all([scan(catalog), report(last), worker()]);
   const site = service(
     'site',
     home,
@@ -426,6 +427,8 @@ export async function collect(data, auth) {
       'Workflow result only',
       last.conclusion === 'success' ? 'ok' : 'bad',
     );
+  if (automation.jobs?.some((j) => j.status === 'failure'))
+    alert(jobs, 'bad', 'A GitHub job failed. Open Automation to inspect the step.');
   if (history.length && !last)
     alert(jobs, 'warn', 'No completed run in recent history. Check the worker queue.');
   if (!history.length) gap(jobs, 'Library Sync', 'Check GitHub rate limit or token');
@@ -527,6 +530,7 @@ export async function collect(data, auth) {
       drive,
       fallback,
     ],
+    automation,
     recent: data.recent || [],
     at: stamp(),
   };

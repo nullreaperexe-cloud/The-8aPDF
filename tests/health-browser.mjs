@@ -85,7 +85,9 @@ try {
     console.log(width, 'overlaps', overlaps);
     assert.deepEqual(overlaps, []);
     if (width === 390 || width === 1440) {
+      if (width < 900) await page.click('#drawer');
       await page.click('#motion');
+      if (width < 900) await page.click('#drawerClose');
       for (let i = 0; i < 18; i++) {
         const pin = pins.nth(i),
           title = (await pin.getAttribute('aria-label')).split(' · ')[0];
@@ -97,6 +99,24 @@ try {
       }
       await page.click('#plus');
       await page.click('#fit');
+      if (width < 900) await page.click('#drawer');
+      await page.click('[data-view="automation"]');
+      await shot('worker');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      for (const section of [
+        'library',
+        'issues',
+        'infra',
+        'security',
+        'events',
+        'backups',
+        'systems',
+        'map',
+      ]) {
+        if (width < 900) await page.click('#drawer');
+        await page.click('[data-view="' + section + '"]');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      }
       await page.click('#ask');
       await page.fill('.compose input', 'website');
       await page.click('.compose button');
@@ -117,6 +137,8 @@ try {
       assert.equal((await page.locator('.pin.bad').count()) >= 1, true);
       Object.assign(n, old);
       await page.click('#refresh');
+      await page.click('#drawer');
+      await page.click('[data-view="events"]');
       await page
         .getByText(/Recovered/)
         .first()
