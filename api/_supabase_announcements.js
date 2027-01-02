@@ -52,7 +52,7 @@ function mapped(body,{partial=false}={}){
  if(!partial&&(!next.title||typeof next.title!=='string'))throw Object.assign(new Error('Announcement title required'),{status:400});
  return next;
 }
-export async function supabaseAnnouncementsHandler(req,res,id,{auth,reply,clean,parseBody,validation}){
+export async function supabaseAnnouncementsHandler(req,res,id,{auth,reply,clean,parseBody,validation,quotaFallback}){
  const method=req.method||'GET';
  if(!['GET','POST','PATCH','DELETE'].includes(method)){
   res.setHeader('Allow','GET, POST, PATCH, DELETE');
@@ -107,6 +107,7 @@ export async function supabaseAnnouncementsHandler(req,res,id,{auth,reply,clean,
   if(!removed.length)return reply(res,404,{success:false,error:{code:'NOT_FOUND',message:'Announcement not found'}});
   return reply(res,200,{success:true,deleted:true,id});
  }catch(e){
+  if(quotaFallback?.(req,res,'announcements',id,e,pageNumber(req.query?.limit,100,200),pageNumber(req.query?.cursor,0,1000000)))return;
   console.error('8aPDF Supabase announcement API failure:',e?.message||'unknown');
   return reply(res,502,{success:false,error:{code:'SUPABASE_UNAVAILABLE',message:'Unable to complete announcements request'}});
  }
