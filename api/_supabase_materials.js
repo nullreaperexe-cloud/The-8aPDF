@@ -73,7 +73,7 @@ async function mutation(method,id,body){
  if(!Array.isArray(data))throw new Error('Supabase did not return a record list');
  return data;
 }
-export async function supabaseMaterialsHandler(req,res,id,{auth,reply,clean,parseBody,validation}){
+export async function supabaseMaterialsHandler(req,res,id,{auth,reply,clean,parseBody,validation,quotaFallback}){
  const method=req.method||'GET';
  if(!['GET','POST','PATCH','DELETE'].includes(method)){
   res.setHeader('Allow','GET, POST, PATCH, DELETE');
@@ -123,5 +123,8 @@ export async function supabaseMaterialsHandler(req,res,id,{auth,reply,clean,pars
   const deleted=await mutation('DELETE',id);
   if(!deleted.length)return reply(res,404,{success:false,error:{code:'NOT_FOUND',message:'Record not found'}});
   return reply(res,200,{success:true,deleted:true,id});
- }catch(e){return supabaseError(e,res,reply)}
+ }catch(e){
+  if(quotaFallback?.(req,res,'materials',id,e,validLimit(req.query?.limit),validCursor(req.query?.cursor)))return;
+  return supabaseError(e,res,reply)
+ }
 }
